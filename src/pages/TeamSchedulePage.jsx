@@ -4,6 +4,7 @@ import { useTheme } from '../hooks/useTheme.js';
 import { useToast } from '../hooks/useToast.js';
 import { apiGet } from '../api/client.js';
 import SchedulingAssistant from '../components/scheduling/SchedulingAssistant.jsx';
+import { ArrowLeftIcon } from '../components/icons';
 
 export default function TeamSchedulePage() {
   const { id } = useParams();
@@ -73,11 +74,13 @@ export default function TeamSchedulePage() {
               fontSize: 12,
               color: theme.textTertiary,
               textDecoration: 'none',
-              display: 'inline-block',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
               marginBottom: 4,
             }}
           >
-            ← Back to teams
+            <ArrowLeftIcon /> Back to teams
           </Link>
           <h1
             style={{

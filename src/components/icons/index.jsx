@@ -14,7 +14,7 @@ function Icon({ size = 12, children, strokeWidth = 1, ...rest }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      style={{ flexShrink: 0, display: 'block' }}
+      style={{ flexShrink: 0, display: 'inline-block', verticalAlign: '-1px' }}
       {...rest}
     >
       {children}
@@ -98,3 +98,88 @@ export function NoteIcon({ filled = false, size = 12 }) {
     </Icon>
   );
 }
+
+// ── Navigation (14px, used by the header pills and the sidebar) ──────────────
+
+function NavIcon({ children }) {
+  return (
+    <svg
+      width={14}
+      height={14}
+      viewBox="0 0 14 14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.3}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      style={{ flexShrink: 0, display: 'inline-block', verticalAlign: '-1px' }}
+    >
+      {children}
+    </svg>
+  );
+}
+
+export const DashboardIcon = () => (
+  <NavIcon>
+    <rect x="1" y="1" width="5" height="5" rx="1" />
+    <rect x="8" y="1" width="5" height="5" rx="1" />
+    <rect x="1" y="8" width="5" height="5" rx="1" />
+    <rect x="8" y="8" width="5" height="5" rx="1" />
+  </NavIcon>
+);
+
+export const ProjectsIcon = () => (
+  <NavIcon>
+    <rect x="1" y="2" width="12" height="10" rx="1.5" />
+    <path d="M1 5h12" strokeLinecap="butt" />
+  </NavIcon>
+);
+
+export const TeamsIcon = () => (
+  <NavIcon>
+    <circle cx="5" cy="5" r="2.2" />
+    <circle cx="10" cy="4.5" r="1.8" />
+    <path d="M1.5 12c0-1.9 1.6-3.4 3.5-3.4s3.5 1.5 3.5 3.4M8.5 11.5c0-1.4 1.2-2.6 2.6-2.6s2.4 1.1 2.4 2.5" />
+  </NavIcon>
+);
+
+export const AnalyticsIcon = () => (
+  <NavIcon>
+    <path d="M2 12V7M5.5 12V5M9 12V8M12.5 12V3" strokeWidth={1.5} />
+  </NavIcon>
+);
+
+export const SettingsIcon = () => (
+  <NavIcon>
+    <path d="M2 4h6M11 4h1M2 10h1M6 10h6" />
+    <circle cx="9.5" cy="4" r="1.5" />
+    <circle cx="4.5" cy="10" r="1.5" />
+  </NavIcon>
+);
+
+export const HelpIcon = () => (
+  <NavIcon>
+    <circle cx="7" cy="7" r="5.5" />
+    <path d="M5.4 5.5a1.7 1.7 0 1 1 2.4 1.6c-.5.3-.8.6-.8 1.2M7 10.2v.1" />
+  </NavIcon>
+);
+
+export const CheckIcon = (props) => (
+  <Icon {...props}>
+    <path d="M2.5 6.5 5 9l4.5-5.5" />
+  </Icon>
+);
+
+export const ArrowLeftIcon = (props) => (
+  <Icon {...props}>
+    <path d="M10 6H2" />
+    <path d="M5 3 2 6l3 3" />
+  </Icon>
+);
+
+export const EditIcon = (props) => (
+  <Icon {...props}>
+    <path d="M7.5 2.5l2 2L4 10l-2.5.5L2 8z" />
+  </Icon>
+);

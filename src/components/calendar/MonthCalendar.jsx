@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
 import { dateKey } from '../../utils/dates.js';
+import { ChevronLeftIcon, ChevronRightIcon } from '../icons';
 
 const MONTH_NAMES = [
   'January',
@@ -92,7 +93,7 @@ export default function MonthCalendar({ date, onDateChange, tasks, deadlines }) 
             fontFamily: 'inherit',
           }}
         >
-          {'\u2039'}
+          <ChevronLeftIcon />
         </button>
         <span style={{ fontSize: 12, fontWeight: 500, color: theme.textSecondary }}>
           {MONTH_NAMES[vMonth]} {vYear}
@@ -110,7 +111,7 @@ export default function MonthCalendar({ date, onDateChange, tasks, deadlines }) 
             fontFamily: 'inherit',
           }}
         >
-          {'\u203A'}
+          <ChevronRightIcon />
         </button>
       </div>
 

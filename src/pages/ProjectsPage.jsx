@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme.js';
 import { useToast } from '../hooks/useToast.js';
 import { apiGet, apiPost, apiPatch, apiDelete } from '../api/client.js';
+import { EditIcon, CloseIcon } from '../components/icons';
 
 export default function ProjectsPage() {
   const { theme } = useTheme();
@@ -371,7 +372,7 @@ export default function ProjectsPage() {
                         padding: 0,
                       }}
                     >
-                      {'\u270E'}
+                      <EditIcon />
                     </button>
                     <button
                       onClick={(e) => handleDelete(p.id, e)}
@@ -391,7 +392,7 @@ export default function ProjectsPage() {
                         padding: 0,
                       }}
                     >
-                      {'\u00D7'}
+                      <CloseIcon />
                     </button>
                   </div>
                 </div>

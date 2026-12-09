@@ -3,6 +3,7 @@ import { useTheme } from '../../hooks/useTheme.js';
 import { useMessaging } from '../../context/MessagingContext.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
 import { Avatar } from '../teams/MemberAvatarStack.jsx';
+import { CloseIcon } from '../icons';
 
 export default function NewMessageToast() {
   const { theme } = useTheme();
@@ -144,7 +145,7 @@ export default function NewMessageToast() {
           lineHeight: 1,
         }}
       >
-        ×
+        <CloseIcon />
       </button>
       <style>{`
         @keyframes slide-in {

@@ -11,58 +11,20 @@ import ProfileDropdown from './ProfileDropdown.jsx';
 import TimerPopup from '../timer/TimerPopup.jsx';
 import TimerAlarmModal from '../timer/TimerAlarmModal.jsx';
 import MessagingButton from '../messaging/MessagingButton.jsx';
+import {
+  DashboardIcon,
+  ProjectsIcon,
+  TeamsIcon,
+  AnalyticsIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from '../icons';
 
 const NAV_ITEMS = [
-  {
-    to: '/dashboard',
-    label: 'Dashboard',
-    icon: (
-      <svg width={14} height={14} viewBox="0 0 14 14" fill="none">
-        <rect x="1" y="1" width="5" height="5" rx="1" stroke="currentColor" strokeWidth="1.3" />
-        <rect x="8" y="1" width="5" height="5" rx="1" stroke="currentColor" strokeWidth="1.3" />
-        <rect x="1" y="8" width="5" height="5" rx="1" stroke="currentColor" strokeWidth="1.3" />
-        <rect x="8" y="8" width="5" height="5" rx="1" stroke="currentColor" strokeWidth="1.3" />
-      </svg>
-    ),
-  },
-  {
-    to: '/projects',
-    label: 'Projects',
-    icon: (
-      <svg width={14} height={14} viewBox="0 0 14 14" fill="none">
-        <rect x="1" y="2" width="12" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.3" />
-        <path d="M1 5h12" stroke="currentColor" strokeWidth="1.3" />
-      </svg>
-    ),
-  },
-  {
-    to: '/teams',
-    label: 'Teams',
-    icon: (
-      <svg width={14} height={14} viewBox="0 0 14 14" fill="none">
-        <circle cx="5" cy="5" r="2.2" stroke="currentColor" strokeWidth="1.3" />
-        <circle cx="10" cy="4.5" r="1.8" stroke="currentColor" strokeWidth="1.3" />
-        <path
-          d="M1.5 12c0-1.9 1.6-3.4 3.5-3.4s3.5 1.5 3.5 3.4M8.5 11.5c0-1.4 1.2-2.6 2.6-2.6s2.4 1.1 2.4 2.5"
-          stroke="currentColor"
-          strokeWidth="1.3"
-          strokeLinecap="round"
-        />
-      </svg>
-    ),
-  },
-  {
-    to: '/analytics',
-    label: 'Analytics',
-    icon: (
-      <svg width={14} height={14} viewBox="0 0 14 14" fill="none">
-        <path d="M2 12V7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M5.5 12V5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M9 12V8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M12.5 12V3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    ),
-  },
+  { to: '/dashboard', label: 'Dashboard', icon: <DashboardIcon /> },
+  { to: '/projects', label: 'Projects', icon: <ProjectsIcon /> },
+  { to: '/teams', label: 'Teams', icon: <TeamsIcon /> },
+  { to: '/analytics', label: 'Analytics', icon: <AnalyticsIcon /> },
 ];
 
 export default function Header({ onToggleSidebar, sidebarCollapsed }) {
@@ -320,7 +282,7 @@ export default function Header({ onToggleSidebar, sidebarCollapsed }) {
             onClick={() => setDate(addDays(date, -1))}
             aria-label="Previous day"
           >
-            {'\u2039'}
+            <ChevronLeftIcon />
           </button>
           <span
             style={{
@@ -335,7 +297,7 @@ export default function Header({ onToggleSidebar, sidebarCollapsed }) {
             {formatDate(date)}
           </span>
           <button style={navArrow} onClick={() => setDate(addDays(date, 1))} aria-label="Next day">
-            {'\u203A'}
+            <ChevronRightIcon />
           </button>
           <button style={todayBtn} onClick={() => setDate(new Date())}>
             Today

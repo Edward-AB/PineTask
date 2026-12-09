@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme.js';
 import { useAuth } from '../hooks/useAuth.js';
 import { apiPost, setToken } from '../api/client.js';
+import { CheckIcon, CloseIcon } from '../components/icons';
 
 export default function SignupPage() {
   const { theme } = useTheme();
@@ -144,7 +145,7 @@ export default function SignupPage() {
                     fontSize: 16,
                   }}
                 >
-                  {usernameValid ? '✓' : '✗'}
+                  {usernameValid ? <CheckIcon size={14} /> : <CloseIcon size={14} />}
                 </span>
               )}
             </div>

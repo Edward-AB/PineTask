@@ -43,7 +43,7 @@
 @keyframes scaleIn {
   from {
     opacity: 0;
-    transform: scale(0.92);
+    transform: scale(0.95);
   }
   to {
     opacity: 1;
@@ -170,7 +170,7 @@
 }
 
 .modal-content-enter {
-  animation: scaleIn 250ms ease forwards;
+  animation: scaleIn 200ms ease forwards;
 }
 
 .modal-content-exit {

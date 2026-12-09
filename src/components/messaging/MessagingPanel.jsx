@@ -5,6 +5,7 @@ import { useAuth } from '../../hooks/useAuth.js';
 import ContactSidebar from './ContactSidebar.jsx';
 import ConversationList from './ConversationList.jsx';
 import ChatView from './ChatView.jsx';
+import { CloseIcon } from '../icons';
 
 export default function MessagingPanel() {
   const { theme } = useTheme();
@@ -150,7 +151,7 @@ export default function MessagingPanel() {
               fontSize: 14,
             }}
           >
-            ×
+            <CloseIcon />
           </button>
         </div>
 

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
 import { apiGet, apiPost, apiDelete } from '../../api/client.js';
 import useTeams from '../../hooks/useTeams.js';
+import { CloseIcon } from '../icons';
 
 export default function ProjectTeamSection({ projectId }) {
   const { theme } = useTheme();
@@ -185,7 +186,7 @@ export default function ProjectTeamSection({ projectId }) {
                   lineHeight: 1,
                 }}
               >
-                ×
+                <CloseIcon />
               </button>
             </div>
           ))}

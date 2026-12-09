@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
 import { apiGet, apiPost, apiDelete } from '../../api/client.js';
+import { CloseIcon } from '../icons';
 
 export default function TeamProjectsList({ teamId }) {
   const { theme } = useTheme();
@@ -183,7 +184,7 @@ export default function TeamProjectsList({ teamId }) {
                   lineHeight: 1,
                 }}
               >
-                ×
+                <CloseIcon />
               </button>
             </div>
           ))}

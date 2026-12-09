@@ -8,6 +8,7 @@ import ProjectDetail from '../components/projects/ProjectDetail.jsx';
 import ProjectAnalytics from '../components/projects/ProjectAnalytics.jsx';
 import GanttChart from '../components/projects/GanttChart.jsx';
 import ProjectTeamSection from '../components/projects/ProjectTeamSection.jsx';
+import { EditIcon, CloseIcon } from '../components/icons';
 
 export default function ProjectDetailPage() {
   const { theme } = useTheme();
@@ -223,7 +224,7 @@ export default function ProjectDetailPage() {
                 background: 'transparent',
               }}
             >
-              {'\u270E'} Edit
+              <EditIcon /> Edit
             </button>
             <button
               onClick={handleDeleteProject}
@@ -238,7 +239,7 @@ export default function ProjectDetailPage() {
                 background: 'transparent',
               }}
             >
-              {'\u00D7'} Delete
+              <CloseIcon /> Delete
             </button>
           </div>
           {project.description && (

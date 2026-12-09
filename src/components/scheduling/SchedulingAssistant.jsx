@@ -9,6 +9,7 @@ import ScheduleColumn from './ScheduleColumn.jsx';
 import MemberFilter from './MemberFilter.jsx';
 import TaskPalette from './TaskPalette.jsx';
 import NowLine from '../calendar/NowLine.jsx';
+import { ChevronLeftIcon, ChevronRightIcon } from '../icons';
 
 const TOTAL_HEIGHT = CALENDAR_HOURS * HOUR_HEIGHT;
 const HOURS_ARRAY = Array.from({ length: CALENDAR_HOURS }, (_, i) => i);
@@ -114,7 +115,7 @@ export default function SchedulingAssistant({ team, deadlines = [] }) {
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <button style={btn} onClick={() => setDate((d) => addDays(d, -1))}>
-              ‹
+              <ChevronLeftIcon />
             </button>
             <span
               style={{
@@ -128,7 +129,7 @@ export default function SchedulingAssistant({ team, deadlines = [] }) {
               {formatDate(date)}
             </span>
             <button style={btn} onClick={() => setDate((d) => addDays(d, 1))}>
-              ›
+              <ChevronRightIcon />
             </button>
             <button style={btn} onClick={() => setDate(new Date())}>
               Today

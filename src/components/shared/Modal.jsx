@@ -1,68 +1,80 @@
-import { useEffect, useCallback } from 'react';
+import { useEffect } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
+import { CloseIcon } from '../icons';
 
+/**
+ * Centred dialog. The backdrop fades in and the panel fades and scales in over
+ * 200ms (`.modal-*` classes in animations.css). Escape or a backdrop click closes it.
+ */
 export default function Modal({ open, onClose, title, children, width = 520 }) {
   const { theme } = useTheme();
 
-  const handleKeyDown = useCallback(
-    (e) => {
-      if (e.key === 'Escape') onClose?.();
-    },
-    [onClose],
-  );
-
   useEffect(() => {
-    if (open) {
-      document.addEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'hidden';
-    }
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = '';
+    if (!open) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose?.();
     };
-  }, [open, handleKeyDown]);
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
 
   if (!open) return null;
 
-  const backdropStyle = {
-    position: 'fixed',
-    inset: 0,
-    background: 'rgba(0,0,0,0.45)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 1000,
-    animation: 'modal-fade-in 0.2s ease',
-  };
-
-  const contentStyle = {
-    background: theme.surface,
-    borderRadius: theme.radius.lg,
-    border: `1px solid ${theme.border}`,
-    boxShadow: theme.shadow.xl,
-    width: '90%',
-    maxWidth: width,
-    maxHeight: '85vh',
-    overflow: 'auto',
-    padding: '24px',
-    animation: 'modal-scale-in 0.2s ease',
-  };
-
-  const titleStyle = {
-    fontSize: theme.font.headingLg,
-    fontWeight: 700,
-    color: theme.textPrimary,
-    marginBottom: '16px',
-  };
-
   return (
-    <div style={backdropStyle} onClick={onClose}>
-      <style>{`
-        @keyframes modal-fade-in { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes modal-scale-in { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
-      `}</style>
-      <div style={contentStyle} onClick={(e) => e.stopPropagation()}>
-        {title && <div style={titleStyle}>{title}</div>}
+    <div
+      className="modal-backdrop-enter"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        background: 'rgba(0,0,0,0.38)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 1000,
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="modal-content-enter"
+        style={{
+          background: theme.bgSecondary,
+          border: `0.5px solid ${theme.border}`,
+          borderRadius: 16,
+          padding: 28,
+          width,
+          maxWidth: '90vw',
+          maxHeight: '80vh',
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'auto',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+            marginBottom: 14,
+          }}
+        >
+          <div style={{ fontWeight: 500, fontSize: 14, color: theme.textPrimary, flex: 1 }}>
+            {title}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            style={{ color: theme.textTertiary, cursor: 'pointer', padding: 4, display: 'flex' }}
+          >
+            <CloseIcon size={14} />
+          </button>
+        </div>
         {children}
       </div>
     </div>

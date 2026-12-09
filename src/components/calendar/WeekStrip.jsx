@@ -1,5 +1,6 @@
 import { useTheme } from '../../hooks/useTheme.js';
 import { dateKey, getMonday, addDays } from '../../utils/dates.js';
+import { ChevronLeftIcon, ChevronRightIcon } from '../icons';
 
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
@@ -46,7 +47,7 @@ export default function WeekStrip({ date, onDateChange, tasks }) {
             fontSize: 12,
           }}
         >
-          &#8249;
+          <ChevronLeftIcon />
         </button>
         <span style={{ fontSize: 11, fontWeight: 500, color: theme.textSecondary }}>
           {rangeLabel}
@@ -63,7 +64,7 @@ export default function WeekStrip({ date, onDateChange, tasks }) {
             fontSize: 12,
           }}
         >
-          &#8250;
+          <ChevronRightIcon />
         </button>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 3 }}>

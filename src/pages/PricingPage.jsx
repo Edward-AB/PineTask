@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme.js';
+import { ArrowLeftIcon } from '../components/icons';
 
 const tiers = [
   {
@@ -202,7 +203,7 @@ export default function PricingPage() {
         }}
       >
         <Link to="/" style={{ color: theme.accent }}>
-          {'\u2190'} Back to home
+          <ArrowLeftIcon /> Back to home
         </Link>
       </div>
     </div>
