@@ -1,4 +1,11 @@
 import { isAdmin, randomToken, isMember } from '../../_helpers/teams.js';
+import {
+  badRequest,
+  forbidden,
+  conflict,
+  errorResponse,
+  serverError,
+} from '../../_helpers/http.js';
 
 const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const INVITE_LIMIT_PER_DAY = 20;
@@ -10,12 +17,12 @@ const INVITE_LIMIT_PER_DAY = 20;
 export async function onRequestPost({ request, env, data, params }) {
   try {
     const member = await isMember(env.DB, params.id, data.userId);
-    if (!member) return Response.json({ error: 'Not a member' }, { status: 403 });
+    if (!member) return forbidden('Not a member');
 
     const body = await request.json();
     const email = (body.email || '').trim().toLowerCase();
     if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-      return Response.json({ error: 'valid email required' }, { status: 400 });
+      return badRequest('valid email required');
     }
 
     // Rate limit: max 20 per team per day
@@ -26,7 +33,7 @@ export async function onRequestPost({ request, env, data, params }) {
       .bind(params.id, dayAgo)
       .first();
     if ((recent?.c || 0) >= INVITE_LIMIT_PER_DAY) {
-      return Response.json({ error: 'Daily invite limit reached' }, { status: 429 });
+      return errorResponse('Daily invite limit reached', 429);
     }
 
     // Don't send duplicate pending invites to the same email for the same team
@@ -35,11 +42,7 @@ export async function onRequestPost({ request, env, data, params }) {
     )
       .bind(params.id, email)
       .first();
-    if (dup)
-      return Response.json(
-        { error: 'Pending invite already exists for this email' },
-        { status: 409 },
-      );
+    if (dup) return conflict('Pending invite already exists for this email');
 
     // Check if email belongs to an existing user
     const existingUser = await env.DB.prepare('SELECT id FROM users WHERE email = ?')
@@ -54,7 +57,7 @@ export async function onRequestPost({ request, env, data, params }) {
         .bind(params.id, existingUser.id)
         .first();
       if (alreadyMember) {
-        return Response.json({ error: 'User is already a member of this team' }, { status: 409 });
+        return conflict('User is already a member of this team');
       }
     }
 
@@ -93,14 +96,14 @@ export async function onRequestPost({ request, env, data, params }) {
       { status: 201 },
     );
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }
 
 export async function onRequestGet({ env, data, params }) {
   try {
     const member = await isMember(env.DB, params.id, data.userId);
-    if (!member) return Response.json({ error: 'Not a member' }, { status: 403 });
+    if (!member) return forbidden('Not a member');
 
     const now = Date.now();
     // Mark expired entries lazily
@@ -124,6 +127,6 @@ export async function onRequestGet({ env, data, params }) {
 
     return Response.json({ data: rows.results });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

@@ -1,3 +1,5 @@
+import { badRequest, serverError } from '../_helpers/http.js';
+
 export async function onRequestGet({ env, data }) {
   try {
     const blockedTimes = await env.DB.prepare(
@@ -8,7 +10,7 @@ export async function onRequestGet({ env, data }) {
 
     return Response.json({ data: blockedTimes.results });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }
 
@@ -27,7 +29,7 @@ export async function onRequestPost({ request, env, data }) {
     } = body;
 
     if (start_slot == null || end_slot == null) {
-      return Response.json({ error: 'start_slot and end_slot are required' }, { status: 400 });
+      return badRequest('start_slot and end_slot are required');
     }
 
     await env.DB.prepare(
@@ -44,6 +46,6 @@ export async function onRequestPost({ request, env, data }) {
       .first();
     return Response.json({ data: blocked }, { status: 201 });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

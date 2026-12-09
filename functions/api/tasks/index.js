@@ -1,3 +1,5 @@
+import { badRequest, serverError } from '../_helpers/http.js';
+
 export async function onRequestGet({ request, env, data }) {
   try {
     const url = new URL(request.url);
@@ -12,10 +14,7 @@ export async function onRequestGet({ request, env, data }) {
     const hasStatus = status !== null;
 
     if (!hasDateRange && !hasStatus) {
-      return Response.json(
-        { error: 'either (from & to) or status query params are required' },
-        { status: 400 },
-      );
+      return badRequest('either (from & to) or status query params are required');
     }
 
     let clause = '';
@@ -29,12 +28,7 @@ export async function onRequestGet({ request, env, data }) {
       if (s === 'pending') clause += ' AND done = 0';
       else if (s === 'completed') clause += ' AND done = 1';
       else if (s !== 'all') {
-        return Response.json(
-          {
-            error: 'status must be pending | completed | all',
-          },
-          { status: 400 },
-        );
+        return badRequest('status must be pending | completed | all');
       }
     }
 
@@ -98,7 +92,7 @@ export async function onRequestGet({ request, env, data }) {
 
     return Response.json({ data: results });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }
 
@@ -124,7 +118,7 @@ export async function onRequestPost({ request, env, data }) {
     } = body;
 
     if (!date || !text) {
-      return Response.json({ error: 'date and text are required' }, { status: 400 });
+      return badRequest('date and text are required');
     }
 
     await env.DB.prepare(
@@ -157,6 +151,6 @@ export async function onRequestPost({ request, env, data }) {
     const task = await env.DB.prepare('SELECT * FROM tasks WHERE id = ?').bind(id).first();
     return Response.json({ data: task }, { status: 201 });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

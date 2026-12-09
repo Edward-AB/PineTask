@@ -1,3 +1,5 @@
+import { badRequest, notFound, serverError } from '../../_helpers/http.js';
+
 // POST /api/invite/:token/accept — requires auth
 
 export async function onRequestPost({ env, data, params }) {
@@ -8,7 +10,7 @@ export async function onRequestPost({ env, data, params }) {
       .bind(params.token)
       .first();
 
-    if (!inv) return Response.json({ error: 'Invitation not found' }, { status: 404 });
+    if (!inv) return notFound('Invitation not found');
     if (inv.status !== 'pending') {
       return Response.json({ error: `Invitation is ${inv.status}` }, { status: 400 });
     }
@@ -16,7 +18,7 @@ export async function onRequestPost({ env, data, params }) {
       await env.DB.prepare("UPDATE team_invitations SET status = 'expired' WHERE id = ?")
         .bind(inv.id)
         .run();
-      return Response.json({ error: 'Invitation expired' }, { status: 400 });
+      return badRequest('Invitation expired');
     }
 
     const already = await env.DB.prepare(
@@ -42,6 +44,6 @@ export async function onRequestPost({ env, data, params }) {
 
     return Response.json({ data: { teamId: inv.team_id, role: 'member' } });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

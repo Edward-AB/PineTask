@@ -1,9 +1,11 @@
+import { badRequest, notFound, serverError } from '../_helpers/http.js';
+
 export async function onRequestPost({ request, env, data }) {
   try {
     const { taskId, newDate } = await request.json();
 
     if (!taskId || !newDate) {
-      return Response.json({ error: 'taskId and newDate are required' }, { status: 400 });
+      return badRequest('taskId and newDate are required');
     }
 
     const existing = await env.DB.prepare('SELECT id FROM tasks WHERE id = ? AND user_id = ?')
@@ -11,7 +13,7 @@ export async function onRequestPost({ request, env, data }) {
       .first();
 
     if (!existing) {
-      return Response.json({ error: 'Task not found' }, { status: 404 });
+      return notFound('Task not found');
     }
 
     await env.DB.prepare(
@@ -23,6 +25,6 @@ export async function onRequestPost({ request, env, data }) {
     const task = await env.DB.prepare('SELECT * FROM tasks WHERE id = ?').bind(taskId).first();
     return Response.json({ data: task });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

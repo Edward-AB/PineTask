@@ -1,3 +1,5 @@
+import { serverError } from '../_helpers/http.js';
+
 export async function onRequestGet({ request, env }) {
   try {
     const url = new URL(request.url);
@@ -46,6 +48,6 @@ export async function onRequestGet({ request, env }) {
       },
     });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

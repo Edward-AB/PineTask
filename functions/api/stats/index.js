@@ -1,3 +1,5 @@
+import { serverError } from '../_helpers/http.js';
+
 export async function onRequestGet({ env, data }) {
   try {
     const now = new Date();
@@ -101,6 +103,6 @@ export async function onRequestGet({ env, data }) {
       },
     });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

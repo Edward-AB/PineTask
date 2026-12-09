@@ -10,6 +10,7 @@ import {
   computeFreeBlocks,
   loadUserSettings,
 } from '../_helpers/schedule.js';
+import { serverError } from '../_helpers/http.js';
 
 export async function onRequestGet({ env, data }) {
   try {
@@ -77,6 +78,6 @@ export async function onRequestGet({ env, data }) {
       free_blocks: free,
     });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

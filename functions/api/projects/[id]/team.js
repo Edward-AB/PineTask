@@ -1,4 +1,5 @@
 import { isMember } from '../../_helpers/teams.js';
+import { badRequest, forbidden, notFound, serverError } from '../../_helpers/http.js';
 
 // GET  /api/projects/:id/team — current team assignment(s)
 // POST /api/projects/:id/team — assign to a team. body { teamId }
@@ -9,7 +10,7 @@ export async function onRequestGet({ env, data, params }) {
     const proj = await env.DB.prepare('SELECT user_id FROM projects WHERE id = ?')
       .bind(params.id)
       .first();
-    if (!proj) return Response.json({ error: 'Project not found' }, { status: 404 });
+    if (!proj) return notFound('Project not found');
 
     const rows = await env.DB.prepare(
       `
@@ -33,10 +34,10 @@ export async function onRequestGet({ env, data, params }) {
         }
       }
     }
-    if (!canView) return Response.json({ error: 'Forbidden' }, { status: 403 });
+    if (!canView) return forbidden('Forbidden');
     return Response.json({ data: rows.results });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }
 
@@ -44,16 +45,16 @@ export async function onRequestPost({ request, env, data, params }) {
   try {
     const body = await request.json();
     const { teamId } = body;
-    if (!teamId) return Response.json({ error: 'teamId required' }, { status: 400 });
+    if (!teamId) return badRequest('teamId required');
 
     const proj = await env.DB.prepare('SELECT user_id FROM projects WHERE id = ?')
       .bind(params.id)
       .first();
-    if (!proj) return Response.json({ error: 'Project not found' }, { status: 404 });
-    if (proj.user_id !== data.userId) return Response.json({ error: 'Forbidden' }, { status: 403 });
+    if (!proj) return notFound('Project not found');
+    if (proj.user_id !== data.userId) return forbidden('Forbidden');
 
     const member = await isMember(env.DB, teamId, data.userId);
-    if (!member) return Response.json({ error: 'Not a member of that team' }, { status: 403 });
+    if (!member) return forbidden('Not a member of that team');
 
     const dup = await env.DB.prepare(
       'SELECT id FROM project_team_assignments WHERE project_id = ? AND team_id = ?',
@@ -74,6 +75,6 @@ export async function onRequestPost({ request, env, data, params }) {
 
     return Response.json({ data: { id, team_id: teamId } }, { status: 201 });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

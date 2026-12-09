@@ -1,11 +1,12 @@
 import { getTeamRole, isMember } from '../../_helpers/teams.js';
+import { forbidden, serverError } from '../../_helpers/http.js';
 
 // GET /api/teams/:id/members — full member list
 
 export async function onRequestGet({ env, data, params }) {
   try {
     const role = await getTeamRole(env.DB, params.id, data.userId);
-    if (!role) return Response.json({ error: 'Not a member' }, { status: 403 });
+    if (!role) return forbidden('Not a member');
 
     const rows = await env.DB.prepare(
       `
@@ -22,6 +23,6 @@ export async function onRequestGet({ env, data, params }) {
       .all();
     return Response.json({ data: rows.results });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

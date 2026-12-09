@@ -1,3 +1,5 @@
+import { badRequest, notFound, serverError } from '../../_helpers/http.js';
+
 // GET /api/messages/conversations/:conversationId — fetch messages (pagination)
 //     ?before=messageId → older pages
 //     ?after=messageId  → incremental polling (no read mark on after-queries)
@@ -19,7 +21,7 @@ async function requireParticipation(env, conversationId, userId) {
 export async function onRequestGet({ request, env, data, params }) {
   try {
     const conv = await requireParticipation(env, params.conversationId, data.userId);
-    if (!conv) return Response.json({ error: 'Not found or forbidden' }, { status: 404 });
+    if (!conv) return notFound('Not found or forbidden');
 
     const url = new URL(request.url);
     const before = url.searchParams.get('before');
@@ -95,19 +97,19 @@ export async function onRequestGet({ request, env, data, params }) {
 
     return Response.json({ data: messages });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }
 
 export async function onRequestPost({ request, env, data, params }) {
   try {
     const conv = await requireParticipation(env, params.conversationId, data.userId);
-    if (!conv) return Response.json({ error: 'Not found or forbidden' }, { status: 404 });
+    if (!conv) return notFound('Not found or forbidden');
 
     const body = await request.json();
     const content = String(body.content || '').trim();
-    if (!content) return Response.json({ error: 'content required' }, { status: 400 });
-    if (content.length > 2000) return Response.json({ error: 'content too long' }, { status: 400 });
+    if (!content) return badRequest('content required');
+    if (content.length > 2000) return badRequest('content too long');
 
     const id = crypto.randomUUID();
     const now = Date.now();
@@ -134,6 +136,6 @@ export async function onRequestPost({ request, env, data, params }) {
 
     return Response.json({ data: msg }, { status: 201 });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

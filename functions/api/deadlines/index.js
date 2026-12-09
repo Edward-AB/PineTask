@@ -1,3 +1,5 @@
+import { badRequest, serverError } from '../_helpers/http.js';
+
 export async function onRequestGet({ env, data }) {
   try {
     const deadlines = await env.DB.prepare(
@@ -15,7 +17,7 @@ export async function onRequestGet({ env, data }) {
 
     return Response.json({ data: deadlines.results });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }
 
@@ -35,10 +37,7 @@ export async function onRequestPost({ request, env, data }) {
     } = body;
 
     if (!title || !start_date || !due_date) {
-      return Response.json(
-        { error: 'title, start_date, and due_date are required' },
-        { status: 400 },
-      );
+      return badRequest('title, start_date, and due_date are required');
     }
 
     await env.DB.prepare(
@@ -65,6 +64,6 @@ export async function onRequestPost({ request, env, data }) {
     const deadline = await env.DB.prepare('SELECT * FROM deadlines WHERE id = ?').bind(id).first();
     return Response.json({ data: deadline }, { status: 201 });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

@@ -1,3 +1,5 @@
+import { badRequest, notFound, serverError } from '../_helpers/http.js';
+
 export async function onRequestGet({ env, data, params }) {
   try {
     const deadline = await env.DB.prepare('SELECT * FROM deadlines WHERE id = ? AND user_id = ?')
@@ -5,11 +7,11 @@ export async function onRequestGet({ env, data, params }) {
       .first();
 
     if (!deadline) {
-      return Response.json({ error: 'Deadline not found' }, { status: 404 });
+      return notFound('Deadline not found');
     }
     return Response.json({ data: deadline });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }
 
@@ -20,7 +22,7 @@ export async function onRequestPatch({ request, env, data, params }) {
       .first();
 
     if (!existing) {
-      return Response.json({ error: 'Deadline not found' }, { status: 404 });
+      return notFound('Deadline not found');
     }
 
     const body = await request.json();
@@ -44,7 +46,7 @@ export async function onRequestPatch({ request, env, data, params }) {
     }
 
     if (sets.length === 0) {
-      return Response.json({ error: 'No valid fields to update' }, { status: 400 });
+      return badRequest('No valid fields to update');
     }
 
     sets.push('updated_at = ?');
@@ -61,7 +63,7 @@ export async function onRequestPatch({ request, env, data, params }) {
       .first();
     return Response.json({ data: deadline });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }
 
@@ -72,10 +74,10 @@ export async function onRequestDelete({ env, data, params }) {
       .run();
 
     if (!result.meta.changes) {
-      return Response.json({ error: 'Deadline not found' }, { status: 404 });
+      return notFound('Deadline not found');
     }
     return Response.json({ data: { id: params.id, deleted: true } });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

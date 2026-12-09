@@ -21,6 +21,7 @@ import {
   slotToTime,
   slotsToMinutes,
 } from '../_helpers/schedule.js';
+import { badRequest, serverError } from '../_helpers/http.js';
 
 const VALID_PRIORITY = new Set(['high', 'medium', 'low']);
 
@@ -29,15 +30,15 @@ export async function onRequestPost({ request, env, data }) {
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: 'Invalid JSON body' }, { status: 400 });
+    return badRequest('Invalid JSON body');
   }
 
   const list = Array.isArray(body?.tasks) ? body.tasks : null;
   if (!list || list.length === 0) {
-    return Response.json({ error: '`tasks` must be a non-empty array' }, { status: 400 });
+    return badRequest('`tasks` must be a non-empty array');
   }
   if (list.length > 50) {
-    return Response.json({ error: 'At most 50 tasks per request' }, { status: 400 });
+    return badRequest('At most 50 tasks per request');
   }
 
   // Validate each task up front — fail fast on bad input.
@@ -166,6 +167,6 @@ export async function onRequestPost({ request, env, data }) {
 
     return Response.json({ data: created }, { status: 201 });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

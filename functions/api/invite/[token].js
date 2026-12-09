@@ -1,3 +1,5 @@
+import { notFound, serverError } from '../_helpers/http.js';
+
 // GET /api/invite/:token — inspect an invitation (public, no auth)
 // POST /api/invite/:token/decline handled in decline.js
 
@@ -18,7 +20,7 @@ export async function onRequestGet({ env, params }) {
       .bind(params.token)
       .first();
 
-    if (!inv) return Response.json({ error: 'Invitation not found' }, { status: 404 });
+    if (!inv) return notFound('Invitation not found');
 
     let status = inv.status;
     if (status === 'pending' && inv.expires_at < Date.now()) {
@@ -44,6 +46,6 @@ export async function onRequestGet({ env, params }) {
       },
     });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

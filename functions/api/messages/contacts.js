@@ -1,3 +1,5 @@
+import { serverError } from '../_helpers/http.js';
+
 // GET /api/messages/contacts — list of all team-mates the user can message,
 // grouped by team.
 
@@ -38,6 +40,6 @@ export async function onRequestGet({ env, data }) {
 
     return Response.json({ data: Array.from(teams.values()) });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

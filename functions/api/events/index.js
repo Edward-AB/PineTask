@@ -1,3 +1,5 @@
+import { badRequest, serverError } from '../_helpers/http.js';
+
 export async function onRequestGet({ request, env, data }) {
   try {
     const url = new URL(request.url);
@@ -5,7 +7,7 @@ export async function onRequestGet({ request, env, data }) {
     const to = url.searchParams.get('to');
 
     if (!from || !to) {
-      return Response.json({ error: 'from and to date params are required' }, { status: 400 });
+      return badRequest('from and to date params are required');
     }
 
     const events = await env.DB.prepare(
@@ -20,7 +22,7 @@ export async function onRequestGet({ request, env, data }) {
 
     return Response.json({ data: events.results });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }
 
@@ -42,7 +44,7 @@ export async function onRequestPost({ request, env, data }) {
     } = body;
 
     if (!title || !date) {
-      return Response.json({ error: 'title and date are required' }, { status: 400 });
+      return badRequest('title and date are required');
     }
 
     await env.DB.prepare(
@@ -71,6 +73,6 @@ export async function onRequestPost({ request, env, data }) {
     const event = await env.DB.prepare('SELECT * FROM events WHERE id = ?').bind(id).first();
     return Response.json({ data: event }, { status: 201 });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

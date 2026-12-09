@@ -1,4 +1,5 @@
 import { orderParticipants, isMember } from '../../_helpers/teams.js';
+import { badRequest, forbidden, serverError } from '../../_helpers/http.js';
 
 // GET  /api/messages/conversations — list all conversations for current user
 // POST /api/messages/conversations — start (or fetch) a conversation. body { teamId, participantId }
@@ -52,7 +53,7 @@ export async function onRequestGet({ env, data }) {
 
     return Response.json({ data: convs });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }
 
@@ -61,17 +62,17 @@ export async function onRequestPost({ request, env, data }) {
     const body = await request.json();
     const { teamId, participantId } = body;
     if (!teamId || !participantId) {
-      return Response.json({ error: 'teamId and participantId required' }, { status: 400 });
+      return badRequest('teamId and participantId required');
     }
     if (participantId === data.userId) {
-      return Response.json({ error: 'Cannot message yourself' }, { status: 400 });
+      return badRequest('Cannot message yourself');
     }
 
     // Both users must be in the team
     const selfMember = await isMember(env.DB, teamId, data.userId);
     const otherMember = await isMember(env.DB, teamId, participantId);
     if (!selfMember || !otherMember) {
-      return Response.json({ error: 'Both users must be team members' }, { status: 403 });
+      return forbidden('Both users must be team members');
     }
 
     const [a, b] = orderParticipants(data.userId, participantId);
@@ -107,6 +108,6 @@ export async function onRequestPost({ request, env, data }) {
       { status: 201 },
     );
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

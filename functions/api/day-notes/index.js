@@ -1,10 +1,12 @@
+import { badRequest, serverError } from '../_helpers/http.js';
+
 export async function onRequestGet({ request, env, data }) {
   try {
     const url = new URL(request.url);
     const date = url.searchParams.get('date');
 
     if (!date) {
-      return Response.json({ error: 'date param is required' }, { status: 400 });
+      return badRequest('date param is required');
     }
 
     const note = await env.DB.prepare('SELECT * FROM day_notes WHERE user_id = ? AND date = ?')
@@ -13,7 +15,7 @@ export async function onRequestGet({ request, env, data }) {
 
     return Response.json({ data: note || { date, content: '' } });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }
 
@@ -22,7 +24,7 @@ export async function onRequestPut({ request, env, data }) {
     const { date, content } = await request.json();
 
     if (!date) {
-      return Response.json({ error: 'date is required' }, { status: 400 });
+      return badRequest('date is required');
     }
 
     const now = Date.now();
@@ -51,6 +53,6 @@ export async function onRequestPut({ request, env, data }) {
 
     return Response.json({ data: note });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

@@ -1,3 +1,5 @@
+import { badRequest, serverError } from '../_helpers/http.js';
+
 export async function onRequestGet({ env, data }) {
   try {
     const projects = await env.DB.prepare(
@@ -16,7 +18,7 @@ export async function onRequestGet({ env, data }) {
 
     return Response.json({ data: projects.results });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }
 
@@ -37,7 +39,7 @@ export async function onRequestPost({ request, env, data }) {
     } = body;
 
     if (!name) {
-      return Response.json({ error: 'name is required' }, { status: 400 });
+      return badRequest('name is required');
     }
 
     await env.DB.prepare(
@@ -65,6 +67,6 @@ export async function onRequestPost({ request, env, data }) {
     const project = await env.DB.prepare('SELECT * FROM projects WHERE id = ?').bind(id).first();
     return Response.json({ data: project }, { status: 201 });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

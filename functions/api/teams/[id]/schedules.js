@@ -1,4 +1,5 @@
 import { isMember } from '../../_helpers/teams.js';
+import { badRequest, forbidden, serverError } from '../../_helpers/http.js';
 
 // GET /api/teams/:id/schedules?date=YYYY-MM-DD
 // Returns scheduled tasks for every team member for the given date.
@@ -8,11 +9,11 @@ import { isMember } from '../../_helpers/teams.js';
 export async function onRequestGet({ request, env, data, params }) {
   try {
     const member = await isMember(env.DB, params.id, data.userId);
-    if (!member) return Response.json({ error: 'Not a member' }, { status: 403 });
+    if (!member) return forbidden('Not a member');
 
     const url = new URL(request.url);
     const date = url.searchParams.get('date');
-    if (!date) return Response.json({ error: 'date is required' }, { status: 400 });
+    if (!date) return badRequest('date is required');
 
     const members = await env.DB.prepare(
       `
@@ -92,6 +93,6 @@ export async function onRequestGet({ request, env, data, params }) {
 
     return Response.json({ data: schedules });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

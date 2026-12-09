@@ -1,3 +1,5 @@
+import { badRequest, serverError } from '../_helpers/http.js';
+
 // GET /api/teams — teams the user is a member of
 // POST /api/teams — create a team (creator becomes owner)
 
@@ -18,7 +20,7 @@ export async function onRequestGet({ env, data }) {
 
     return Response.json({ data: rows.results });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }
 
@@ -27,7 +29,7 @@ export async function onRequestPost({ request, env, data }) {
     const body = await request.json();
     const { name, description = '', color = '#3B6D11' } = body;
     if (!name || typeof name !== 'string' || name.trim().length === 0) {
-      return Response.json({ error: 'name is required' }, { status: 400 });
+      return badRequest('name is required');
     }
 
     const teamId = crypto.randomUUID();
@@ -60,6 +62,6 @@ export async function onRequestPost({ request, env, data }) {
 
     return Response.json({ data: team }, { status: 201 });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

@@ -9,13 +9,11 @@
 // DELETE — only a cookie/JWT session can rotate or revoke the key.
 
 import { generateApiKey, hashApiKey, maskApiKey, prefixOf } from '../_helpers/apikey.js';
+import { forbidden, serverError } from '../_helpers/http.js';
 
 function requireSession(data) {
   if (data.authMethod === 'api_key') {
-    return Response.json(
-      { error: 'Key management requires a logged-in session, not an API key' },
-      { status: 403 },
-    );
+    return forbidden('Key management requires a logged-in session, not an API key');
   }
   return null;
 }
@@ -39,7 +37,7 @@ export async function onRequestGet({ env, data }) {
       },
     });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }
 
@@ -73,7 +71,7 @@ export async function onRequestPost({ env, data }) {
       { status: 201 },
     );
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }
 
@@ -92,6 +90,6 @@ export async function onRequestDelete({ env, data }) {
       .run();
     return Response.json({ data: { revoked: true } });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

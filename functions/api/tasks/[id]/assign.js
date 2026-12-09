@@ -1,4 +1,5 @@
 import { isAdmin, isMember } from '../../_helpers/teams.js';
+import { badRequest, forbidden, notFound, serverError } from '../../_helpers/http.js';
 
 // POST /api/tasks/:id/assign  — body { teamId?, assignedTo? }
 // GET  /api/tasks/:id/assign  — list assignments for the task
@@ -9,7 +10,7 @@ export async function onRequestGet({ env, data, params }) {
     const task = await env.DB.prepare('SELECT user_id FROM tasks WHERE id = ?')
       .bind(params.id)
       .first();
-    if (!task) return Response.json({ error: 'Task not found' }, { status: 404 });
+    if (!task) return notFound('Task not found');
 
     const rows = await env.DB.prepare(
       `
@@ -40,11 +41,11 @@ export async function onRequestGet({ env, data, params }) {
         }
       }
     }
-    if (!canView) return Response.json({ error: 'Forbidden' }, { status: 403 });
+    if (!canView) return forbidden('Forbidden');
 
     return Response.json({ data: rows.results });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }
 
@@ -53,23 +54,23 @@ export async function onRequestPost({ request, env, data, params }) {
     const body = await request.json();
     const { teamId = null, assignedTo = null } = body;
     if (!teamId && !assignedTo) {
-      return Response.json({ error: 'teamId or assignedTo required' }, { status: 400 });
+      return badRequest('teamId or assignedTo required');
     }
 
     const task = await env.DB.prepare('SELECT user_id FROM tasks WHERE id = ?')
       .bind(params.id)
       .first();
-    if (!task) return Response.json({ error: 'Task not found' }, { status: 404 });
+    if (!task) return notFound('Task not found');
 
     // Only the task owner can assign
     if (task.user_id !== data.userId) {
-      return Response.json({ error: 'Forbidden' }, { status: 403 });
+      return forbidden('Forbidden');
     }
 
     // The assigner must be a member of the team they're assigning to
     if (teamId) {
       const member = await isMember(env.DB, teamId, data.userId);
-      if (!member) return Response.json({ error: 'Not a member of that team' }, { status: 403 });
+      if (!member) return forbidden('Not a member of that team');
     }
 
     // If assignedTo is set, they must share at least one team with the task owner
@@ -79,8 +80,7 @@ export async function onRequestPost({ request, env, data, params }) {
       )
         .bind(teamId, assignedTo)
         .first();
-      if (!hasMember)
-        return Response.json({ error: 'Assignee is not a team member' }, { status: 400 });
+      if (!hasMember) return badRequest('Assignee is not a team member');
     }
 
     const id = crypto.randomUUID();
@@ -110,6 +110,6 @@ export async function onRequestPost({ request, env, data, params }) {
 
     return Response.json({ data: row }, { status: 201 });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

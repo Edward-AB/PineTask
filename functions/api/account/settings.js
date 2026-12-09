@@ -1,3 +1,5 @@
+import { badRequest, serverError } from '../_helpers/http.js';
+
 export async function onRequestGet({ env, data }) {
   try {
     const settings = await env.DB.prepare('SELECT * FROM user_settings WHERE user_id = ?')
@@ -23,7 +25,7 @@ export async function onRequestGet({ env, data }) {
 
     return Response.json({ data: settings });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }
 
@@ -66,7 +68,7 @@ export async function onRequestPut({ request, env, data }) {
     }
 
     if (sets.length === 0) {
-      return Response.json({ error: 'No valid fields to update' }, { status: 400 });
+      return badRequest('No valid fields to update');
     }
 
     sets.push('updated_at = ?');
@@ -83,6 +85,6 @@ export async function onRequestPut({ request, env, data }) {
 
     return Response.json({ data: settings });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }
