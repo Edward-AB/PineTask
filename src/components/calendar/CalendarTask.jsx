@@ -54,8 +54,9 @@ export default function CalendarTask({
   const colPct = totalCols > 0 ? 100 / totalCols : 100;
   const leftPct = col * colPct;
   const narrow = colPct <= 55;
-  const shortTask = height <= SLOT_HEIGHT * 3; // ≤45min: top-align
   const oneSlot = height <= SLOT_HEIGHT;
+  // A narrow side-by-side pill only has room for a second line from 45 minutes up.
+  const stacked = narrow && height >= SLOT_HEIGHT * 3;
 
   const tc = colorObj || theme.taskColor[0];
   const P = theme.priority;
@@ -78,6 +79,12 @@ export default function CalendarTask({
     opacity: 0.9,
   };
 
+  const timeLabel = (
+    <span style={{ fontSize: 9, color: tc.dot, whiteSpace: 'nowrap' }}>
+      {slotToTime(task.slot)}&middot;{(task.duration || 2) * 15}m
+    </span>
+  );
+
   return (
     <div
       className={`cpill trow${oneSlot ? ' cpill-1slot' : ''}`}
@@ -92,17 +99,17 @@ export default function CalendarTask({
       }}
       style={{
         position: 'absolute',
-        left: `${leftPct}%`,
+        left: `calc(${leftPct}% + 2px)`,
         width: `calc(${colPct}% - 4px)`,
         top,
         height,
         background: tc.bg,
         border: `1px solid ${tc.border}`,
         borderRadius: 9,
-        padding: '3px 6px',
+        padding: '0 6px',
         cursor: 'grab',
         display: 'flex',
-        alignItems: shortTask ? 'flex-start' : 'center',
+        alignItems: 'center',
         gap: 3,
         overflow: 'hidden',
       }}
@@ -125,10 +132,9 @@ export default function CalendarTask({
           height: 10,
           flexShrink: 0,
           accentColor: pc.dot,
-          marginTop: shortTask ? 2 : 0,
         }}
       />
-      {narrow ? (
+      {stacked ? (
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span
             style={{
@@ -136,7 +142,7 @@ export default function CalendarTask({
               fontWeight: 500,
               color: task.done ? tc.border : tc.text,
               textDecoration: task.done ? 'line-through' : 'none',
-              lineHeight: 1.3,
+              lineHeight: 1.2,
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',
@@ -144,29 +150,9 @@ export default function CalendarTask({
           >
             {task.text}
           </span>
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 3 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 3, overflow: 'hidden' }}>
             <PriorityTag priority={task.priority} P={P} />
-            <span style={{ fontSize: 9, color: tc.dot, whiteSpace: 'nowrap' }}>
-              {slotToTime(task.slot)}&middot;{(task.duration || 2) * 15}m
-            </span>
-            {dl && dlC && (
-              <span
-                style={{
-                  padding: '1px 4px',
-                  borderRadius: 5,
-                  background: dlC.bg,
-                  color: dlC.text,
-                  border: `0.5px solid ${dlC.border}`,
-                  fontSize: 9,
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
-                  maxWidth: 80,
-                }}
-              >
-                {dl.title}
-              </span>
-            )}
+            {timeLabel}
           </div>
         </div>
       ) : (
@@ -177,23 +163,20 @@ export default function CalendarTask({
               fontWeight: 500,
               color: task.done ? tc.border : tc.text,
               textDecoration: task.done ? 'line-through' : 'none',
+              lineHeight: 1.2,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
               flex: 1,
               minWidth: 0,
-              lineHeight: 1.3,
-              overflow: 'hidden',
-              display: '-webkit-box',
-              WebkitLineClamp: 3,
-              WebkitBoxOrient: 'vertical',
             }}
           >
             {task.text}
           </span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-            <PriorityTag priority={task.priority} P={P} />
-            <span style={{ fontSize: 9, color: tc.dot, whiteSpace: 'nowrap' }}>
-              {slotToTime(task.slot)}&middot;{(task.duration || 2) * 15}m
-            </span>
-            {dl && dlC && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 3, flexShrink: 0 }}>
+            {!narrow && <PriorityTag priority={task.priority} P={P} />}
+            {timeLabel}
+            {!narrow && dl && dlC && (
               <span
                 style={{
                   padding: '1px 4px',
@@ -203,6 +186,9 @@ export default function CalendarTask({
                   border: `0.5px solid ${dlC.border}`,
                   fontSize: 9,
                   whiteSpace: 'nowrap',
+                  maxWidth: 110,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
                 }}
               >
                 {dl.title}
@@ -226,8 +212,6 @@ export default function CalendarTask({
           padding: 0,
           lineHeight: 1,
           flexShrink: 0,
-          alignSelf: shortTask ? 'flex-start' : 'center',
-          marginTop: shortTask ? 1 : 0,
         }}
       >
         ↩
