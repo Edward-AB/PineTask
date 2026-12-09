@@ -4,7 +4,6 @@ import Tooltip from '../shared/Tooltip.jsx';
 import {
   DashboardIcon,
   ProjectsIcon,
-  AnalyticsIcon,
   SettingsIcon,
   HelpIcon,
   ChevronLeftIcon,
@@ -14,7 +13,6 @@ import {
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: <DashboardIcon /> },
   { to: '/projects', label: 'Projects', icon: <ProjectsIcon /> },
-  { to: '/analytics', label: 'Analytics', icon: <AnalyticsIcon /> },
   { to: '/settings', label: 'Settings', icon: <SettingsIcon /> },
   { to: '/help', label: 'Help', icon: <HelpIcon /> },
 ];

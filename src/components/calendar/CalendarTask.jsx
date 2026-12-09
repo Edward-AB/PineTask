@@ -106,7 +106,7 @@ function CalendarTask({
         <>
           <span style={{ ...titleStyle(task, color), flex: 1, minWidth: 0 }}>{task.text}</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 3, flexShrink: 0 }}>
-            {!narrow && <PriorityTag priority={task.priority} />}
+            {!narrow && <PriorityTag priority={task.priority} compact={oneSlot} />}
             {time}
             {!narrow && deadline && (
               <span

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
 
 /**
- * The PineTask checkbox: a 14px circle that fills green with a white tick and pops
+ * The PineTask checkbox: a 14px rounded square that fills green with a white tick and pops
  * for 200ms when ticked. It is a real button, so it works from the keyboard.
  */
 export default function Checkbox({ checked, onChange, label, ringColor, className = '' }) {
@@ -28,7 +28,7 @@ export default function Checkbox({ checked, onChange, label, ringColor, classNam
         padding: 0,
         border: 'none',
         background: 'none',
-        borderRadius: '50%',
+        borderRadius: 4,
         cursor: 'pointer',
         flexShrink: 0,
         display: 'inline-flex',
@@ -42,10 +42,12 @@ export default function Checkbox({ checked, onChange, label, ringColor, classNam
         aria-hidden="true"
         style={{ display: 'block', animation: pop && checked ? 'checkPop 200ms ease' : 'none' }}
       >
-        <circle
-          cx={7}
-          cy={7}
-          r={6.25}
+        <rect
+          x={0.75}
+          y={0.75}
+          width={12.5}
+          height={12.5}
+          rx={3.25}
           fill={checked ? theme.check : 'transparent'}
           stroke={checked ? theme.check : ringColor || theme.textTertiary}
           strokeWidth={1}

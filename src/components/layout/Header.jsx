@@ -16,7 +16,6 @@ import {
   DashboardIcon,
   ProjectsIcon,
   TeamsIcon,
-  AnalyticsIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
 } from '../icons/index.jsx';
@@ -25,7 +24,6 @@ const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: <DashboardIcon /> },
   { to: '/projects', label: 'Projects', icon: <ProjectsIcon /> },
   { to: '/teams', label: 'Teams', icon: <TeamsIcon /> },
-  { to: '/analytics', label: 'Analytics', icon: <AnalyticsIcon /> },
 ];
 
 export default function Header({ onToggleSidebar, sidebarCollapsed }) {
@@ -261,8 +259,12 @@ export default function Header({ onToggleSidebar, sidebarCollapsed }) {
             </svg>
           </button>
         )}
-        <Link to="/dashboard">
-          <img src={logo} alt="PineTask" style={{ height: 24, display: 'block' }} />
+        <Link to="/dashboard" style={{ flexShrink: 0 }}>
+          <img
+            src={logo}
+            alt="PineTask"
+            style={{ height: 24, width: 'auto', maxWidth: 'none', display: 'block' }}
+          />
         </Link>
         <div style={dividerStyle} />
         <div style={{ display: 'flex', gap: 4 }}>

@@ -1,7 +1,7 @@
 import { useTheme } from '../../hooks/useTheme.js';
 
 /**
- * Task colour picker: rounded rectangles (about 48×32, radius 8).
+ * Task colour picker: pill-shaped swatches that share the full width of their column.
  * The selection ring is an outline, so choosing a colour never moves the swatches.
  */
 export default function TaskColorSwatches({ value, onChange, compact = false, dimmed = false }) {
@@ -27,10 +27,9 @@ export default function TaskColorSwatches({ value, onChange, compact = false, di
             onClick={() => onChange(c.id)}
             style={{
               flex: '1 1 0',
-              maxWidth: compact ? 40 : 56,
               minWidth: 0,
-              height: compact ? 20 : 32,
-              borderRadius: compact ? 6 : 8,
+              height: compact ? 20 : 28,
+              borderRadius: 20,
               background: c.bg,
               border: `1px solid ${c.border}`,
               outline: selected ? `2px solid ${c.border}` : '2px solid transparent',

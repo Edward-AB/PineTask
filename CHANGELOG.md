@@ -22,7 +22,8 @@ All notable changes to PineTask are documented in this file.
 
 - **Completed tasks move to the bottom** of Unscheduled and Scheduled with a soft animation.
 - Add Task keeps the selected deadline and project for the next task and says so.
-- Design rules restored: 14px SVG circle checkbox, rounded-rectangle colour swatches that do not shift, SVG icons instead of text glyphs, warm shimmer skeleton, cream toasts, 200ms modals, app-styled confirmation dialogs.
+- Design rules restored: 14px SVG rounded-square checkbox, pill-shaped colour swatches that fill the column and do not shift, SVG icons instead of text glyphs, warm shimmer skeleton, cream toasts, 200ms modals, app-styled confirmation dialogs.
+- Analytics is hidden from the top bar and sidebar for now; the page and its code remain at `/analytics`.
 - Fireworks only fire when you tick off the last task of a day, not every time a completed day is opened.
 
 ### Performance

@@ -322,8 +322,8 @@ Added with the December 2026 cleanup. Seed a day with tasks of 15, 30, 45, 60 an
 | 182 | B2 | Offline: tick a task, delete a task, add a task | Each one reverts with a toast |
 | 183 | Colour | Link a coloured task to a deadline | Both the list row and the schedule pill take the deadline colour; removing the deadline restores the task colour |
 | 184 | B4 | Tick an unscheduled task and a scheduled task | Each glides to the bottom of its section; scheduled tasks stay in time order within the open and done groups; unticking moves it back |
-| 185 | C1 | Tab to a task checkbox and press Space | It toggles; it is a 14px circle that fills `#2D9B6F` with a white tick |
-| 186 | C1 | Click each colour swatch in Add Task | Swatches are rounded rectangles; selecting shows a ring and nothing shifts |
+| 185 | C1 | Tab to a task checkbox and press Space | It toggles; it is a 14px rounded square that fills `#2D9B6F` with a white tick |
+| 186 | C1 | Click each colour swatch in Add Task | Swatches are pills that fill the column width; selecting shows a ring and nothing shifts |
 | 187 | C1 | Hover a task row | Edit, note, unschedule / next day and delete show as buttons with SVG icons (no text glyphs) |
 | 188 | C1 | Hard-reload the dashboard on a throttled connection | The skeleton is a warm shimmer in the shape of the three columns; no grey pulse |
 | 189 | Notes | Add a note to a task, save, reload, reopen | The note is kept; the note icon is filled and tinted with the task colour |
