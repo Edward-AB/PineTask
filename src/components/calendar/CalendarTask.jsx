@@ -55,6 +55,7 @@ export default function CalendarTask({
   const leftPct = col * colPct;
   const narrow = colPct <= 55;
   const shortTask = height <= SLOT_HEIGHT * 3; // ≤45min: top-align
+  const oneSlot = height <= SLOT_HEIGHT;
 
   const tc = colorObj || theme.taskColor[0];
   const P = theme.priority;
@@ -79,7 +80,7 @@ export default function CalendarTask({
 
   return (
     <div
-      className="cpill trow"
+      className={`cpill trow${oneSlot ? ' cpill-1slot' : ''}`}
       draggable
       onDragStart={(e) => {
         if (onDragStartProp) {
@@ -106,13 +107,16 @@ export default function CalendarTask({
         overflow: 'hidden',
       }}
     >
-      {/* Top resize handle */}
-      <div className="rh-top" onMouseDown={(e) => onResizeTop?.(e, task)}>
-        <div style={handleBarStyle} />
-      </div>
+      {/* Top resize handle (a one-slot pill is too short for two handles) */}
+      {!oneSlot && (
+        <div className="rh-top" onMouseDown={(e) => onResizeTop?.(e, task)}>
+          <div style={handleBarStyle} />
+        </div>
+      )}
 
       <input
         type="checkbox"
+        className="cpill-hit"
         checked={task.done}
         onChange={() => onToggle?.(task)}
         onClick={(e) => e.stopPropagation()}
@@ -208,6 +212,7 @@ export default function CalendarTask({
         </>
       )}
       <button
+        className="cpill-hit"
         onClick={(e) => {
           e.stopPropagation();
           onUnschedule?.(task.id);

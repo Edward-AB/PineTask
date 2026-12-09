@@ -130,10 +130,13 @@ img {
 .cpill:hover {
   opacity: 0.9;
 }
+/* Resize handles sit in the outer edge of a pill. They are inert until the pill is
+   hovered and always stay below the checkbox and buttons (.cpill-hit), so a click on
+   a 15-minute (16px) pill reaches the checkbox and a drag from its body still starts. */
 .rh,
 .rh-top {
   cursor: ns-resize;
-  height: 7px;
+  height: 5px;
   position: absolute;
   left: 0;
   right: 0;
@@ -141,8 +144,9 @@ img {
   align-items: center;
   justify-content: center;
   opacity: 0;
+  pointer-events: none;
   transition: opacity 0.15s;
-  z-index: 10;
+  z-index: 2;
 }
 .rh {
   bottom: 0;
@@ -153,6 +157,15 @@ img {
 .cpill:hover .rh,
 .cpill:hover .rh-top {
   opacity: 1;
+  pointer-events: auto;
+}
+/* A one-slot pill only gets a thin bottom handle, leaving the body free for dragging. */
+.cpill-1slot .rh {
+  height: 4px;
+}
+.cpill-hit {
+  position: relative;
+  z-index: 3;
 }
 
 /* Utility classes */
