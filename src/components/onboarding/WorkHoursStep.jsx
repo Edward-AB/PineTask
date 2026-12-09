@@ -9,7 +9,14 @@ function hourLabel(h) {
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 
-export default function WorkHoursStep({ startHour, endHour, onStartChange, onEndChange, onNext, onBack }) {
+export default function WorkHoursStep({
+  startHour,
+  endHour,
+  onStartChange,
+  onEndChange,
+  onNext,
+  onBack,
+}) {
   const { theme } = useTheme();
 
   const containerStyle = {
@@ -161,9 +168,7 @@ export default function WorkHoursStep({ startHour, endHour, onStartChange, onEnd
   return (
     <div style={containerStyle}>
       <div style={headingStyle}>When do you usually work?</div>
-      <div style={subStyle}>
-        We'll focus your daily schedule on these hours
-      </div>
+      <div style={subStyle}>We'll focus your daily schedule on these hours</div>
 
       <div style={selectRowStyle}>
         <div style={selectGroupStyle}>
@@ -173,8 +178,10 @@ export default function WorkHoursStep({ startHour, endHour, onStartChange, onEnd
             onChange={(e) => onStartChange(Number(e.target.value))}
             style={selectStyle}
           >
-            {HOURS.map(h => (
-              <option key={h} value={h}>{hourLabel(h)}</option>
+            {HOURS.map((h) => (
+              <option key={h} value={h}>
+                {hourLabel(h)}
+              </option>
             ))}
           </select>
         </div>
@@ -188,16 +195,16 @@ export default function WorkHoursStep({ startHour, endHour, onStartChange, onEnd
             onChange={(e) => onEndChange(Number(e.target.value))}
             style={selectStyle}
           >
-            {HOURS.map(h => (
-              <option key={h} value={h}>{hourLabel(h)}</option>
+            {HOURS.map((h) => (
+              <option key={h} value={h}>
+                {hourLabel(h)}
+              </option>
             ))}
           </select>
         </div>
       </div>
 
-      <div style={timelineBarStyle}>
-        {widthPct > 0 && <div style={activeRangeStyle} />}
-      </div>
+      <div style={timelineBarStyle}>{widthPct > 0 && <div style={activeRangeStyle} />}</div>
       <div style={timelineLabelsStyle}>
         <span style={tLabelStyle}>12 AM</span>
         <span style={tLabelStyle}>6 AM</span>
@@ -209,8 +216,7 @@ export default function WorkHoursStep({ startHour, endHour, onStartChange, onEnd
       <div style={summaryStyle}>
         {workHours > 0
           ? `${hourLabel(startHour)} to ${hourLabel(endHour)} (${workHours} hours)`
-          : 'Select a valid time range'
-        }
+          : 'Select a valid time range'}
       </div>
 
       <div style={btnRowStyle}>

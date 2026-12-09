@@ -8,16 +8,21 @@ export async function onRequestGet({ env, data }) {
 
     const [completionData, priorityData, streakData] = await Promise.all([
       // Last 30 days: total tasks and done tasks
-      env.DB.prepare(`
+      env.DB.prepare(
+        `
         SELECT
           COUNT(*) AS total_tasks,
           SUM(CASE WHEN done = 1 THEN 1 ELSE 0 END) AS completed_tasks
         FROM tasks
         WHERE user_id = ? AND date >= ? AND date <= ?
-      `).bind(data.userId, fromDate, toDate).first(),
+      `,
+      )
+        .bind(data.userId, fromDate, toDate)
+        .first(),
 
       // Priority breakdown
-      env.DB.prepare(`
+      env.DB.prepare(
+        `
         SELECT
           priority,
           COUNT(*) AS count,
@@ -25,10 +30,14 @@ export async function onRequestGet({ env, data }) {
         FROM tasks
         WHERE user_id = ? AND date >= ? AND date <= ?
         GROUP BY priority
-      `).bind(data.userId, fromDate, toDate).all(),
+      `,
+      )
+        .bind(data.userId, fromDate, toDate)
+        .all(),
 
       // Streak: get recent dates with all tasks done (for calculating streak)
-      env.DB.prepare(`
+      env.DB.prepare(
+        `
         SELECT date,
           COUNT(*) AS total,
           SUM(CASE WHEN done = 1 THEN 1 ELSE 0 END) AS done
@@ -37,7 +46,10 @@ export async function onRequestGet({ env, data }) {
         GROUP BY date
         ORDER BY date DESC
         LIMIT 60
-      `).bind(data.userId, toDate).all(),
+      `,
+      )
+        .bind(data.userId, toDate)
+        .all(),
     ]);
 
     // Calculate streak
@@ -80,9 +92,10 @@ export async function onRequestGet({ env, data }) {
         period: { from: fromDate, to: toDate },
         total_tasks: completionData.total_tasks,
         completed_tasks: completionData.completed_tasks,
-        completion_rate: completionData.total_tasks > 0
-          ? Math.round((completionData.completed_tasks / completionData.total_tasks) * 100)
-          : 0,
+        completion_rate:
+          completionData.total_tasks > 0
+            ? Math.round((completionData.completed_tasks / completionData.total_tasks) * 100)
+            : 0,
         streak,
         priority_breakdown: priorityBreakdown,
       },

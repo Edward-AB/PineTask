@@ -36,9 +36,24 @@ export default function TimeDistribution({ stats = {} }) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-          <circle cx={cx} cy={cy} r={r} fill="none" stroke={theme.border} strokeWidth={strokeW} opacity={0.3} />
-          <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central"
-            fill={theme.textTertiary} fontSize={theme.font.bodySmall} fontWeight={500}>
+          <circle
+            cx={cx}
+            cy={cy}
+            r={r}
+            fill="none"
+            stroke={theme.border}
+            strokeWidth={strokeW}
+            opacity={0.3}
+          />
+          <text
+            x={cx}
+            y={cy}
+            textAnchor="middle"
+            dominantBaseline="central"
+            fill={theme.textTertiary}
+            fontSize={theme.font.bodySmall}
+            fontWeight={500}
+          >
             No tasks
           </text>
         </svg>
@@ -69,7 +84,15 @@ export default function TimeDistribution({ stats = {} }) {
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         {/* Background ring */}
-        <circle cx={cx} cy={cy} r={r} fill="none" stroke={theme.border} strokeWidth={strokeW} opacity={0.1} />
+        <circle
+          cx={cx}
+          cy={cy}
+          r={r}
+          fill="none"
+          stroke={theme.border}
+          strokeWidth={strokeW}
+          opacity={0.1}
+        />
 
         {arcs.map((arc, i) => (
           <circle
@@ -113,33 +136,44 @@ export default function TimeDistribution({ stats = {} }) {
       </svg>
 
       {/* Legend */}
-      <div style={{
-        display: 'flex',
-        gap: 16,
-        flexWrap: 'wrap',
-        justifyContent: 'center',
-      }}>
-        {segments.filter((s) => s.value > 0).map((seg) => (
-          <div key={seg.label} style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
-          }}>
-            <span style={{
-              width: 8,
-              height: 8,
-              borderRadius: 2,
-              background: seg.color,
-              flexShrink: 0,
-            }} />
-            <span style={{
-              fontSize: theme.font.bodySmall,
-              color: theme.textSecondary,
-            }}>
-              {seg.label} ({seg.value})
-            </span>
-          </div>
-        ))}
+      <div
+        style={{
+          display: 'flex',
+          gap: 16,
+          flexWrap: 'wrap',
+          justifyContent: 'center',
+        }}
+      >
+        {segments
+          .filter((s) => s.value > 0)
+          .map((seg) => (
+            <div
+              key={seg.label}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+              }}
+            >
+              <span
+                style={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: 2,
+                  background: seg.color,
+                  flexShrink: 0,
+                }}
+              />
+              <span
+                style={{
+                  fontSize: theme.font.bodySmall,
+                  color: theme.textSecondary,
+                }}
+              >
+                {seg.label} ({seg.value})
+              </span>
+            </div>
+          ))}
       </div>
     </div>
   );

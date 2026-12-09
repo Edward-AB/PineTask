@@ -106,13 +106,9 @@ export default function WelcomeStep({ username, onNext }) {
     <div style={containerStyle}>
       <div style={logoAreaStyle}>{logoSvg}</div>
 
-      <div style={headingStyle}>
-        Welcome to PineTask{username ? `, @${username}` : ''}!
-      </div>
+      <div style={headingStyle}>Welcome to PineTask{username ? `, @${username}` : ''}!</div>
 
-      <div style={descStyle}>
-        Your personal task manager for focused, productive days.
-      </div>
+      <div style={descStyle}>Your personal task manager for focused, productive days.</div>
 
       <div style={featuresStyle}>
         {features.map((f, i) => (

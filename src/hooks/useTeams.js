@@ -19,7 +19,9 @@ export default function useTeams() {
     }
   }, []);
 
-  useEffect(() => { fetchTeams(); }, [fetchTeams]);
+  useEffect(() => {
+    fetchTeams();
+  }, [fetchTeams]);
 
   const createTeam = async (name, description, color) => {
     const res = await apiPost('/api/teams', { name, description, color });

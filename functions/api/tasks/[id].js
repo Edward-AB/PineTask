@@ -1,8 +1,8 @@
 export async function onRequestGet({ env, data, params }) {
   try {
-    const task = await env.DB.prepare(
-      'SELECT * FROM tasks WHERE id = ? AND user_id = ?'
-    ).bind(params.id, data.userId).first();
+    const task = await env.DB.prepare('SELECT * FROM tasks WHERE id = ? AND user_id = ?')
+      .bind(params.id, data.userId)
+      .first();
 
     if (!task) {
       return Response.json({ error: 'Task not found' }, { status: 404 });
@@ -15,9 +15,9 @@ export async function onRequestGet({ env, data, params }) {
 
 export async function onRequestPatch({ request, env, data, params }) {
   try {
-    const existing = await env.DB.prepare(
-      'SELECT id FROM tasks WHERE id = ? AND user_id = ?'
-    ).bind(params.id, data.userId).first();
+    const existing = await env.DB.prepare('SELECT id FROM tasks WHERE id = ? AND user_id = ?')
+      .bind(params.id, data.userId)
+      .first();
 
     if (!existing) {
       return Response.json({ error: 'Task not found' }, { status: 404 });
@@ -25,8 +25,18 @@ export async function onRequestPatch({ request, env, data, params }) {
 
     const body = await request.json();
     const allowed = [
-      'text', 'date', 'priority', 'duration', 'slot', 'done',
-      'color_id', 'note', 'sort_order', 'parent_task_id', 'deadline_id', 'project_id',
+      'text',
+      'date',
+      'priority',
+      'duration',
+      'slot',
+      'done',
+      'color_id',
+      'note',
+      'sort_order',
+      'parent_task_id',
+      'deadline_id',
+      'project_id',
     ];
     const sets = [];
     const values = [];
@@ -53,9 +63,9 @@ export async function onRequestPatch({ request, env, data, params }) {
     values.push(params.id);
     values.push(data.userId);
 
-    await env.DB.prepare(
-      `UPDATE tasks SET ${sets.join(', ')} WHERE id = ? AND user_id = ?`
-    ).bind(...values).run();
+    await env.DB.prepare(`UPDATE tasks SET ${sets.join(', ')} WHERE id = ? AND user_id = ?`)
+      .bind(...values)
+      .run();
 
     const task = await env.DB.prepare('SELECT * FROM tasks WHERE id = ?').bind(params.id).first();
     return Response.json({ data: task });
@@ -66,9 +76,9 @@ export async function onRequestPatch({ request, env, data, params }) {
 
 export async function onRequestDelete({ env, data, params }) {
   try {
-    const result = await env.DB.prepare(
-      'DELETE FROM tasks WHERE id = ? AND user_id = ?'
-    ).bind(params.id, data.userId).run();
+    const result = await env.DB.prepare('DELETE FROM tasks WHERE id = ? AND user_id = ?')
+      .bind(params.id, data.userId)
+      .run();
 
     if (!result.meta.changes) {
       return Response.json({ error: 'Task not found' }, { status: 404 });

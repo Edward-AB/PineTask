@@ -15,15 +15,7 @@ export default function MiniPie({ pct = 0, color, size = 26 }) {
     // Empty circle
     return (
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-        <circle
-          cx={cx}
-          cy={cy}
-          r={r}
-          fill="none"
-          stroke={c}
-          strokeWidth={2}
-          opacity={0.3}
-        />
+        <circle cx={cx} cy={cy} r={r} fill="none" stroke={c} strokeWidth={2} opacity={0.3} />
       </svg>
     );
   }
@@ -51,15 +43,7 @@ export default function MiniPie({ pct = 0, color, size = 26 }) {
 
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-      <circle
-        cx={cx}
-        cy={cy}
-        r={r}
-        fill="none"
-        stroke={c}
-        strokeWidth={2}
-        opacity={0.15}
-      />
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke={c} strokeWidth={2} opacity={0.15} />
       <circle
         cx={cx}
         cy={cy}

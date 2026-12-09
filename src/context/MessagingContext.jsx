@@ -19,34 +19,48 @@ export function MessagingProvider({ children }) {
   const closePanel = useCallback(() => setPanelOpen(false), []);
   const openPanel = useCallback(() => setPanelOpen(true), []);
 
-  const openConversation = useCallback(async (conversationId) => {
-    setActiveConversationId(conversationId);
-    setPanelOpen(true);
-    if (conversationId) await messages.fetchMessages(conversationId);
-  }, [messages]);
-
-  const startAndOpen = useCallback(async (teamId, participantId) => {
-    const conv = await messages.startConversation(teamId, participantId);
-    if (conv?.id) await openConversation(conv.id);
-    return conv;
-  }, [messages, openConversation]);
-
-  const value = useMemo(() => ({
-    ...messages,
-    panelOpen,
-    activeConversationId,
-    togglePanel,
-    openPanel,
-    closePanel,
-    openConversation,
-    startAndOpen,
-  }), [messages, panelOpen, activeConversationId, togglePanel, openPanel, closePanel, openConversation, startAndOpen]);
-
-  return (
-    <MessagingContext.Provider value={value}>
-      {children}
-    </MessagingContext.Provider>
+  const openConversation = useCallback(
+    async (conversationId) => {
+      setActiveConversationId(conversationId);
+      setPanelOpen(true);
+      if (conversationId) await messages.fetchMessages(conversationId);
+    },
+    [messages],
   );
+
+  const startAndOpen = useCallback(
+    async (teamId, participantId) => {
+      const conv = await messages.startConversation(teamId, participantId);
+      if (conv?.id) await openConversation(conv.id);
+      return conv;
+    },
+    [messages, openConversation],
+  );
+
+  const value = useMemo(
+    () => ({
+      ...messages,
+      panelOpen,
+      activeConversationId,
+      togglePanel,
+      openPanel,
+      closePanel,
+      openConversation,
+      startAndOpen,
+    }),
+    [
+      messages,
+      panelOpen,
+      activeConversationId,
+      togglePanel,
+      openPanel,
+      closePanel,
+      openConversation,
+      startAndOpen,
+    ],
+  );
+
+  return <MessagingContext.Provider value={value}>{children}</MessagingContext.Provider>;
 }
 
 export function useMessaging() {

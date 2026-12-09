@@ -5,7 +5,11 @@ const POLL_UNREAD_MS = 15000;
 const POLL_MESSAGES_MS = 5000;
 const POLL_CONVS_MS = 10000;
 
-export default function useMessages({ enabled = true, panelOpen = false, activeConversationId = null } = {}) {
+export default function useMessages({
+  enabled = true,
+  panelOpen = false,
+  activeConversationId = null,
+} = {}) {
   const [conversations, setConversations] = useState([]);
   const [messages, setMessages] = useState([]);
   const [contacts, setContacts] = useState([]);
@@ -44,37 +48,45 @@ export default function useMessages({ enabled = true, panelOpen = false, activeC
     } catch {}
   }, []);
 
-  const fetchMessages = useCallback(async (conversationId) => {
-    if (!conversationId) return;
-    try {
-      setLoading(true);
-      const res = await apiGet(`/api/messages/conversations/${conversationId}`);
-      const msgs = res?.data || [];
-      setMessages(msgs);
-      lastMessageIdRef.current = msgs.length ? msgs[msgs.length - 1].id : null;
-      // Re-fetch conversations so unread count refreshes
-      fetchConversations();
-      fetchUnread();
-    } catch (e) {
-      setError(e.message || 'Failed to load messages');
-    } finally {
-      setLoading(false);
-    }
-  }, [fetchConversations, fetchUnread]);
+  const fetchMessages = useCallback(
+    async (conversationId) => {
+      if (!conversationId) return;
+      try {
+        setLoading(true);
+        const res = await apiGet(`/api/messages/conversations/${conversationId}`);
+        const msgs = res?.data || [];
+        setMessages(msgs);
+        lastMessageIdRef.current = msgs.length ? msgs[msgs.length - 1].id : null;
+        // Re-fetch conversations so unread count refreshes
+        fetchConversations();
+        fetchUnread();
+      } catch (e) {
+        setError(e.message || 'Failed to load messages');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [fetchConversations, fetchUnread],
+  );
 
-  const loadMore = useCallback(async (conversationId) => {
-    if (!conversationId || messages.length === 0) return;
-    const oldest = messages[0];
-    try {
-      setLoadingMore(true);
-      const res = await apiGet(
-        `/api/messages/conversations/${conversationId}?before=${oldest.id}`
-      );
-      const older = res?.data || [];
-      if (older.length) setMessages((m) => [...older, ...m]);
-    } catch {}
-    finally { setLoadingMore(false); }
-  }, [messages]);
+  const loadMore = useCallback(
+    async (conversationId) => {
+      if (!conversationId || messages.length === 0) return;
+      const oldest = messages[0];
+      try {
+        setLoadingMore(true);
+        const res = await apiGet(
+          `/api/messages/conversations/${conversationId}?before=${oldest.id}`,
+        );
+        const older = res?.data || [];
+        if (older.length) setMessages((m) => [...older, ...m]);
+      } catch {
+      } finally {
+        setLoadingMore(false);
+      }
+    },
+    [messages],
+  );
 
   const sendMessage = useCallback(async (conversationId, content) => {
     if (!content?.trim()) return;
@@ -108,11 +120,11 @@ export default function useMessages({ enabled = true, panelOpen = false, activeC
     const content = failedMessage.content;
     if (!conversationId || !content) return;
     // Mark as retrying (clear _failed, keep optimistic)
-    setMessages((m) => m.map((msg) => (
-      msg.id === failedMessage.id
-        ? { ...msg, _failed: false, _optimistic: true }
-        : msg
-    )));
+    setMessages((m) =>
+      m.map((msg) =>
+        msg.id === failedMessage.id ? { ...msg, _failed: false, _optimistic: true } : msg,
+      ),
+    );
     try {
       const res = await apiPost(`/api/messages/conversations/${conversationId}`, { content });
       const real = res?.data;
@@ -120,41 +132,48 @@ export default function useMessages({ enabled = true, panelOpen = false, activeC
       lastMessageIdRef.current = real?.id || lastMessageIdRef.current;
       return real;
     } catch (e) {
-      setMessages((m) => m.map((msg) => (
-        msg.id === failedMessage.id ? { ...msg, _failed: true, _optimistic: false } : msg
-      )));
+      setMessages((m) =>
+        m.map((msg) =>
+          msg.id === failedMessage.id ? { ...msg, _failed: true, _optimistic: false } : msg,
+        ),
+      );
       throw e;
     }
   }, []);
 
-  const startConversation = useCallback(async (teamId, participantId) => {
-    const res = await apiPost('/api/messages/conversations', { teamId, participantId });
-    const data = res?.data;
-    if (data?.id) {
-      setConversations((prev) => {
-        if (prev.some((c) => c.id === data.id)) return prev;
-        // Enrich with other-user and team info from contacts if available
-        const group = contacts.find((g) => g.teamId === teamId);
-        const other = group?.members?.find((m) => m.id === participantId) || { id: participantId };
-        return [
-          {
-            id: data.id,
-            teamId,
-            teamName: group?.teamName,
-            teamColor: group?.teamColor,
-            other,
-            lastMessageAt: data.created_at || Date.now(),
-            lastMessagePreview: '',
-            lastSenderId: null,
-            unreadCount: 0,
-          },
-          ...prev,
-        ];
-      });
-    }
-    fetchConversations();
-    return data;
-  }, [fetchConversations, contacts]);
+  const startConversation = useCallback(
+    async (teamId, participantId) => {
+      const res = await apiPost('/api/messages/conversations', { teamId, participantId });
+      const data = res?.data;
+      if (data?.id) {
+        setConversations((prev) => {
+          if (prev.some((c) => c.id === data.id)) return prev;
+          // Enrich with other-user and team info from contacts if available
+          const group = contacts.find((g) => g.teamId === teamId);
+          const other = group?.members?.find((m) => m.id === participantId) || {
+            id: participantId,
+          };
+          return [
+            {
+              id: data.id,
+              teamId,
+              teamName: group?.teamName,
+              teamColor: group?.teamColor,
+              other,
+              lastMessageAt: data.created_at || Date.now(),
+              lastMessagePreview: '',
+              lastSenderId: null,
+              unreadCount: 0,
+            },
+            ...prev,
+          ];
+        });
+      }
+      fetchConversations();
+      return data;
+    },
+    [fetchConversations, contacts],
+  );
 
   // Polling — unread total
   useEffect(() => {
@@ -181,9 +200,7 @@ export default function useMessages({ enabled = true, panelOpen = false, activeC
       const lastId = lastMessageIdRef.current;
       if (!lastId) return;
       try {
-        const res = await apiGet(
-          `/api/messages/conversations/${id}?after=${lastId}`
-        );
+        const res = await apiGet(`/api/messages/conversations/${id}?after=${lastId}`);
         const newMsgs = res?.data || [];
         if (newMsgs.length) {
           setMessages((m) => [...m, ...newMsgs]);

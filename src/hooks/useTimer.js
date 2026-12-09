@@ -48,9 +48,7 @@ export default function useTimer() {
   }, []);
 
   const addTime = useCallback((seconds) => {
-    setTimerState((prev) =>
-      prev ? { ...prev, remaining: prev.remaining + seconds } : prev
-    );
+    setTimerState((prev) => (prev ? { ...prev, remaining: prev.remaining + seconds } : prev));
   }, []);
 
   return {

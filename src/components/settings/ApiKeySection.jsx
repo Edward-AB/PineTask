@@ -32,7 +32,9 @@ export default function ApiKeySection({ sectionStyle }) {
     }
   };
 
-  useEffect(() => { refresh(); }, []);
+  useEffect(() => {
+    refresh();
+  }, []);
 
   const generate = async () => {
     if (status?.present && !confirmRegen) {
@@ -86,95 +88,171 @@ export default function ApiKeySection({ sectionStyle }) {
   };
 
   const btn = {
-    padding: '6px 14px', borderRadius: theme.radius.full,
+    padding: '6px 14px',
+    borderRadius: theme.radius.full,
     border: `1px solid ${theme.border}`,
-    background: theme.accentBg, color: theme.accentText,
-    fontWeight: 500, fontSize: theme.font.bodySmall,
-    cursor: 'pointer', fontFamily: 'inherit',
+    background: theme.accentBg,
+    color: theme.accentText,
+    fontWeight: 500,
+    fontSize: theme.font.bodySmall,
+    cursor: 'pointer',
+    fontFamily: 'inherit',
   };
   const btnMuted = { ...btn, background: 'transparent', color: theme.textSecondary };
-  const btnDanger = { ...btn, background: 'transparent', color: theme.danger, borderColor: theme.danger };
+  const btnDanger = {
+    ...btn,
+    background: 'transparent',
+    color: theme.danger,
+    borderColor: theme.danger,
+  };
 
   return (
     <div style={sectionStyle}>
-      <h2 style={{
-        fontSize: theme.font.heading, fontWeight: 500,
-        color: theme.textPrimary, marginBottom: 6,
-      }}>API Key</h2>
-      <p style={{
-        fontSize: theme.font.bodySmall, color: theme.textTertiary,
-        lineHeight: 1.5, marginBottom: 14,
-      }}>
-        Use an API key with external tools to read your schedule and add tasks.
-        See <code style={{
-          padding: '1px 5px', borderRadius: 4,
-          background: theme.bg, fontSize: 11,
-        }}>/API.md</code> for endpoint docs. Send as <code style={{
-          padding: '1px 5px', borderRadius: 4,
-          background: theme.bg, fontSize: 11,
-        }}>Authorization: Bearer …</code>.
+      <h2
+        style={{
+          fontSize: theme.font.heading,
+          fontWeight: 500,
+          color: theme.textPrimary,
+          marginBottom: 6,
+        }}
+      >
+        API Key
+      </h2>
+      <p
+        style={{
+          fontSize: theme.font.bodySmall,
+          color: theme.textTertiary,
+          lineHeight: 1.5,
+          marginBottom: 14,
+        }}
+      >
+        Use an API key with external tools to read your schedule and add tasks. See{' '}
+        <code
+          style={{
+            padding: '1px 5px',
+            borderRadius: 4,
+            background: theme.bg,
+            fontSize: 11,
+          }}
+        >
+          /API.md
+        </code>{' '}
+        for endpoint docs. Send as{' '}
+        <code
+          style={{
+            padding: '1px 5px',
+            borderRadius: 4,
+            background: theme.bg,
+            fontSize: 11,
+          }}
+        >
+          Authorization: Bearer …
+        </code>
+        .
       </p>
 
       {loading ? (
         <div className="skeleton" style={{ height: 44, borderRadius: 10 }} />
       ) : plaintext ? (
-        <div style={{
-          padding: 14, borderRadius: theme.radius.md,
-          border: `1px solid ${theme.warning || theme.accent}`,
-          background: theme.bg, marginBottom: 10,
-        }}>
-          <div style={{
-            fontSize: theme.font.bodySmall, color: theme.textSecondary,
-            marginBottom: 6, fontWeight: 500,
-          }}>
+        <div
+          style={{
+            padding: 14,
+            borderRadius: theme.radius.md,
+            border: `1px solid ${theme.warning || theme.accent}`,
+            background: theme.bg,
+            marginBottom: 10,
+          }}
+        >
+          <div
+            style={{
+              fontSize: theme.font.bodySmall,
+              color: theme.textSecondary,
+              marginBottom: 6,
+              fontWeight: 500,
+            }}
+          >
             Your new key — copy it now. For security, we won't show it again.
           </div>
-          <div style={{
-            display: 'flex', alignItems: 'center', gap: 8,
-            padding: '8px 10px', borderRadius: 8,
-            background: theme.bgSecondary,
-            fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-            fontSize: 12, color: theme.textPrimary,
-            overflowWrap: 'anywhere',
-          }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '8px 10px',
+              borderRadius: 8,
+              background: theme.bgSecondary,
+              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+              fontSize: 12,
+              color: theme.textPrimary,
+              overflowWrap: 'anywhere',
+            }}
+          >
             <span style={{ flex: 1 }}>{reveal ? plaintext : plaintext.replace(/./g, '•')}</span>
             <button onClick={() => setReveal((r) => !r)} style={btnMuted}>
               {reveal ? 'Hide' : 'Show'}
             </button>
-            <button onClick={() => copy(plaintext)} style={btn}>Copy</button>
+            <button onClick={() => copy(plaintext)} style={btn}>
+              Copy
+            </button>
           </div>
         </div>
       ) : status?.present ? (
-        <div style={{
-          padding: '10px 12px', borderRadius: theme.radius.md,
-          background: theme.bg, border: `1px solid ${theme.border}`,
-          display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10,
-          flexWrap: 'wrap',
-        }}>
-          <span style={{
-            fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-            fontSize: 12, color: theme.textPrimary, flex: 1, minWidth: 180,
-          }}>{status.masked}</span>
+        <div
+          style={{
+            padding: '10px 12px',
+            borderRadius: theme.radius.md,
+            background: theme.bg,
+            border: `1px solid ${theme.border}`,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            marginBottom: 10,
+            flexWrap: 'wrap',
+          }}
+        >
+          <span
+            style={{
+              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+              fontSize: 12,
+              color: theme.textPrimary,
+              flex: 1,
+              minWidth: 180,
+            }}
+          >
+            {status.masked}
+          </span>
           {status.created_at && (
             <span style={{ fontSize: 11, color: theme.textTertiary }}>
-              Created {new Date(status.created_at).toLocaleDateString('en-GB', {
-                day: 'numeric', month: 'short', year: 'numeric',
+              Created{' '}
+              {new Date(status.created_at).toLocaleDateString('en-GB', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
               })}
             </span>
           )}
         </div>
       ) : (
-        <div style={{
-          fontSize: theme.font.bodySmall, color: theme.textTertiary,
-          marginBottom: 10,
-        }}>
+        <div
+          style={{
+            fontSize: theme.font.bodySmall,
+            color: theme.textTertiary,
+            marginBottom: 10,
+          }}
+        >
           No API key yet. Generate one to get started.
         </div>
       )}
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button onClick={generate} disabled={working} style={btn}>
-          {working ? 'Working…' : (status?.present ? (confirmRegen ? 'Confirm regenerate' : 'Regenerate') : 'Generate key')}
+          {working
+            ? 'Working…'
+            : status?.present
+              ? confirmRegen
+                ? 'Confirm regenerate'
+                : 'Regenerate'
+              : 'Generate key'}
         </button>
         {confirmRegen && (
           <button onClick={() => setConfirmRegen(false)} disabled={working} style={btnMuted}>
@@ -194,11 +272,16 @@ export default function ApiKeySection({ sectionStyle }) {
       </div>
 
       {status?.present && confirmRegen && (
-        <p style={{
-          marginTop: 10, fontSize: 11, color: theme.textTertiary, lineHeight: 1.5,
-        }}>
-          Regenerating immediately invalidates the existing key. Any external tool
-          still using the old key will stop working until you paste the new one.
+        <p
+          style={{
+            marginTop: 10,
+            fontSize: 11,
+            color: theme.textTertiary,
+            lineHeight: 1.5,
+          }}
+        >
+          Regenerating immediately invalidates the existing key. Any external tool still using the
+          old key will stop working until you paste the new one.
         </p>
       )}
     </div>

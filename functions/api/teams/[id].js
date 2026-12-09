@@ -10,11 +10,14 @@ export async function onRequestGet({ env, data, params }) {
     if (!role) return Response.json({ error: 'Not a member' }, { status: 403 });
 
     const team = await env.DB.prepare(
-      'SELECT id, name, description, color, owner_id, avatar_url, created_at, updated_at FROM teams WHERE id = ?'
-    ).bind(params.id).first();
+      'SELECT id, name, description, color, owner_id, avatar_url, created_at, updated_at FROM teams WHERE id = ?',
+    )
+      .bind(params.id)
+      .first();
     if (!team) return Response.json({ error: 'Team not found' }, { status: 404 });
 
-    const members = await env.DB.prepare(`
+    const members = await env.DB.prepare(
+      `
       SELECT u.id, u.username, u.email, u.avatar_url, tm.role, tm.joined_at
       FROM team_members tm
       JOIN users u ON u.id = tm.user_id
@@ -22,7 +25,10 @@ export async function onRequestGet({ env, data, params }) {
       ORDER BY
         CASE tm.role WHEN 'owner' THEN 0 WHEN 'admin' THEN 1 ELSE 2 END,
         tm.joined_at ASC
-    `).bind(params.id).all();
+    `,
+    )
+      .bind(params.id)
+      .all();
 
     return Response.json({ data: { ...team, user_role: role, members: members.results } });
   } catch (e) {
@@ -46,10 +52,13 @@ export async function onRequestPatch({ request, env, data, params }) {
       }
     }
     if (!sets.length) return Response.json({ error: 'No valid fields' }, { status: 400 });
-    sets.push('updated_at = ?'); values.push(Date.now());
+    sets.push('updated_at = ?');
+    values.push(Date.now());
     values.push(params.id);
 
-    await env.DB.prepare(`UPDATE teams SET ${sets.join(', ')} WHERE id = ?`).bind(...values).run();
+    await env.DB.prepare(`UPDATE teams SET ${sets.join(', ')} WHERE id = ?`)
+      .bind(...values)
+      .run();
     const team = await env.DB.prepare('SELECT * FROM teams WHERE id = ?').bind(params.id).first();
     return Response.json({ data: team });
   } catch (e) {
@@ -63,8 +72,12 @@ export async function onRequestDelete({ request, env, data, params }) {
     if (!owner) return Response.json({ error: 'Only owner can delete' }, { status: 403 });
 
     let body = {};
-    try { body = await request.json(); } catch {}
-    const team = await env.DB.prepare('SELECT name FROM teams WHERE id = ?').bind(params.id).first();
+    try {
+      body = await request.json();
+    } catch {}
+    const team = await env.DB.prepare('SELECT name FROM teams WHERE id = ?')
+      .bind(params.id)
+      .first();
     if (!team) return Response.json({ error: 'Team not found' }, { status: 404 });
     if (body.confirmName !== team.name) {
       return Response.json({ error: 'Name does not match' }, { status: 400 });

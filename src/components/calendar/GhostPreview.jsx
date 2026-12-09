@@ -28,15 +28,17 @@ export default function GhostPreview({ slot, duration, text }) {
       }}
     >
       {text && (
-        <span style={{
-          fontSize: theme.font.label,
-          color: theme.accent || '#10b981',
-          fontWeight: 500,
-          opacity: 0.8,
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-        }}>
+        <span
+          style={{
+            fontSize: theme.font.label,
+            color: theme.accent || '#10b981',
+            fontWeight: 500,
+            opacity: 0.8,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+        >
           {text}
         </span>
       )}

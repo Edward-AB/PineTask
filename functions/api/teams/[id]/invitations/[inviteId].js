@@ -8,10 +8,13 @@ export async function onRequestDelete({ env, data, params }) {
     if (!admin) return Response.json({ error: 'Forbidden' }, { status: 403 });
 
     const result = await env.DB.prepare(
-      "DELETE FROM team_invitations WHERE id = ? AND team_id = ? AND status = 'pending'"
-    ).bind(params.inviteId, params.id).run();
+      "DELETE FROM team_invitations WHERE id = ? AND team_id = ? AND status = 'pending'",
+    )
+      .bind(params.inviteId, params.id)
+      .run();
 
-    if (!result.meta.changes) return Response.json({ error: 'Invitation not found' }, { status: 404 });
+    if (!result.meta.changes)
+      return Response.json({ error: 'Invitation not found' }, { status: 404 });
     return Response.json({ data: { revoked: true } });
   } catch (e) {
     return Response.json({ error: 'Internal server error' }, { status: 500 });

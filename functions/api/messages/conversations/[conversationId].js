@@ -7,8 +7,10 @@ const PAGE_SIZE = 50;
 
 async function requireParticipation(env, conversationId, userId) {
   const conv = await env.DB.prepare(
-    'SELECT id, team_id, participant_a, participant_b FROM conversations WHERE id = ?'
-  ).bind(conversationId).first();
+    'SELECT id, team_id, participant_a, participant_b FROM conversations WHERE id = ?',
+  )
+    .bind(conversationId)
+    .first();
   if (!conv) return null;
   if (conv.participant_a !== userId && conv.participant_b !== userId) return null;
   return conv;
@@ -26,38 +28,54 @@ export async function onRequestGet({ request, env, data, params }) {
     let messages;
     if (after) {
       const anchor = await env.DB.prepare(
-        'SELECT created_at FROM messages WHERE id = ? AND conversation_id = ?'
-      ).bind(after, conv.id).first();
+        'SELECT created_at FROM messages WHERE id = ? AND conversation_id = ?',
+      )
+        .bind(after, conv.id)
+        .first();
       const ts = anchor?.created_at || 0;
-      const res = await env.DB.prepare(`
+      const res = await env.DB.prepare(
+        `
         SELECT id, conversation_id, sender_id, content, read_at, created_at
         FROM messages
         WHERE conversation_id = ? AND created_at > ?
         ORDER BY created_at ASC
         LIMIT ?
-      `).bind(conv.id, ts, PAGE_SIZE).all();
+      `,
+      )
+        .bind(conv.id, ts, PAGE_SIZE)
+        .all();
       messages = res.results || [];
     } else if (before) {
       const anchor = await env.DB.prepare(
-        'SELECT created_at FROM messages WHERE id = ? AND conversation_id = ?'
-      ).bind(before, conv.id).first();
+        'SELECT created_at FROM messages WHERE id = ? AND conversation_id = ?',
+      )
+        .bind(before, conv.id)
+        .first();
       const ts = anchor?.created_at || Date.now();
-      const res = await env.DB.prepare(`
+      const res = await env.DB.prepare(
+        `
         SELECT id, conversation_id, sender_id, content, read_at, created_at
         FROM messages
         WHERE conversation_id = ? AND created_at < ?
         ORDER BY created_at DESC
         LIMIT ?
-      `).bind(conv.id, ts, PAGE_SIZE).all();
+      `,
+      )
+        .bind(conv.id, ts, PAGE_SIZE)
+        .all();
       messages = (res.results || []).reverse();
     } else {
-      const res = await env.DB.prepare(`
+      const res = await env.DB.prepare(
+        `
         SELECT id, conversation_id, sender_id, content, read_at, created_at
         FROM messages
         WHERE conversation_id = ?
         ORDER BY created_at DESC
         LIMIT ?
-      `).bind(conv.id, PAGE_SIZE).all();
+      `,
+      )
+        .bind(conv.id, PAGE_SIZE)
+        .all();
       messages = (res.results || []).reverse();
     }
 
@@ -66,11 +84,11 @@ export async function onRequestGet({ request, env, data, params }) {
       const now = Date.now();
       await env.DB.batch([
         env.DB.prepare(
-          'UPDATE messages SET read_at = ? WHERE conversation_id = ? AND sender_id != ? AND read_at IS NULL'
+          'UPDATE messages SET read_at = ? WHERE conversation_id = ? AND sender_id != ? AND read_at IS NULL',
         ).bind(now, conv.id, data.userId),
         env.DB.prepare(
           'INSERT INTO unread_counts (user_id, conversation_id, count) VALUES (?, ?, 0) ' +
-          'ON CONFLICT(user_id, conversation_id) DO UPDATE SET count = 0'
+            'ON CONFLICT(user_id, conversation_id) DO UPDATE SET count = 0',
         ).bind(data.userId, conv.id),
       ]);
     }
@@ -96,22 +114,23 @@ export async function onRequestPost({ request, env, data, params }) {
     const otherId = conv.participant_a === data.userId ? conv.participant_b : conv.participant_a;
 
     await env.DB.batch([
-      env.DB.prepare(`
+      env.DB.prepare(
+        `
         INSERT INTO messages (id, conversation_id, sender_id, content, created_at)
         VALUES (?, ?, ?, ?, ?)
-      `).bind(id, conv.id, data.userId, content, now),
-      env.DB.prepare(
-        'UPDATE conversations SET last_message_at = ? WHERE id = ?'
-      ).bind(now, conv.id),
+      `,
+      ).bind(id, conv.id, data.userId, content, now),
+      env.DB.prepare('UPDATE conversations SET last_message_at = ? WHERE id = ?').bind(
+        now,
+        conv.id,
+      ),
       env.DB.prepare(
         'INSERT INTO unread_counts (user_id, conversation_id, count) VALUES (?, ?, 1) ' +
-        'ON CONFLICT(user_id, conversation_id) DO UPDATE SET count = count + 1'
+          'ON CONFLICT(user_id, conversation_id) DO UPDATE SET count = count + 1',
       ).bind(otherId, conv.id),
     ]);
 
-    const msg = await env.DB.prepare(
-      'SELECT * FROM messages WHERE id = ?'
-    ).bind(id).first();
+    const msg = await env.DB.prepare('SELECT * FROM messages WHERE id = ?').bind(id).first();
 
     return Response.json({ data: msg }, { status: 201 });
   } catch (e) {

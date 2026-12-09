@@ -35,10 +35,10 @@ export default function EventForm({ event, onSubmit, onCancel }) {
   const [title, setTitle] = useState(event?.title || '');
   const [date, setDate] = useState(event?.date || dateKey(new Date()));
   const [startTime, setStartTime] = useState(
-    event?.start_slot != null ? slotToTime(event.start_slot) : '09:00'
+    event?.start_slot != null ? slotToTime(event.start_slot) : '09:00',
   );
   const [endTime, setEndTime] = useState(
-    event?.end_slot != null ? slotToTime(event.end_slot) : '10:00'
+    event?.end_slot != null ? slotToTime(event.end_slot) : '10:00',
   );
   const [description, setDescription] = useState(event?.description || '');
   const [color, setColor] = useState(event?.color || DEFAULT_COLOR);
@@ -113,12 +113,14 @@ export default function EventForm({ event, onSubmit, onCancel }) {
   };
 
   return (
-    <div style={{
-      padding: 16,
-      borderRadius: theme.radius.lg,
-      border: `1px solid ${theme.border}`,
-      background: theme.surface,
-    }}>
+    <div
+      style={{
+        padding: 16,
+        borderRadius: theme.radius.lg,
+        border: `1px solid ${theme.border}`,
+        background: theme.surface,
+      }}
+    >
       <form onSubmit={handleSubmit}>
         {/* Title */}
         <div style={{ marginBottom: 12 }}>
@@ -153,7 +155,9 @@ export default function EventForm({ event, onSubmit, onCancel }) {
               style={selectStyle}
             >
               {TIME_OPTIONS.map((t) => (
-                <option key={`s-${t}`} value={t}>{t}</option>
+                <option key={`s-${t}`} value={t}>
+                  {t}
+                </option>
               ))}
             </select>
           </div>
@@ -165,7 +169,9 @@ export default function EventForm({ event, onSubmit, onCancel }) {
               style={selectStyle}
             >
               {TIME_OPTIONS.map((t) => (
-                <option key={`e-${t}`} value={t}>{t}</option>
+                <option key={`e-${t}`} value={t}>
+                  {t}
+                </option>
               ))}
             </select>
           </div>
@@ -219,11 +225,13 @@ export default function EventForm({ event, onSubmit, onCancel }) {
 
         {/* Error */}
         {error && (
-          <div style={{
-            fontSize: theme.font.label,
-            color: theme.danger,
-            marginBottom: 8,
-          }}>
+          <div
+            style={{
+              fontSize: theme.font.label,
+              color: theme.danger,
+              marginBottom: 8,
+            }}
+          >
             {error}
           </div>
         )}

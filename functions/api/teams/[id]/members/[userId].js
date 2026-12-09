@@ -13,21 +13,22 @@ export async function onRequestDelete({ env, data, params }) {
 
     const isSelf = params.userId === data.userId;
     const canRemove =
-      isSelf ||
-      (selfRole === 'owner') ||
-      (selfRole === 'admin' && targetRole === 'member');
+      isSelf || selfRole === 'owner' || (selfRole === 'admin' && targetRole === 'member');
 
     if (!canRemove) return Response.json({ error: 'Forbidden' }, { status: 403 });
     if (!isSelf && targetRole === 'owner') {
       return Response.json({ error: 'Cannot remove the owner' }, { status: 403 });
     }
     if (isSelf && targetRole === 'owner') {
-      return Response.json({ error: 'Owner cannot leave their own team. Delete it instead.' }, { status: 400 });
+      return Response.json(
+        { error: 'Owner cannot leave their own team. Delete it instead.' },
+        { status: 400 },
+      );
     }
 
-    await env.DB.prepare(
-      'DELETE FROM team_members WHERE team_id = ? AND user_id = ?'
-    ).bind(params.id, params.userId).run();
+    await env.DB.prepare('DELETE FROM team_members WHERE team_id = ? AND user_id = ?')
+      .bind(params.id, params.userId)
+      .run();
 
     return Response.json({ data: { removed: true } });
   } catch (e) {
@@ -38,8 +39,10 @@ export async function onRequestDelete({ env, data, params }) {
 export async function onRequestPatch({ request, env, data, params }) {
   try {
     const selfRole = await getTeamRole(env.DB, params.id, data.userId);
-    if (selfRole !== 'owner') return Response.json({ error: 'Only owner can change roles' }, { status: 403 });
-    if (params.userId === data.userId) return Response.json({ error: 'Cannot change own role' }, { status: 400 });
+    if (selfRole !== 'owner')
+      return Response.json({ error: 'Only owner can change roles' }, { status: 403 });
+    if (params.userId === data.userId)
+      return Response.json({ error: 'Cannot change own role' }, { status: 400 });
 
     const body = await request.json();
     const { role } = body;
@@ -49,11 +52,12 @@ export async function onRequestPatch({ request, env, data, params }) {
 
     const target = await getTeamRole(env.DB, params.id, params.userId);
     if (!target) return Response.json({ error: 'Member not found' }, { status: 404 });
-    if (target === 'owner') return Response.json({ error: 'Cannot demote the owner' }, { status: 400 });
+    if (target === 'owner')
+      return Response.json({ error: 'Cannot demote the owner' }, { status: 400 });
 
-    await env.DB.prepare(
-      'UPDATE team_members SET role = ? WHERE team_id = ? AND user_id = ?'
-    ).bind(role, params.id, params.userId).run();
+    await env.DB.prepare('UPDATE team_members SET role = ? WHERE team_id = ? AND user_id = ?')
+      .bind(role, params.id, params.userId)
+      .run();
 
     return Response.json({ data: { role } });
   } catch (e) {

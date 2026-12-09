@@ -3,9 +3,7 @@ import { useTheme } from '../../hooks/useTheme.js';
 import { useNarrow } from '../../hooks/useNarrow.js';
 import { apiPatch, apiPost } from '../../api/client.js';
 import { dateKey, addDays, formatDate } from '../../utils/dates.js';
-import {
-  HOUR_HEIGHT, SLOT_HEIGHT, CALENDAR_HOURS, CALENDAR_LABEL_WIDTH,
-} from '../../constants';
+import { HOUR_HEIGHT, SLOT_HEIGHT, CALENDAR_HOURS, CALENDAR_LABEL_WIDTH } from '../../constants';
 import useTeamSchedules from '../../hooks/useTeamSchedules.js';
 import ScheduleColumn from './ScheduleColumn.jsx';
 import MemberFilter from './MemberFilter.jsx';
@@ -37,14 +35,22 @@ export default function SchedulingAssistant({ team, deadlines = [] }) {
     }
   }, [schedules, selected.size]);
 
-  const members = useMemo(() => schedules.map((s) => ({
-    id: s.userId, username: s.username, avatar_url: s.avatar_url, role: s.role,
-  })), [schedules]);
+  const members = useMemo(
+    () =>
+      schedules.map((s) => ({
+        id: s.userId,
+        username: s.username,
+        avatar_url: s.avatar_url,
+        role: s.role,
+      })),
+    [schedules],
+  );
 
   const toggleMember = (id) => {
     setSelected((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) next.delete(id); else next.add(id);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
       return next;
     });
   };
@@ -68,19 +74,36 @@ export default function SchedulingAssistant({ team, deadlines = [] }) {
   };
 
   const btn = {
-    background: 'none', border: `0.5px solid ${theme.border}`,
-    borderRadius: 7, padding: '4px 10px', fontSize: 11,
-    color: theme.textPrimary, cursor: 'pointer', fontFamily: 'inherit',
+    background: 'none',
+    border: `0.5px solid ${theme.border}`,
+    borderRadius: 7,
+    padding: '4px 10px',
+    fontSize: 11,
+    color: theme.textPrimary,
+    cursor: 'pointer',
+    fontFamily: 'inherit',
   };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       {/* Header */}
-      <div style={{
-        background: theme.bgSecondary, border: `0.5px solid ${theme.border}`,
-        borderRadius: 14, padding: 14,
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+      <div
+        style={{
+          background: theme.bgSecondary,
+          border: `0.5px solid ${theme.border}`,
+          borderRadius: 14,
+          padding: 14,
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+            flexWrap: 'wrap',
+          }}
+        >
           <div>
             <div style={{ fontSize: 16, fontWeight: 600, color: theme.textPrimary }}>
               {team?.name} — Scheduling Assistant
@@ -90,12 +113,26 @@ export default function SchedulingAssistant({ team, deadlines = [] }) {
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <button style={btn} onClick={() => setDate((d) => addDays(d, -1))}>‹</button>
-            <span style={{ fontSize: 12, fontWeight: 500, color: theme.textPrimary, minWidth: 180, textAlign: 'center' }}>
+            <button style={btn} onClick={() => setDate((d) => addDays(d, -1))}>
+              ‹
+            </button>
+            <span
+              style={{
+                fontSize: 12,
+                fontWeight: 500,
+                color: theme.textPrimary,
+                minWidth: 180,
+                textAlign: 'center',
+              }}
+            >
               {formatDate(date)}
             </span>
-            <button style={btn} onClick={() => setDate((d) => addDays(d, 1))}>›</button>
-            <button style={btn} onClick={() => setDate(new Date())}>Today</button>
+            <button style={btn} onClick={() => setDate((d) => addDays(d, 1))}>
+              ›
+            </button>
+            <button style={btn} onClick={() => setDate(new Date())}>
+              Today
+            </button>
           </div>
         </div>
         <div style={{ marginTop: 10 }}>
@@ -104,14 +141,19 @@ export default function SchedulingAssistant({ team, deadlines = [] }) {
               value={narrowMemberId || ''}
               onChange={(e) => setNarrowMemberId(e.target.value)}
               style={{
-                fontFamily: 'inherit', fontSize: 12,
-                padding: '6px 9px', borderRadius: 7,
+                fontFamily: 'inherit',
+                fontSize: 12,
+                padding: '6px 9px',
+                borderRadius: 7,
                 border: `0.5px solid ${theme.border}`,
-                background: theme.surface, color: theme.textPrimary,
+                background: theme.surface,
+                color: theme.textPrimary,
               }}
             >
               {members.map((m) => (
-                <option key={m.id} value={m.id}>@{m.username}</option>
+                <option key={m.id} value={m.id}>
+                  @{m.username}
+                </option>
               ))}
             </select>
           ) : (
@@ -123,43 +165,74 @@ export default function SchedulingAssistant({ team, deadlines = [] }) {
       {/* Body */}
       <div style={{ display: 'flex', gap: 12 }}>
         {!narrow && (
-          <TaskPalette teamId={team?.id} currentDate={dk} onTaskCreated={() => fetchSchedules(team.id, dk)} />
+          <TaskPalette
+            teamId={team?.id}
+            currentDate={dk}
+            onTaskCreated={() => fetchSchedules(team.id, dk)}
+          />
         )}
 
-        <div style={{
-          flex: 1, background: theme.bgSecondary,
-          border: `0.5px solid ${theme.border}`, borderRadius: 14,
-          padding: '12px 14px',
-          display: 'flex', flexDirection: 'column',
-        }}>
+        <div
+          style={{
+            flex: 1,
+            background: theme.bgSecondary,
+            border: `0.5px solid ${theme.border}`,
+            borderRadius: 14,
+            padding: '12px 14px',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
           {loading ? (
-            <div style={{ fontSize: 12, color: theme.textTertiary, padding: 12 }}>Loading schedules…</div>
+            <div style={{ fontSize: 12, color: theme.textTertiary, padding: 12 }}>
+              Loading schedules…
+            </div>
           ) : visible.length === 0 ? (
             <div style={{ fontSize: 12, color: theme.textTertiary, padding: 12 }}>
               No members selected.
             </div>
           ) : (
-            <div style={{
-              display: 'flex',
-              maxHeight: 'calc(100vh - 300px)',
-              overflowY: 'auto', overflowX: 'auto',
-              borderRadius: 12, border: `0.5px solid ${theme.border}`,
-              background: theme.calBg,
-            }}>
+            <div
+              style={{
+                display: 'flex',
+                maxHeight: 'calc(100vh - 300px)',
+                overflowY: 'auto',
+                overflowX: 'auto',
+                borderRadius: 12,
+                border: `0.5px solid ${theme.border}`,
+                background: theme.calBg,
+              }}
+            >
               {/* Time labels */}
               <div style={{ width: CALENDAR_LABEL_WIDTH, flexShrink: 0, position: 'relative' }}>
-                <div style={{ height: 36, borderBottom: `0.5px solid ${theme.border}`, background: theme.bgSecondary, position: 'sticky', top: 0, zIndex: 2 }} />
+                <div
+                  style={{
+                    height: 36,
+                    borderBottom: `0.5px solid ${theme.border}`,
+                    background: theme.bgSecondary,
+                    position: 'sticky',
+                    top: 0,
+                    zIndex: 2,
+                  }}
+                />
                 <div style={{ position: 'relative', height: TOTAL_HEIGHT }}>
                   {HOURS_ARRAY.map((h, hi) => (
-                    <div key={h} style={{
-                      position: 'absolute',
-                      top: hi * HOUR_HEIGHT, left: 0, right: 0,
-                      height: HOUR_HEIGHT,
-                      padding: '4px 7px 0 0',
-                      fontSize: 10, color: theme.textTertiary,
-                      textAlign: 'right',
-                      borderBottom: hi < HOURS_ARRAY.length - 1 ? `0.5px solid ${theme.hourRule}` : 'none',
-                    }}>
+                    <div
+                      key={h}
+                      style={{
+                        position: 'absolute',
+                        top: hi * HOUR_HEIGHT,
+                        left: 0,
+                        right: 0,
+                        height: HOUR_HEIGHT,
+                        padding: '4px 7px 0 0',
+                        fontSize: 10,
+                        color: theme.textTertiary,
+                        textAlign: 'right',
+                        borderBottom:
+                          hi < HOURS_ARRAY.length - 1 ? `0.5px solid ${theme.hourRule}` : 'none',
+                      }}
+                    >
                       {String(h).padStart(2, '0')}:00
                     </div>
                   ))}
@@ -169,7 +242,12 @@ export default function SchedulingAssistant({ team, deadlines = [] }) {
               {visible.map((s) => (
                 <ScheduleColumn
                   key={s.userId}
-                  member={{ id: s.userId, username: s.username, avatar_url: s.avatar_url, role: s.role }}
+                  member={{
+                    id: s.userId,
+                    username: s.username,
+                    avatar_url: s.avatar_url,
+                    role: s.role,
+                  }}
                   tasks={s.tasks || []}
                   blockedTimes={s.blockedTimes || []}
                   deadlines={deadlines}

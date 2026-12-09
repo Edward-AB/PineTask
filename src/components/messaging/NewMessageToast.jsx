@@ -52,9 +52,12 @@ export default function NewMessageToast() {
     seenUnreadRef.current = map;
   }, [conversations, user, panelOpen]);
 
-  useEffect(() => () => {
-    if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
+    },
+    [],
+  );
 
   if (!toast) return null;
 
@@ -68,14 +71,17 @@ export default function NewMessageToast() {
       onClick={handleClick}
       style={{
         position: 'fixed',
-        right: 16, bottom: 16,
+        right: 16,
+        bottom: 16,
         width: 300,
         background: theme.bg,
         border: `0.5px solid ${theme.border}`,
         borderRadius: 14,
         boxShadow: '0 8px 28px rgba(0,0,0,0.16)',
         padding: '12px 14px',
-        display: 'flex', alignItems: 'center', gap: 10,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 10,
         cursor: 'pointer',
         zIndex: 1000,
         animation: 'slide-in 250ms ease',
@@ -84,32 +90,62 @@ export default function NewMessageToast() {
     >
       <Avatar user={toast.other} size={32} ring={false} />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{
-          fontSize: 12, fontWeight: 600, color: theme.textPrimary,
-          overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-        }}>
+        <div
+          style={{
+            fontSize: 12,
+            fontWeight: 600,
+            color: theme.textPrimary,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+        >
           @{toast.other?.username}
           {toast.teamName && (
-            <span style={{
-              fontSize: 9, fontWeight: 400,
-              marginLeft: 6, color: theme.textTertiary,
-            }}>· {toast.teamName}</span>
+            <span
+              style={{
+                fontSize: 9,
+                fontWeight: 400,
+                marginLeft: 6,
+                color: theme.textTertiary,
+              }}
+            >
+              · {toast.teamName}
+            </span>
           )}
         </div>
-        <div style={{
-          fontSize: 11, color: theme.textSecondary, marginTop: 2,
-          overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-        }}>{toast.preview}</div>
+        <div
+          style={{
+            fontSize: 11,
+            color: theme.textSecondary,
+            marginTop: 2,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {toast.preview}
+        </div>
       </div>
       <button
-        onClick={(e) => { e.stopPropagation(); setToast(null); }}
+        onClick={(e) => {
+          e.stopPropagation();
+          setToast(null);
+        }}
         aria-label="Dismiss"
         style={{
-          width: 20, height: 20, border: 'none', background: 'transparent',
-          color: theme.textTertiary, cursor: 'pointer',
-          fontSize: 14, lineHeight: 1,
+          width: 20,
+          height: 20,
+          border: 'none',
+          background: 'transparent',
+          color: theme.textTertiary,
+          cursor: 'pointer',
+          fontSize: 14,
+          lineHeight: 1,
         }}
-      >×</button>
+      >
+        ×
+      </button>
       <style>{`
         @keyframes slide-in {
           from { transform: translateY(20px); opacity: 0; }

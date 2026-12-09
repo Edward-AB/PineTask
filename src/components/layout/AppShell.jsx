@@ -14,7 +14,7 @@ export default function AppShell({ children }) {
   const { theme } = useTheme();
   const narrow = useNarrow();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
-    () => localStorage.getItem(SIDEBAR_KEY) !== '0'
+    () => localStorage.getItem(SIDEBAR_KEY) !== '0',
   );
 
   const toggleSidebar = () => {

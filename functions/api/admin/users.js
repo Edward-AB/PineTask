@@ -11,29 +11,30 @@ export async function onRequestGet({ request, env }) {
     if (search) {
       const like = `%${search}%`;
       countQuery = env.DB.prepare(
-        'SELECT COUNT(*) AS total FROM users WHERE email LIKE ? OR username LIKE ?'
+        'SELECT COUNT(*) AS total FROM users WHERE email LIKE ? OR username LIKE ?',
       ).bind(like, like);
-      dataQuery = env.DB.prepare(`
+      dataQuery = env.DB.prepare(
+        `
         SELECT id, username, email, is_admin, email_verified, timezone, created_at, last_login_at
         FROM users
         WHERE email LIKE ? OR username LIKE ?
         ORDER BY created_at DESC
         LIMIT ? OFFSET ?
-      `).bind(like, like, limit, offset);
+      `,
+      ).bind(like, like, limit, offset);
     } else {
       countQuery = env.DB.prepare('SELECT COUNT(*) AS total FROM users');
-      dataQuery = env.DB.prepare(`
+      dataQuery = env.DB.prepare(
+        `
         SELECT id, username, email, is_admin, email_verified, timezone, created_at, last_login_at
         FROM users
         ORDER BY created_at DESC
         LIMIT ? OFFSET ?
-      `).bind(limit, offset);
+      `,
+      ).bind(limit, offset);
     }
 
-    const [countResult, dataResult] = await Promise.all([
-      countQuery.first(),
-      dataQuery.all(),
-    ]);
+    const [countResult, dataResult] = await Promise.all([countQuery.first(), dataQuery.all()]);
 
     return Response.json({
       data: dataResult.results,

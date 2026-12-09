@@ -1,8 +1,12 @@
 /** Format a Date to YYYY-MM-DD */
 export function dateKey(d) {
-  return d.getFullYear() + '-' +
-    String(d.getMonth() + 1).padStart(2, '0') + '-' +
-    String(d.getDate()).padStart(2, '0');
+  return (
+    d.getFullYear() +
+    '-' +
+    String(d.getMonth() + 1).padStart(2, '0') +
+    '-' +
+    String(d.getDate()).padStart(2, '0')
+  );
 }
 
 /** Today's date key */
@@ -19,7 +23,10 @@ export function daysUntil(str) {
 /** Format date for display: "Monday, 7 April 2026" */
 export function formatDate(d) {
   return d.toLocaleDateString('en-GB', {
-    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
   });
 }
 
@@ -27,7 +34,9 @@ export function formatDate(d) {
 export function formatShortDate(str) {
   if (!str) return '';
   return new Date(str + 'T12:00:00').toLocaleDateString('en-GB', {
-    day: 'numeric', month: 'short', year: 'numeric',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
   });
 }
 

@@ -13,10 +13,16 @@ export default function PrivateBlock({ task, username }) {
     <div
       title={username ? `Private — ${username} is busy` : 'Private'}
       style={{
-        position: 'absolute', left: 2, right: 2,
-        top, height,
-        background: bg, border: `1px solid ${border}`,
-        borderRadius: 8, opacity: 0.95, pointerEvents: 'auto',
+        position: 'absolute',
+        left: 2,
+        right: 2,
+        top,
+        height,
+        background: bg,
+        border: `1px solid ${border}`,
+        borderRadius: 8,
+        opacity: 0.95,
+        pointerEvents: 'auto',
       }}
     />
   );

@@ -86,14 +86,16 @@ export default function DashboardPage() {
       ]);
 
       // Normalize responses - the API may return arrays directly or {data: [...]}
-      const norm = (res) => Array.isArray(res) ? res : (res?.data || []);
+      const norm = (res) => (Array.isArray(res) ? res : res?.data || []);
 
       setAllTasks(norm(tasksRes).map(normalizeTask));
       setDeadlines(norm(dlRes));
       setProjects(norm(projRes));
       setEvents(norm(evRes));
       setBlockedTimes(norm(btRes));
-      setDayNote(noteRes?.content || noteRes?.note || noteRes?.text || noteRes?.data?.content || '');
+      setDayNote(
+        noteRes?.content || noteRes?.note || noteRes?.text || noteRes?.data?.content || '',
+      );
     } catch (err) {
       console.error('Dashboard fetch error:', err);
     }
@@ -118,11 +120,7 @@ export default function DashboardPage() {
 
   // ── Celebration check ──────────────────────────────
   useEffect(() => {
-    if (
-      dayTasks.length > 0 &&
-      dayTasks.every((t) => t.done) &&
-      celebratedKey !== dk
-    ) {
+    if (dayTasks.length > 0 && dayTasks.every((t) => t.done) && celebratedKey !== dk) {
       setCelebrating(true);
       setCelebratedKey(dk);
     }
@@ -162,9 +160,7 @@ export default function DashboardPage() {
     }
 
     playTick();
-    setAllTasks((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, done: newDone ? 1 : 0 } : t))
-    );
+    setAllTasks((prev) => prev.map((t) => (t.id === id ? { ...t, done: newDone ? 1 : 0 } : t)));
 
     try {
       await apiPatch(`/api/tasks/${id}`, {
@@ -188,9 +184,7 @@ export default function DashboardPage() {
   };
 
   const handleUpdate = async (id, updates) => {
-    setAllTasks((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, ...updates } : t))
-    );
+    setAllTasks((prev) => prev.map((t) => (t.id === id ? { ...t, ...updates } : t)));
     try {
       await apiPatch(`/api/tasks/${id}`, updates);
     } catch {
@@ -204,7 +198,7 @@ export default function DashboardPage() {
     if (!task) return;
     const tomorrow = dateKey(addDays(new Date(task.date + 'T12:00:00'), 1));
     setAllTasks((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, date: tomorrow, slot: null } : t))
+      prev.map((t) => (t.id === id ? { ...t, date: tomorrow, slot: null } : t)),
     );
     try {
       await apiPatch(`/api/tasks/${id}`, { date: tomorrow, slot: null });
@@ -230,9 +224,7 @@ export default function DashboardPage() {
   };
 
   const handleTaskDrop = async (taskId, slot) => {
-    setAllTasks((prev) =>
-      prev.map((t) => (t.id === taskId ? { ...t, slot, date: dk } : t))
-    );
+    setAllTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, slot, date: dk } : t)));
     try {
       await apiPatch(`/api/tasks/${taskId}`, { slot, date: dk });
     } catch {
@@ -290,34 +282,60 @@ export default function DashboardPage() {
   if (loading && allTasks.length === 0) {
     return (
       <div style={{ padding: narrow ? 12 : 24, maxWidth: 1400, margin: '0 auto' }}>
-        <div style={{
-          display: 'flex', gap: 20, flexWrap: 'wrap',
-        }}>
+        <div
+          style={{
+            display: 'flex',
+            gap: 20,
+            flexWrap: 'wrap',
+          }}
+        >
           <div style={{ flex: '1 1 260px' }}>
-            <div style={{
-              height: 200, marginBottom: 16, borderRadius: theme.radius.lg,
-              background: theme.bgTertiary, animation: 'skeleton-pulse 1.5s ease infinite',
-            }} />
-            <div style={{
-              height: 300, borderRadius: theme.radius.lg,
-              background: theme.bgTertiary, animation: 'skeleton-pulse 1.5s ease infinite',
-            }} />
+            <div
+              style={{
+                height: 200,
+                marginBottom: 16,
+                borderRadius: theme.radius.lg,
+                background: theme.bgTertiary,
+                animation: 'skeleton-pulse 1.5s ease infinite',
+              }}
+            />
+            <div
+              style={{
+                height: 300,
+                borderRadius: theme.radius.lg,
+                background: theme.bgTertiary,
+                animation: 'skeleton-pulse 1.5s ease infinite',
+              }}
+            />
           </div>
           <div style={{ flex: '2 1 300px' }}>
-            <div style={{
-              height: 60, marginBottom: 16, borderRadius: theme.radius.lg,
-              background: theme.bgTertiary, animation: 'skeleton-pulse 1.5s ease infinite',
-            }} />
-            <div style={{
-              height: 400, borderRadius: theme.radius.lg,
-              background: theme.bgTertiary, animation: 'skeleton-pulse 1.5s ease infinite',
-            }} />
+            <div
+              style={{
+                height: 60,
+                marginBottom: 16,
+                borderRadius: theme.radius.lg,
+                background: theme.bgTertiary,
+                animation: 'skeleton-pulse 1.5s ease infinite',
+              }}
+            />
+            <div
+              style={{
+                height: 400,
+                borderRadius: theme.radius.lg,
+                background: theme.bgTertiary,
+                animation: 'skeleton-pulse 1.5s ease infinite',
+              }}
+            />
           </div>
           <div style={{ flex: '1.4 1 300px' }}>
-            <div style={{
-              height: 600, borderRadius: theme.radius.lg,
-              background: theme.bgTertiary, animation: 'skeleton-pulse 1.5s ease infinite',
-            }} />
+            <div
+              style={{
+                height: 600,
+                borderRadius: theme.radius.lg,
+                background: theme.bgTertiary,
+                animation: 'skeleton-pulse 1.5s ease infinite',
+              }}
+            />
           </div>
         </div>
         <style>{`@keyframes skeleton-pulse { 0%,100% { opacity: 0.4; } 50% { opacity: 0.7; } }`}</style>
@@ -363,9 +381,7 @@ export default function DashboardPage() {
     />
   );
 
-  const dayNoteCard = (
-    <DayNoteCard note={dayNote} onSave={handleSaveDayNote} />
-  );
+  const dayNoteCard = <DayNoteCard note={dayNote} onSave={handleSaveDayNote} />;
 
   const addTaskForm = (
     <AddTaskForm
@@ -434,45 +450,65 @@ export default function DashboardPage() {
   // v1 pattern: explicit height calc so grid rows are bounded and columns scroll
   return (
     <>
-      <div style={{
-        height: 'calc(100vh - 76px)',
-        padding: '14px 20px',
-        display: 'grid',
-        gridTemplateColumns: '25% minmax(0,1fr) minmax(0,1fr)',
-        gridTemplateRows: 'minmax(0, 1fr)',
-        gap: 14,
-        overflow: 'hidden',
-      }}>
+      <div
+        style={{
+          height: 'calc(100vh - 76px)',
+          padding: '14px 20px',
+          display: 'grid',
+          gridTemplateColumns: '25% minmax(0,1fr) minmax(0,1fr)',
+          gridTemplateRows: 'minmax(0, 1fr)',
+          gap: 14,
+          overflow: 'hidden',
+        }}
+      >
         {/* Left column */}
-        <div className="col-scroll" style={{
-          display: 'flex', flexDirection: 'column', gap: 12,
-          overflowY: 'auto', paddingRight: 2, paddingBottom: 14, minHeight: 0,
-        }}>
-          {greetingCard}
-          <div style={{
-            background: theme.bgSecondary,
-            border: `0.5px solid ${theme.border}`,
-            borderRadius: theme.radius.md,
-            padding: 16,
+        <div
+          className="col-scroll"
+          style={{
             display: 'flex',
             flexDirection: 'column',
-          }}>
+            gap: 12,
+            overflowY: 'auto',
+            paddingRight: 2,
+            paddingBottom: 14,
+            minHeight: 0,
+          }}
+        >
+          {greetingCard}
+          <div
+            style={{
+              background: theme.bgSecondary,
+              border: `0.5px solid ${theme.border}`,
+              borderRadius: theme.radius.md,
+              padding: 16,
+              display: 'flex',
+              flexDirection: 'column',
+            }}
+          >
             {overviewCardEmbedded}
-            <div style={{
-              height: '0.5px',
-              background: theme.hourRule || theme.border,
-              margin: '16px 0 14px 0',
-              flexShrink: 0,
-            }} />
+            <div
+              style={{
+                height: '0.5px',
+                background: theme.hourRule || theme.border,
+                margin: '16px 0 14px 0',
+                flexShrink: 0,
+              }}
+            />
             {deadlineListEmbedded}
           </div>
         </div>
 
         {/* Middle column */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 0, minHeight: 0, overflow: 'hidden' }}>
-          <div style={{ flexShrink: 0, marginBottom: 10 }}>
-            {addTaskForm}
-          </div>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 0,
+            minHeight: 0,
+            overflow: 'hidden',
+          }}
+        >
+          <div style={{ flexShrink: 0, marginBottom: 10 }}>{addTaskForm}</div>
           {taskList}
           {dayNoteCard}
         </div>

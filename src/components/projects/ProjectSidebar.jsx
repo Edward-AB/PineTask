@@ -45,17 +45,27 @@ export default function ProjectSidebar({ project, deadlines = [] }) {
 
   /** Mini progress pie for sidebar deadline list */
   function MiniPie({ pct, color, size = 18 }) {
-    const cx = size / 2, cy = size / 2, r = (size - 3) / 2;
+    const cx = size / 2,
+      cy = size / 2,
+      r = (size - 3) / 2;
     if (pct >= 100) {
       return (
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
           <circle cx={cx} cy={cy} r={r} fill={color} />
-          <path d={`M${cx - 3},${cy} l2,2 4,-4`} stroke="#fff" strokeWidth={1.3} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d={`M${cx - 3},${cy} l2,2 4,-4`}
+            stroke="#fff"
+            strokeWidth={1.3}
+            fill="none"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       );
     }
     const angle = (Math.min(Math.max(pct, 0), 100) / 100) * 2 * Math.PI;
-    const x1 = cx, y1 = cy - r;
+    const x1 = cx,
+      y1 = cy - r;
     const x2 = cx + r * Math.sin(angle);
     const y2 = cy - r * Math.cos(angle);
     const large = angle > Math.PI ? 1 : 0;
@@ -63,7 +73,10 @@ export default function ProjectSidebar({ project, deadlines = [] }) {
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         <circle cx={cx} cy={cy} r={r} fill={color} opacity={0.2} />
         {pct > 0 && (
-          <path d={`M${cx},${cy} L${x1},${y1} A${r},${r},0,${large},1,${x2},${y2} Z`} fill={color} />
+          <path
+            d={`M${cx},${cy} L${x1},${y1} A${r},${r},0,${large},1,${x2},${y2} Z`}
+            fill={color}
+          />
         )}
       </svg>
     );
@@ -74,11 +87,28 @@ export default function ProjectSidebar({ project, deadlines = [] }) {
       {/* Project info */}
       <div style={sectionStyle}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-          <div style={{ width: 12, height: 12, borderRadius: '50%', background: dlc.dot, flexShrink: 0 }} />
-          <div style={{ fontSize: theme.font.heading, fontWeight: 600, color: theme.textPrimary }}>{project.name}</div>
+          <div
+            style={{
+              width: 12,
+              height: 12,
+              borderRadius: '50%',
+              background: dlc.dot,
+              flexShrink: 0,
+            }}
+          />
+          <div style={{ fontSize: theme.font.heading, fontWeight: 600, color: theme.textPrimary }}>
+            {project.name}
+          </div>
         </div>
         {project.description && (
-          <p style={{ fontSize: theme.font.bodySmall, color: theme.textSecondary, lineHeight: 1.5, margin: 0 }}>
+          <p
+            style={{
+              fontSize: theme.font.bodySmall,
+              color: theme.textSecondary,
+              lineHeight: 1.5,
+              margin: 0,
+            }}
+          >
             {project.description}
           </p>
         )}
@@ -97,7 +127,12 @@ export default function ProjectSidebar({ project, deadlines = [] }) {
         </div>
         <div style={statRow}>
           <span style={{ color: theme.textSecondary }}>Completion</span>
-          <span style={{ fontWeight: 600, color: completionPct === 100 ? theme.success : theme.textPrimary }}>
+          <span
+            style={{
+              fontWeight: 600,
+              color: completionPct === 100 ? theme.success : theme.textPrimary,
+            }}
+          >
             {completionPct}%
           </span>
         </div>
@@ -109,15 +144,25 @@ export default function ProjectSidebar({ project, deadlines = [] }) {
         </div>
 
         {/* Completion bar */}
-        <div style={{
-          width: '100%', height: 6, background: theme.bgTertiary,
-          borderRadius: theme.radius.full, overflow: 'hidden', marginTop: 8,
-        }}>
-          <div style={{
-            width: `${completionPct}%`, height: '100%',
-            background: completionPct === 100 ? theme.success : dlc.dot,
-            borderRadius: theme.radius.full, transition: 'width 0.4s ease',
-          }} />
+        <div
+          style={{
+            width: '100%',
+            height: 6,
+            background: theme.bgTertiary,
+            borderRadius: theme.radius.full,
+            overflow: 'hidden',
+            marginTop: 8,
+          }}
+        >
+          <div
+            style={{
+              width: `${completionPct}%`,
+              height: '100%',
+              background: completionPct === 100 ? theme.success : dlc.dot,
+              borderRadius: theme.radius.full,
+              transition: 'width 0.4s ease',
+            }}
+          />
         </div>
       </div>
 
@@ -126,10 +171,10 @@ export default function ProjectSidebar({ project, deadlines = [] }) {
         <div style={sectionStyle}>
           <div style={sectionTitle}>Deadlines</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {deadlines.map(dl => {
+            {deadlines.map((dl) => {
               const dc = theme.deadline[(dl.color_idx || 0) % theme.deadline.length];
               const dlTasks = dl.tasks || [];
-              const dlDone = dlTasks.filter(t => t.done).length;
+              const dlDone = dlTasks.filter((t) => t.done).length;
               const dlTotal = dlTasks.length;
               const dlPct = dlTotal > 0 ? Math.round((dlDone / dlTotal) * 100) : 0;
               const days = daysUntil(dl.due_date);
@@ -138,11 +183,24 @@ export default function ProjectSidebar({ project, deadlines = [] }) {
                 <div key={dl.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <MiniPie pct={dlPct} color={dc.dot} />
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{
-                      fontSize: theme.font.bodySmall, fontWeight: 500, color: theme.textPrimary,
-                      overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                    }}>{dl.title}</div>
-                    <div style={{ fontSize: theme.font.label, color: overdue ? theme.danger : theme.textTertiary }}>
+                    <div
+                      style={{
+                        fontSize: theme.font.bodySmall,
+                        fontWeight: 500,
+                        color: theme.textPrimary,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {dl.title}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: theme.font.label,
+                        color: overdue ? theme.danger : theme.textTertiary,
+                      }}
+                    >
                       {overdue ? 'Overdue' : formatShortDate(dl.due_date)}
                     </div>
                   </div>

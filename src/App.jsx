@@ -36,41 +36,194 @@ export default function App() {
     <Routes>
       {/* Public routes */}
       <Route element={<PublicLayout />}>
-        <Route path="/" element={<PageTransition><LandingPage /></PageTransition>} />
-        <Route path="/login" element={<PageTransition><LoginPage /></PageTransition>} />
-        <Route path="/signup" element={<PageTransition><SignupPage /></PageTransition>} />
-        <Route path="/reset-password" element={<PageTransition><ResetPasswordPage /></PageTransition>} />
-        <Route path="/reset-password/:token" element={<PageTransition><ResetConfirmPage /></PageTransition>} />
-        <Route path="/verify-email/:token" element={<PageTransition><VerifyEmailPage /></PageTransition>} />
-        <Route path="/pricing" element={<PageTransition><PricingPage /></PageTransition>} />
-        <Route path="/invite/:token" element={<PageTransition><InviteAcceptPage /></PageTransition>} />
+        <Route
+          path="/"
+          element={
+            <PageTransition>
+              <LandingPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/login"
+          element={
+            <PageTransition>
+              <LoginPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/signup"
+          element={
+            <PageTransition>
+              <SignupPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/reset-password"
+          element={
+            <PageTransition>
+              <ResetPasswordPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/reset-password/:token"
+          element={
+            <PageTransition>
+              <ResetConfirmPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/verify-email/:token"
+          element={
+            <PageTransition>
+              <VerifyEmailPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/pricing"
+          element={
+            <PageTransition>
+              <PricingPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/invite/:token"
+          element={
+            <PageTransition>
+              <InviteAcceptPage />
+            </PageTransition>
+          }
+        />
       </Route>
 
       {/* Onboarding (auth required, minimal layout) */}
-      <Route path="/onboarding" element={
-        <ProtectedRoute>
-          <PageTransition><OnboardingPage /></PageTransition>
-        </ProtectedRoute>
-      } />
+      <Route
+        path="/onboarding"
+        element={
+          <ProtectedRoute>
+            <PageTransition>
+              <OnboardingPage />
+            </PageTransition>
+          </ProtectedRoute>
+        }
+      />
 
       {/* Authenticated routes */}
-      <Route element={<ProtectedRoute><AppShell /></ProtectedRoute>}>
-        <Route path="/dashboard" element={<PageTransition><DashboardPage /></PageTransition>} />
-        <Route path="/projects" element={<PageTransition><ProjectsPage /></PageTransition>} />
-        <Route path="/projects/:id" element={<PageTransition><ProjectDetailPage /></PageTransition>} />
-        <Route path="/teams" element={<PageTransition><TeamsPage /></PageTransition>} />
-        <Route path="/teams/:id/schedule" element={<PageTransition><TeamSchedulePage /></PageTransition>} />
-        <Route path="/analytics" element={<PageTransition><AnalyticsPage /></PageTransition>} />
-        <Route path="/account" element={<PageTransition><AccountPage /></PageTransition>} />
-        <Route path="/settings" element={<PageTransition><SettingsPage /></PageTransition>} />
-        <Route path="/help" element={<PageTransition><HelpPage /></PageTransition>} />
-        <Route path="/changelog" element={<PageTransition><ChangelogPage /></PageTransition>} />
-        <Route path="/admin" element={<AdminRoute><PageTransition><AdminPage /></PageTransition></AdminRoute>} />
+      <Route
+        element={
+          <ProtectedRoute>
+            <AppShell />
+          </ProtectedRoute>
+        }
+      >
+        <Route
+          path="/dashboard"
+          element={
+            <PageTransition>
+              <DashboardPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/projects"
+          element={
+            <PageTransition>
+              <ProjectsPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/projects/:id"
+          element={
+            <PageTransition>
+              <ProjectDetailPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/teams"
+          element={
+            <PageTransition>
+              <TeamsPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/teams/:id/schedule"
+          element={
+            <PageTransition>
+              <TeamSchedulePage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/analytics"
+          element={
+            <PageTransition>
+              <AnalyticsPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/account"
+          element={
+            <PageTransition>
+              <AccountPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/settings"
+          element={
+            <PageTransition>
+              <SettingsPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/help"
+          element={
+            <PageTransition>
+              <HelpPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/changelog"
+          element={
+            <PageTransition>
+              <ChangelogPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <AdminRoute>
+              <PageTransition>
+                <AdminPage />
+              </PageTransition>
+            </AdminRoute>
+          }
+        />
       </Route>
 
       {/* 404 */}
       <Route path="*" element={<PublicLayout />}>
-        <Route path="*" element={<PageTransition><NotFoundPage /></PageTransition>} />
+        <Route
+          path="*"
+          element={
+            <PageTransition>
+              <NotFoundPage />
+            </PageTransition>
+          }
+        />
       </Route>
     </Routes>
   );

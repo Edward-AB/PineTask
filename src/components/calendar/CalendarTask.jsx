@@ -5,30 +5,53 @@ import { SLOT_HEIGHT } from '../../constants';
 function PriorityTag({ priority, P }) {
   const c = P[priority || 'none'];
   return (
-    <span style={{
-      fontSize: 9, padding: '1px 5px 1px 4px', borderRadius: 20,
-      background: c.bg, color: c.text, border: `0.5px solid ${c.border}`,
-      flexShrink: 0, whiteSpace: 'nowrap', display: 'inline-flex',
-      alignItems: 'center', gap: 3,
-    }}>
-      <span style={{
-        width: 5, height: 5, borderRadius: '50%', background: c.dot,
-        flexShrink: 0, display: 'inline-block',
-      }} />
+    <span
+      style={{
+        fontSize: 9,
+        padding: '1px 5px 1px 4px',
+        borderRadius: 20,
+        background: c.bg,
+        color: c.text,
+        border: `0.5px solid ${c.border}`,
+        flexShrink: 0,
+        whiteSpace: 'nowrap',
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 3,
+      }}
+    >
+      <span
+        style={{
+          width: 5,
+          height: 5,
+          borderRadius: '50%',
+          background: c.dot,
+          flexShrink: 0,
+          display: 'inline-block',
+        }}
+      />
       {priority || 'none'}
     </span>
   );
 }
 
 export default function CalendarTask({
-  task, col, totalCols, colorObj, onToggle, deadlines,
-  onUnschedule, onResize, onResizeTop, onDragStart: onDragStartProp,
+  task,
+  col,
+  totalCols,
+  colorObj,
+  onToggle,
+  deadlines,
+  onUnschedule,
+  onResize,
+  onResizeTop,
+  onDragStart: onDragStartProp,
 }) {
   const { theme } = useTheme();
 
   const top = task.slot * SLOT_HEIGHT;
   const height = Math.max((task.duration || 2) * SLOT_HEIGHT, SLOT_HEIGHT);
-  const colPct = totalCols > 0 ? (100 / totalCols) : 100;
+  const colPct = totalCols > 0 ? 100 / totalCols : 100;
   const leftPct = col * colPct;
   const narrow = colPct <= 55;
   const shortTask = height <= SLOT_HEIGHT * 3; // ≤45min: top-align
@@ -38,15 +61,20 @@ export default function CalendarTask({
 
   // Find deadline info
   const dlId = task.deadlineId || task.deadline_id;
-  const dl = dlId && deadlines ? deadlines.find(d => d.id === dlId) : null;
-  const dlC = dl ? theme.deadline[(dl.colorIdx ?? dl.color_idx ?? 0) % theme.deadline.length] : null;
+  const dl = dlId && deadlines ? deadlines.find((d) => d.id === dlId) : null;
+  const dlC = dl
+    ? theme.deadline[(dl.colorIdx ?? dl.color_idx ?? 0) % theme.deadline.length]
+    : null;
 
   // Priority colors for checkbox accent
   const pc = P[task.priority || 'none'];
 
   const handleBarStyle = {
-    width: 20, height: 2.5, borderRadius: 2,
-    background: tc.border, opacity: 0.9,
+    width: 20,
+    height: 2.5,
+    borderRadius: 2,
+    background: tc.border,
+    opacity: 0.9,
   };
 
   return (
@@ -89,20 +117,27 @@ export default function CalendarTask({
         onChange={() => onToggle?.(task)}
         onClick={(e) => e.stopPropagation()}
         style={{
-          width: 10, height: 10, flexShrink: 0,
+          width: 10,
+          height: 10,
+          flexShrink: 0,
           accentColor: pc.dot,
           marginTop: shortTask ? 2 : 0,
         }}
       />
       {narrow ? (
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span style={{
-            fontSize: 11, fontWeight: 500,
-            color: task.done ? tc.border : tc.text,
-            textDecoration: task.done ? 'line-through' : 'none',
-            lineHeight: 1.3, overflow: 'hidden',
-            textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-          }}>
+          <span
+            style={{
+              fontSize: 11,
+              fontWeight: 500,
+              color: task.done ? tc.border : tc.text,
+              textDecoration: task.done ? 'line-through' : 'none',
+              lineHeight: 1.3,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+          >
             {task.text}
           </span>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 3 }}>
@@ -111,13 +146,20 @@ export default function CalendarTask({
               {slotToTime(task.slot)}&middot;{(task.duration || 2) * 15}m
             </span>
             {dl && dlC && (
-              <span style={{
-                padding: '1px 4px', borderRadius: 5,
-                background: dlC.bg, color: dlC.text,
-                border: `0.5px solid ${dlC.border}`,
-                fontSize: 9, overflow: 'hidden',
-                textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 80,
-              }}>
+              <span
+                style={{
+                  padding: '1px 4px',
+                  borderRadius: 5,
+                  background: dlC.bg,
+                  color: dlC.text,
+                  border: `0.5px solid ${dlC.border}`,
+                  fontSize: 9,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                  maxWidth: 80,
+                }}
+              >
                 {dl.title}
               </span>
             )}
@@ -125,13 +167,21 @@ export default function CalendarTask({
         </div>
       ) : (
         <>
-          <span style={{
-            fontSize: 11, fontWeight: 500,
-            color: task.done ? tc.border : tc.text,
-            textDecoration: task.done ? 'line-through' : 'none',
-            flex: 1, minWidth: 0, lineHeight: 1.3, overflow: 'hidden',
-            display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical',
-          }}>
+          <span
+            style={{
+              fontSize: 11,
+              fontWeight: 500,
+              color: task.done ? tc.border : tc.text,
+              textDecoration: task.done ? 'line-through' : 'none',
+              flex: 1,
+              minWidth: 0,
+              lineHeight: 1.3,
+              overflow: 'hidden',
+              display: '-webkit-box',
+              WebkitLineClamp: 3,
+              WebkitBoxOrient: 'vertical',
+            }}
+          >
             {task.text}
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
@@ -140,12 +190,17 @@ export default function CalendarTask({
               {slotToTime(task.slot)}&middot;{(task.duration || 2) * 15}m
             </span>
             {dl && dlC && (
-              <span style={{
-                padding: '1px 4px', borderRadius: 5,
-                background: dlC.bg, color: dlC.text,
-                border: `0.5px solid ${dlC.border}`,
-                fontSize: 9, whiteSpace: 'nowrap',
-              }}>
+              <span
+                style={{
+                  padding: '1px 4px',
+                  borderRadius: 5,
+                  background: dlC.bg,
+                  color: dlC.text,
+                  border: `0.5px solid ${dlC.border}`,
+                  fontSize: 9,
+                  whiteSpace: 'nowrap',
+                }}
+              >
                 {dl.title}
               </span>
             )}
@@ -153,10 +208,18 @@ export default function CalendarTask({
         </>
       )}
       <button
-        onClick={(e) => { e.stopPropagation(); onUnschedule?.(task.id); }}
+        onClick={(e) => {
+          e.stopPropagation();
+          onUnschedule?.(task.id);
+        }}
         style={{
-          background: 'none', border: 'none', cursor: 'pointer',
-          color: tc.dot, fontSize: 10, padding: 0, lineHeight: 1,
+          background: 'none',
+          border: 'none',
+          cursor: 'pointer',
+          color: tc.dot,
+          fontSize: 10,
+          padding: 0,
+          lineHeight: 1,
           flexShrink: 0,
           alignSelf: shortTask ? 'flex-start' : 'center',
           marginTop: shortTask ? 1 : 0,

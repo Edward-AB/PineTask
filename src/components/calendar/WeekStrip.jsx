@@ -26,17 +26,42 @@ export default function WeekStrip({ date, onDateChange, tasks }) {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: 8,
+        }}
+      >
         <button
           onClick={() => onDateChange(addDays(date, -7))}
-          style={{ background: 'none', border: `0.5px solid ${theme.border}`, borderRadius: 6, padding: '3px 8px', cursor: 'pointer', color: theme.textSecondary, fontSize: 12 }}
+          style={{
+            background: 'none',
+            border: `0.5px solid ${theme.border}`,
+            borderRadius: 6,
+            padding: '3px 8px',
+            cursor: 'pointer',
+            color: theme.textSecondary,
+            fontSize: 12,
+          }}
         >
           &#8249;
         </button>
-        <span style={{ fontSize: 11, fontWeight: 500, color: theme.textSecondary }}>{rangeLabel}</span>
+        <span style={{ fontSize: 11, fontWeight: 500, color: theme.textSecondary }}>
+          {rangeLabel}
+        </span>
         <button
           onClick={() => onDateChange(addDays(date, 7))}
-          style={{ background: 'none', border: `0.5px solid ${theme.border}`, borderRadius: 6, padding: '3px 8px', cursor: 'pointer', color: theme.textSecondary, fontSize: 12 }}
+          style={{
+            background: 'none',
+            border: `0.5px solid ${theme.border}`,
+            borderRadius: 6,
+            padding: '3px 8px',
+            cursor: 'pointer',
+            color: theme.textSecondary,
+            fontSize: 12,
+          }}
         >
           &#8250;
         </button>
@@ -49,21 +74,52 @@ export default function WeekStrip({ date, onDateChange, tasks }) {
             style={{
               padding: '6px 2px',
               borderRadius: 9,
-              border: day.isSelected ? `1.5px solid ${theme.selectedDayBorder}` : `0.5px solid ${theme.border}`,
-              background: day.isSelected ? theme.selectedDay : day.isToday ? theme.todayDayBg : 'rgba(255,255,255,0.6)',
+              border: day.isSelected
+                ? `1.5px solid ${theme.selectedDayBorder}`
+                : `0.5px solid ${theme.border}`,
+              background: day.isSelected
+                ? theme.selectedDay
+                : day.isToday
+                  ? theme.todayDayBg
+                  : 'rgba(255,255,255,0.6)',
               cursor: 'pointer',
               textAlign: 'center',
             }}
           >
-            <div style={{ fontSize: 10, color: day.isSelected ? theme.selectedDayText : theme.textTertiary, marginBottom: 2 }}>
+            <div
+              style={{
+                fontSize: 10,
+                color: day.isSelected ? theme.selectedDayText : theme.textTertiary,
+                marginBottom: 2,
+              }}
+            >
               {day.letter}
             </div>
-            <div style={{ fontSize: 13, fontWeight: day.isSelected ? 500 : 400, color: day.isSelected ? theme.selectedDayText : day.isToday ? theme.textPrimary : theme.textSecondary }}>
+            <div
+              style={{
+                fontSize: 13,
+                fontWeight: day.isSelected ? 500 : 400,
+                color: day.isSelected
+                  ? theme.selectedDayText
+                  : day.isToday
+                    ? theme.textPrimary
+                    : theme.textSecondary,
+              }}
+            >
               {day.num}
             </div>
-            <div style={{ display: 'flex', justifyContent: 'center', gap: 2, marginTop: 3, height: 6 }}>
+            <div
+              style={{ display: 'flex', justifyContent: 'center', gap: 2, marginTop: 3, height: 6 }}
+            >
               {day.cnt > 0 && (
-                <div style={{ width: 5, height: 5, borderRadius: '50%', background: day.allDone ? theme.accent : '#97C459' }} />
+                <div
+                  style={{
+                    width: 5,
+                    height: 5,
+                    borderRadius: '50%',
+                    background: day.allDone ? theme.accent : '#97C459',
+                  }}
+                />
               )}
             </div>
           </button>

@@ -17,9 +17,7 @@ export function getUsernameFromToken() {
   try {
     const token = getToken();
     if (!token) return null;
-    const payload = JSON.parse(
-      atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))
-    );
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
     return payload.username || null;
   } catch {
     return null;
@@ -31,9 +29,7 @@ export function getUserIdFromToken() {
   try {
     const token = getToken();
     if (!token) return null;
-    const payload = JSON.parse(
-      atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))
-    );
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
     return payload.userId || null;
   } catch {
     return null;

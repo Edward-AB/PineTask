@@ -5,9 +5,9 @@
  * Returns null if not a member.
  */
 export async function getTeamRole(DB, teamId, userId) {
-  const row = await DB.prepare(
-    'SELECT role FROM team_members WHERE team_id = ? AND user_id = ?'
-  ).bind(teamId, userId).first();
+  const row = await DB.prepare('SELECT role FROM team_members WHERE team_id = ? AND user_id = ?')
+    .bind(teamId, userId)
+    .first();
   return row?.role || null;
 }
 
@@ -41,7 +41,9 @@ export async function isOwner(DB, teamId, userId) {
 export function randomToken(bytes = 16) {
   const arr = new Uint8Array(bytes);
   crypto.getRandomValues(arr);
-  return Array.from(arr).map((b) => b.toString(16).padStart(2, '0')).join('');
+  return Array.from(arr)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
 }
 
 /**

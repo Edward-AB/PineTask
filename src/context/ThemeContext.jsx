@@ -44,7 +44,7 @@ export function ThemeProvider({ children }) {
   }, [themeMode, theme]);
 
   const toggleTheme = useCallback(() => {
-    setThemeMode(m => m === 'forest' ? 'dark' : 'forest');
+    setThemeMode((m) => (m === 'forest' ? 'dark' : 'forest'));
   }, []);
 
   return (

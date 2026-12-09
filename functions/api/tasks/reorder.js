@@ -8,8 +8,8 @@ export async function onRequestPost({ request, env, data }) {
 
     const stmts = taskIds.map((id, index) =>
       env.DB.prepare(
-        'UPDATE tasks SET sort_order = ?, updated_at = ? WHERE id = ? AND user_id = ?'
-      ).bind(index, Date.now(), id, data.userId)
+        'UPDATE tasks SET sort_order = ?, updated_at = ? WHERE id = ? AND user_id = ?',
+      ).bind(index, Date.now(), id, data.userId),
     );
 
     await env.DB.batch(stmts);

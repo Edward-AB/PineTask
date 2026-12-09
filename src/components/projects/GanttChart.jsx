@@ -11,7 +11,7 @@ export default function GanttChart({ deadlines = [], startDate, endDate }) {
     // Compute chart range
     let minDate = startDate ? parseDate(startDate) : null;
     let maxDate = endDate ? parseDate(endDate) : null;
-    deadlines.forEach(dl => {
+    deadlines.forEach((dl) => {
       const s = dl.start_date ? parseDate(dl.start_date) : null;
       const d = dl.due_date ? parseDate(dl.due_date) : null;
       if (s && (!minDate || s < minDate)) minDate = s;
@@ -41,13 +41,13 @@ export default function GanttChart({ deadlines = [], startDate, endDate }) {
     }
 
     // Build bar data
-    const barsArr = deadlines.map(dl => {
+    const barsArr = deadlines.map((dl) => {
       const s = dl.start_date ? parseDate(dl.start_date) : parseDate(dl.due_date);
       const d = parseDate(dl.due_date);
       const startOff = Math.max(0, (s - cs) / 86400000) / td;
       const endOff = Math.min(td, (d - cs) / 86400000) / td;
       const dlTasks = dl.tasks || [];
-      const done = dlTasks.filter(t => t.done).length;
+      const done = dlTasks.filter((t) => t.done).length;
       const total = dlTasks.length;
       const pct = total > 0 ? done / total : 0;
       return { id: dl.id, title: dl.title, startOff, endOff, pct, colorIdx: dl.color_idx || 0 };
@@ -58,11 +58,18 @@ export default function GanttChart({ deadlines = [], startDate, endDate }) {
 
   if (deadlines.length === 0 || bars.length === 0) {
     return (
-      <div style={{
-        padding: 32, borderRadius: theme.radius.lg, border: `1px solid ${theme.border}`,
-        background: theme.surface, textAlign: 'center',
-      }}>
-        <p style={{ color: theme.textTertiary, fontSize: theme.font.bodySmall }}>No deadlines to display</p>
+      <div
+        style={{
+          padding: 32,
+          borderRadius: theme.radius.lg,
+          border: `1px solid ${theme.border}`,
+          background: theme.surface,
+          textAlign: 'center',
+        }}
+      >
+        <p style={{ color: theme.textTertiary, fontSize: theme.font.bodySmall }}>
+          No deadlines to display
+        </p>
       </div>
     );
   }
@@ -74,18 +81,37 @@ export default function GanttChart({ deadlines = [], startDate, endDate }) {
   const totalH = headerH + bars.length * rowH + 8;
 
   return (
-    <div style={{
-      borderRadius: theme.radius.lg, border: `1px solid ${theme.border}`,
-      background: theme.surface, padding: 16, overflowX: 'auto',
-    }}>
+    <div
+      style={{
+        borderRadius: theme.radius.lg,
+        border: `1px solid ${theme.border}`,
+        background: theme.surface,
+        padding: 16,
+        overflowX: 'auto',
+      }}
+    >
       <svg width={leftW + chartW} height={totalH} style={{ display: 'block' }}>
         {/* Time axis */}
         {ticks.map((tick, i) => {
           const x = leftW + tick.offset * chartW;
           return (
             <g key={i}>
-              <line x1={x} y1={headerH - 4} x2={x} y2={totalH} stroke={theme.border} strokeWidth={1} strokeDasharray="3,3" />
-              <text x={x + 4} y={headerH - 10} fill={theme.textTertiary} fontSize={10} fontFamily="inherit">
+              <line
+                x1={x}
+                y1={headerH - 4}
+                x2={x}
+                y2={totalH}
+                stroke={theme.border}
+                strokeWidth={1}
+                strokeDasharray="3,3"
+              />
+              <text
+                x={x + 4}
+                y={headerH - 10}
+                fill={theme.textTertiary}
+                fontSize={10}
+                fontFamily="inherit"
+              >
                 {tick.label}
               </text>
             </g>
@@ -102,18 +128,40 @@ export default function GanttChart({ deadlines = [], startDate, endDate }) {
           return (
             <g key={bar.id}>
               {/* Deadline name */}
-              <text x={leftW - 8} y={y + rowH / 2 - 2} fill={theme.textPrimary} fontSize={11}
-                fontFamily="inherit" textAnchor="end" dominantBaseline="central"
-                style={{ overflow: 'hidden' }}>
+              <text
+                x={leftW - 8}
+                y={y + rowH / 2 - 2}
+                fill={theme.textPrimary}
+                fontSize={11}
+                fontFamily="inherit"
+                textAnchor="end"
+                dominantBaseline="central"
+                style={{ overflow: 'hidden' }}
+              >
                 {bar.title.length > 18 ? bar.title.slice(0, 18) + '...' : bar.title}
               </text>
               {/* Background bar */}
-              <rect x={barX} y={y + 4} width={barW} height={rowH - 12}
-                rx={4} fill={dc.bg} stroke={dc.border} strokeWidth={0.5} />
+              <rect
+                x={barX}
+                y={y + 4}
+                width={barW}
+                height={rowH - 12}
+                rx={4}
+                fill={dc.bg}
+                stroke={dc.border}
+                strokeWidth={0.5}
+              />
               {/* Progress fill */}
               {fillW > 0 && (
-                <rect x={barX} y={y + 4} width={fillW} height={rowH - 12}
-                  rx={4} fill={dc.dot} opacity={0.7} />
+                <rect
+                  x={barX}
+                  y={y + 4}
+                  width={fillW}
+                  height={rowH - 12}
+                  rx={4}
+                  fill={dc.dot}
+                  opacity={0.7}
+                />
               )}
             </g>
           );

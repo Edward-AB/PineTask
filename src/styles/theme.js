@@ -4,8 +4,13 @@ const SHARED = {
   radius: { sm: '8px', md: '14px', lg: '14px', xl: '20px', full: '9999px' },
   spacing: { xs: '4px', sm: '8px', md: '16px', lg: '24px', xl: '32px', xxl: '48px' },
   font: {
-    label: '10px', bodySmall: '12px', body: '13px', heading: '16px',
-    headingLg: '20px', headingXl: '28px', hero: '48px',
+    label: '10px',
+    bodySmall: '12px',
+    body: '13px',
+    heading: '16px',
+    headingLg: '20px',
+    headingXl: '28px',
+    hero: '48px',
   },
   transition: '200ms ease',
   shadow: {

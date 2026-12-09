@@ -23,9 +23,16 @@ export default function TeamsPage() {
   const [params, setParams] = useSearchParams();
   const { startAndOpen } = useMessaging();
   const {
-    teams, loading, error,
-    createTeam, updateTeam, deleteTeam, leaveTeam,
-    inviteMember, removeMember, updateMemberRole,
+    teams,
+    loading,
+    error,
+    createTeam,
+    updateTeam,
+    deleteTeam,
+    leaveTeam,
+    inviteMember,
+    removeMember,
+    updateMemberRole,
     fetchTeams,
   } = useTeams();
 
@@ -48,19 +55,29 @@ export default function TeamsPage() {
     if (selectedId) setParams({ id: selectedId }, { replace: true });
   }, [selectedId, setParams]);
 
-  const fetchDetail = useCallback(async (id) => {
-    if (!id) { setTeamDetail(null); return; }
-    try {
-      setLoadingDetail(true);
-      const res = await apiGet(`/api/teams/${id}`);
-      setTeamDetail(res?.data || null);
-    } catch (e) {
-      showToast?.(e?.message || 'Failed to load team');
-      setTeamDetail(null);
-    } finally { setLoadingDetail(false); }
-  }, [showToast]);
+  const fetchDetail = useCallback(
+    async (id) => {
+      if (!id) {
+        setTeamDetail(null);
+        return;
+      }
+      try {
+        setLoadingDetail(true);
+        const res = await apiGet(`/api/teams/${id}`);
+        setTeamDetail(res?.data || null);
+      } catch (e) {
+        showToast?.(e?.message || 'Failed to load team');
+        setTeamDetail(null);
+      } finally {
+        setLoadingDetail(false);
+      }
+    },
+    [showToast],
+  );
 
-  useEffect(() => { fetchDetail(selectedId); }, [selectedId, fetchDetail]);
+  useEffect(() => {
+    fetchDetail(selectedId);
+  }, [selectedId, fetchDetail]);
 
   const selectedTeam = useMemo(() => teams.find((t) => t.id === selectedId), [teams, selectedId]);
   const canEdit = teamDetail?.user_role === 'owner' || teamDetail?.user_role === 'admin';
@@ -72,7 +89,9 @@ export default function TeamsPage() {
     try {
       const t = await createTeam(newName.trim(), newDesc, newColor);
       setShowCreate(false);
-      setNewName(''); setNewDesc(''); setNewColor(COLOR_CHOICES[0]);
+      setNewName('');
+      setNewDesc('');
+      setNewColor(COLOR_CHOICES[0]);
       if (t?.id) setSelectedId(t.id);
     } catch (e) {
       showToast?.(e?.message || 'Failed to create team');
@@ -158,20 +177,37 @@ export default function TeamsPage() {
 
   return (
     <div style={{ padding: 32, maxWidth: 1200, margin: '0 auto' }}>
-      <div style={{
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        marginBottom: 20, flexWrap: 'wrap', gap: 12,
-      }}>
-        <h1 style={{ fontSize: theme.font.headingXl, fontWeight: 600, color: theme.textPrimary, margin: 0 }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: 20,
+          flexWrap: 'wrap',
+          gap: 12,
+        }}
+      >
+        <h1
+          style={{
+            fontSize: theme.font.headingXl,
+            fontWeight: 600,
+            color: theme.textPrimary,
+            margin: 0,
+          }}
+        >
           Teams
         </h1>
         {selectedTeam && (
           <button
             onClick={() => navigate(`/teams/${selectedId}/schedule`)}
             style={{
-              padding: '8px 16px', borderRadius: 8,
-              background: theme.accentBtn, color: theme.accentBtnText,
-              border: 'none', fontSize: 12, fontWeight: 500,
+              padding: '8px 16px',
+              borderRadius: 8,
+              background: theme.accentBtn,
+              color: theme.accentBtnText,
+              border: 'none',
+              fontSize: 12,
+              fontWeight: 500,
               cursor: 'pointer',
             }}
           >
@@ -181,11 +217,19 @@ export default function TeamsPage() {
       </div>
 
       {error && (
-        <div style={{
-          background: theme.bgSecondary, border: `0.5px solid ${theme.danger}`,
-          borderRadius: 10, padding: 12, color: theme.danger,
-          fontSize: 12, marginBottom: 16,
-        }}>{error}</div>
+        <div
+          style={{
+            background: theme.bgSecondary,
+            border: `0.5px solid ${theme.danger}`,
+            borderRadius: 10,
+            padding: 12,
+            color: theme.danger,
+            fontSize: 12,
+            marginBottom: 16,
+          }}
+        >
+          {error}
+        </div>
       )}
 
       {teams.length === 0 && !showCreate ? (
@@ -200,48 +244,97 @@ export default function TeamsPage() {
       )}
 
       {showCreate && (
-        <form onSubmit={handleCreate} style={{
-          background: theme.bgSecondary,
-          border: `0.5px solid ${theme.border}`,
-          borderRadius: 14, padding: 14, marginBottom: 16,
-          display: 'flex', flexDirection: 'column', gap: 8,
-        }}>
+        <form
+          onSubmit={handleCreate}
+          style={{
+            background: theme.bgSecondary,
+            border: `0.5px solid ${theme.border}`,
+            borderRadius: 14,
+            padding: 14,
+            marginBottom: 16,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 8,
+          }}
+        >
           <div style={{ fontSize: 13, fontWeight: 600, color: theme.textPrimary }}>New team</div>
-          <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Team name" autoFocus
-            style={inputStyle(theme)} />
-          <input value={newDesc} onChange={(e) => setNewDesc(e.target.value)} placeholder="Description (optional)"
-            style={inputStyle(theme)} />
+          <input
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            placeholder="Team name"
+            autoFocus
+            style={inputStyle(theme)}
+          />
+          <input
+            value={newDesc}
+            onChange={(e) => setNewDesc(e.target.value)}
+            placeholder="Description (optional)"
+            style={inputStyle(theme)}
+          />
           <div style={{ display: 'flex', gap: 6 }}>
             {COLOR_CHOICES.map((c) => (
-              <button key={c} type="button" onClick={() => setNewColor(c)} style={{
-                width: 22, height: 22, borderRadius: '50%',
-                background: c, cursor: 'pointer',
-                border: newColor === c ? `2px solid ${theme.textPrimary}` : `0.5px solid ${theme.border}`,
-              }} />
+              <button
+                key={c}
+                type="button"
+                onClick={() => setNewColor(c)}
+                style={{
+                  width: 22,
+                  height: 22,
+                  borderRadius: '50%',
+                  background: c,
+                  cursor: 'pointer',
+                  border:
+                    newColor === c
+                      ? `2px solid ${theme.textPrimary}`
+                      : `0.5px solid ${theme.border}`,
+                }}
+              />
             ))}
           </div>
           <div style={{ display: 'flex', gap: 6 }}>
-            <button type="submit" style={{
-              background: theme.accentBtn, color: theme.accentBtnText,
-              border: 'none', borderRadius: 8, padding: '7px 14px',
-              fontSize: 12, fontWeight: 500, cursor: 'pointer',
-            }}>Create team</button>
-            <button type="button" onClick={() => setShowCreate(false)} style={{
-              background: 'none', border: `0.5px solid ${theme.border}`,
-              borderRadius: 8, padding: '7px 14px',
-              fontSize: 12, color: theme.textPrimary, cursor: 'pointer',
-            }}>Cancel</button>
+            <button
+              type="submit"
+              style={{
+                background: theme.accentBtn,
+                color: theme.accentBtnText,
+                border: 'none',
+                borderRadius: 8,
+                padding: '7px 14px',
+                fontSize: 12,
+                fontWeight: 500,
+                cursor: 'pointer',
+              }}
+            >
+              Create team
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowCreate(false)}
+              style={{
+                background: 'none',
+                border: `0.5px solid ${theme.border}`,
+                borderRadius: 8,
+                padding: '7px 14px',
+                fontSize: 12,
+                color: theme.textPrimary,
+                cursor: 'pointer',
+              }}
+            >
+              Cancel
+            </button>
           </div>
         </form>
       )}
 
       {selectedTeam && teamDetail && (
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
-          gap: 20,
-          alignItems: 'start',
-        }}>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
+            gap: 20,
+            alignItems: 'start',
+          }}
+        >
           <div>
             <TeamInfoCard
               team={teamDetail}
@@ -257,11 +350,7 @@ export default function TeamsPage() {
               onLeave={handleLeave}
               onMessage={handleMessage}
             />
-            <InviteSection
-              teamId={selectedId}
-              onInvite={handleInvite}
-              canInvite={canInvite}
-            />
+            <InviteSection teamId={selectedId} onInvite={handleInvite} canInvite={canInvite} />
           </div>
           <div>
             <TeamProjectsList teamId={selectedId} />
@@ -282,16 +371,30 @@ export default function TeamsPage() {
 function EmptyTeams({ onCreate }) {
   const { theme } = useTheme();
   return (
-    <div style={{
-      background: theme.bgSecondary,
-      border: `0.5px dashed ${theme.border}`,
-      borderRadius: 14, padding: '40px 20px',
-      textAlign: 'center',
-    }}>
-      <svg width={48} height={48} viewBox="0 0 32 32" fill="none" style={{ margin: '0 auto 10px', display: 'block', opacity: 0.5 }}>
-        <circle cx={11} cy={12} r={3.5} stroke={theme.textTertiary} strokeWidth={1.5}/>
-        <circle cx={22} cy={11} r={3} stroke={theme.textTertiary} strokeWidth={1.5}/>
-        <path d="M4 24c0-3.5 3-6 7-6s7 2.5 7 6M17 23c0-2.5 2.5-5 5-5s5 2.5 5 5" stroke={theme.textTertiary} strokeWidth={1.5} strokeLinecap="round"/>
+    <div
+      style={{
+        background: theme.bgSecondary,
+        border: `0.5px dashed ${theme.border}`,
+        borderRadius: 14,
+        padding: '40px 20px',
+        textAlign: 'center',
+      }}
+    >
+      <svg
+        width={48}
+        height={48}
+        viewBox="0 0 32 32"
+        fill="none"
+        style={{ margin: '0 auto 10px', display: 'block', opacity: 0.5 }}
+      >
+        <circle cx={11} cy={12} r={3.5} stroke={theme.textTertiary} strokeWidth={1.5} />
+        <circle cx={22} cy={11} r={3} stroke={theme.textTertiary} strokeWidth={1.5} />
+        <path
+          d="M4 24c0-3.5 3-6 7-6s7 2.5 7 6M17 23c0-2.5 2.5-5 5-5s5 2.5 5 5"
+          stroke={theme.textTertiary}
+          strokeWidth={1.5}
+          strokeLinecap="round"
+        />
       </svg>
       <div style={{ fontSize: 15, fontWeight: 500, color: theme.textSecondary, marginBottom: 6 }}>
         No teams yet
@@ -299,21 +402,34 @@ function EmptyTeams({ onCreate }) {
       <div style={{ fontSize: 12, color: theme.textTertiary, marginBottom: 16 }}>
         Create a team to collaborate on projects with others.
       </div>
-      <button onClick={onCreate} style={{
-        background: theme.accentBtn, color: theme.accentBtnText,
-        border: 'none', borderRadius: 8, padding: '8px 16px',
-        fontSize: 12, fontWeight: 500, cursor: 'pointer',
-      }}>Create your first team</button>
+      <button
+        onClick={onCreate}
+        style={{
+          background: theme.accentBtn,
+          color: theme.accentBtnText,
+          border: 'none',
+          borderRadius: 8,
+          padding: '8px 16px',
+          fontSize: 12,
+          fontWeight: 500,
+          cursor: 'pointer',
+        }}
+      >
+        Create your first team
+      </button>
     </div>
   );
 }
 
 function inputStyle(theme) {
   return {
-    fontFamily: 'inherit', fontSize: 12,
-    padding: '7px 10px', borderRadius: 8,
+    fontFamily: 'inherit',
+    fontSize: 12,
+    padding: '7px 10px',
+    borderRadius: 8,
     border: `0.5px solid ${theme.border}`,
-    background: theme.surface, color: theme.textPrimary,
+    background: theme.surface,
+    color: theme.textPrimary,
     outline: 'none',
   };
 }

@@ -11,7 +11,7 @@ export default function CalendarEvent({ event, column, totalColumns }) {
 
   const top = event.start_slot * SLOT_HEIGHT;
   const height = Math.max((event.end_slot - event.start_slot) * SLOT_HEIGHT, SLOT_HEIGHT);
-  const colWidth = totalColumns > 0 ? (100 / totalColumns) : 100;
+  const colWidth = totalColumns > 0 ? 100 / totalColumns : 100;
   const left = `calc(${CALENDAR_LABEL_WIDTH}px + ${column * colWidth}%)`;
   const width = `calc(${colWidth}% - 4px)`;
 
@@ -44,17 +44,18 @@ export default function CalendarEvent({ event, column, totalColumns }) {
   };
 
   return (
-    <div
-      style={pillStyle}
-      title={`${event.title} (${timeStr} - ${slotToTime(event.end_slot)})`}
-    >
-      <svg width={10} height={10} viewBox="0 0 14 14" fill="none" style={{ opacity: 0.8, flexShrink: 0 }}>
-        <rect x="1" y="2" width="12" height="11" rx="1.5" stroke="currentColor" strokeWidth="1.2"/>
-        <path d="M1 5.5h12" stroke="currentColor" strokeWidth="1"/>
+    <div style={pillStyle} title={`${event.title} (${timeStr} - ${slotToTime(event.end_slot)})`}>
+      <svg
+        width={10}
+        height={10}
+        viewBox="0 0 14 14"
+        fill="none"
+        style={{ opacity: 0.8, flexShrink: 0 }}
+      >
+        <rect x="1" y="2" width="12" height="11" rx="1.5" stroke="currentColor" strokeWidth="1.2" />
+        <path d="M1 5.5h12" stroke="currentColor" strokeWidth="1" />
       </svg>
-      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
-        {event.title}
-      </span>
+      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{event.title}</span>
     </div>
   );
 }

@@ -9,4 +9,4 @@ export const TOKEN_KEY = 'pt_token';
 export const THEME_KEY = 'pt_theme';
 export const DEFAULT_TASK_DURATION = 2;
 export const DEFAULT_WORK_START = 32; // 8:00 AM
-export const DEFAULT_WORK_END = 68;   // 5:00 PM
+export const DEFAULT_WORK_END = 68; // 5:00 PM

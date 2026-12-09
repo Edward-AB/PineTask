@@ -28,7 +28,9 @@ export default function TeamSchedulePage() {
       } catch (e) {
         setError(e?.message || 'Failed to load team');
         showToast?.(e?.message || 'Failed to load team');
-      } finally { setLoading(false); }
+      } finally {
+        setLoading(false);
+      }
     })();
   }, [id, showToast]);
 
@@ -45,43 +47,75 @@ export default function TeamSchedulePage() {
     return (
       <div style={{ padding: 32, textAlign: 'center' }}>
         <p style={{ color: theme.textSecondary }}>{error || 'Team not found'}</p>
-        <Link to="/teams" style={{ color: theme.accent }}>Back to teams</Link>
+        <Link to="/teams" style={{ color: theme.accent }}>
+          Back to teams
+        </Link>
       </div>
     );
   }
 
   return (
     <div style={{ padding: 24, maxWidth: 1400, margin: '0 auto' }}>
-      <div style={{
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        marginBottom: 16, gap: 12, flexWrap: 'wrap',
-      }}>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          marginBottom: 16,
+          gap: 12,
+          flexWrap: 'wrap',
+        }}
+      >
         <div>
-          <Link to="/teams" style={{
-            fontSize: 12, color: theme.textTertiary,
-            textDecoration: 'none', display: 'inline-block', marginBottom: 4,
-          }}>← Back to teams</Link>
-          <h1 style={{
-            fontSize: theme.font.headingXl, fontWeight: 600,
-            color: theme.textPrimary, margin: 0,
-            display: 'flex', alignItems: 'center', gap: 10,
-          }}>
-            <span style={{
-              width: 12, height: 12, borderRadius: '50%',
-              background: team.color || theme.accent,
-            }} />
+          <Link
+            to="/teams"
+            style={{
+              fontSize: 12,
+              color: theme.textTertiary,
+              textDecoration: 'none',
+              display: 'inline-block',
+              marginBottom: 4,
+            }}
+          >
+            ← Back to teams
+          </Link>
+          <h1
+            style={{
+              fontSize: theme.font.headingXl,
+              fontWeight: 600,
+              color: theme.textPrimary,
+              margin: 0,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+            }}
+          >
+            <span
+              style={{
+                width: 12,
+                height: 12,
+                borderRadius: '50%',
+                background: team.color || theme.accent,
+              }}
+            />
             {team.name}
           </h1>
         </div>
         <button
           onClick={() => navigate(`/teams?id=${id}`)}
           style={{
-            padding: '7px 14px', borderRadius: 8,
-            background: 'none', border: `0.5px solid ${theme.border}`,
-            color: theme.textPrimary, fontSize: 12,
-            cursor: 'pointer', fontFamily: 'inherit',
+            padding: '7px 14px',
+            borderRadius: 8,
+            background: 'none',
+            border: `0.5px solid ${theme.border}`,
+            color: theme.textPrimary,
+            fontSize: 12,
+            cursor: 'pointer',
+            fontFamily: 'inherit',
           }}
-        >Team info</button>
+        >
+          Team info
+        </button>
       </div>
 
       <SchedulingAssistant team={team} deadlines={deadlines} />

@@ -50,8 +50,24 @@ export default function TimerButton({ timerState, onClick }) {
       <button style={baseBtn} onClick={onClick} aria-label="Open timer">
         <svg width={16} height={16} viewBox="0 0 16 16" fill="none">
           <circle cx={8} cy={8} r={6.5} stroke="currentColor" strokeWidth={1.5} />
-          <line x1={8} y1={4} x2={8} y2={8} stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" />
-          <line x1={8} y1={8} x2={11} y2={8} stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" />
+          <line
+            x1={8}
+            y1={4}
+            x2={8}
+            y2={8}
+            stroke="currentColor"
+            strokeWidth={1.5}
+            strokeLinecap="round"
+          />
+          <line
+            x1={8}
+            y1={8}
+            x2={11}
+            y2={8}
+            stroke="currentColor"
+            strokeWidth={1.5}
+            strokeLinecap="round"
+          />
         </svg>
       </button>
     );

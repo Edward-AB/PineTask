@@ -5,9 +5,30 @@ import { useAuth } from '../hooks/useAuth.js';
 import { apiPut, apiPost } from '../api/client.js';
 
 const ROLES = [
-  { key: 'student', emoji: '\u25CB', label: 'Student', desc: 'School, homework, study sessions', startHour: 9, endHour: 21 },
-  { key: 'professional', emoji: '\u25CB', label: 'Professional', desc: 'Work, meetings, projects', startHour: 8, endHour: 17 },
-  { key: 'team_lead', emoji: '\u25CB', label: 'Team Lead', desc: 'Manage people and deliverables', startHour: 8, endHour: 18 },
+  {
+    key: 'student',
+    emoji: '\u25CB',
+    label: 'Student',
+    desc: 'School, homework, study sessions',
+    startHour: 9,
+    endHour: 21,
+  },
+  {
+    key: 'professional',
+    emoji: '\u25CB',
+    label: 'Professional',
+    desc: 'Work, meetings, projects',
+    startHour: 8,
+    endHour: 17,
+  },
+  {
+    key: 'team_lead',
+    emoji: '\u25CB',
+    label: 'Team Lead',
+    desc: 'Manage people and deliverables',
+    startHour: 8,
+    endHour: 18,
+  },
 ];
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
@@ -134,7 +155,13 @@ export default function OnboardingPage() {
   const renderStep1 = () => (
     <>
       <div style={{ textAlign: 'center', marginBottom: 24 }}>
-        <span style={{ fontSize: '48px', display: 'inline-block', animation: 'onboard-bounce 1s ease infinite' }}>
+        <span
+          style={{
+            fontSize: '48px',
+            display: 'inline-block',
+            animation: 'onboard-bounce 1s ease infinite',
+          }}
+        >
           {'\uD83C\uDF32'}
         </span>
         <style>{`@keyframes onboard-bounce {
@@ -142,12 +169,8 @@ export default function OnboardingPage() {
           50% { transform: translateY(-10px); }
         }`}</style>
       </div>
-      <div style={headingStyle}>
-        Welcome to PineTask, @{user?.username || 'friend'}!
-      </div>
-      <div style={subStyle}>
-        Let's get your workspace set up in just a few steps.
-      </div>
+      <div style={headingStyle}>Welcome to PineTask, @{user?.username || 'friend'}!</div>
+      <div style={subStyle}>Let's get your workspace set up in just a few steps.</div>
       <button style={btnStyle} onClick={() => setStep(2)}>
         Let's set things up
       </button>
@@ -181,10 +204,22 @@ export default function OnboardingPage() {
             >
               <span style={{ fontSize: '28px', flexShrink: 0 }}>{r.emoji}</span>
               <div>
-                <div style={{ fontSize: theme.font.heading, fontWeight: 600, color: theme.textPrimary }}>
+                <div
+                  style={{
+                    fontSize: theme.font.heading,
+                    fontWeight: 600,
+                    color: theme.textPrimary,
+                  }}
+                >
                   {r.label}
                 </div>
-                <div style={{ fontSize: theme.font.bodySmall, color: theme.textSecondary, marginTop: 2 }}>
+                <div
+                  style={{
+                    fontSize: theme.font.bodySmall,
+                    color: theme.textSecondary,
+                    marginTop: 2,
+                  }}
+                >
                   {r.desc}
                 </div>
               </div>
@@ -205,7 +240,15 @@ export default function OnboardingPage() {
         <div style={subStyle}>We'll highlight these hours on your calendar.</div>
         <div style={{ display: 'flex', gap: 16, marginBottom: 24 }}>
           <div style={{ flex: 1 }}>
-            <label style={{ fontSize: theme.font.bodySmall, color: theme.textSecondary, display: 'block', marginBottom: 6, fontWeight: 500 }}>
+            <label
+              style={{
+                fontSize: theme.font.bodySmall,
+                color: theme.textSecondary,
+                display: 'block',
+                marginBottom: 6,
+                fontWeight: 500,
+              }}
+            >
               Start hour
             </label>
             <select
@@ -224,12 +267,22 @@ export default function OnboardingPage() {
               }}
             >
               {HOURS.map((h) => (
-                <option key={h} value={h}>{String(h).padStart(2, '0')}:00</option>
+                <option key={h} value={h}>
+                  {String(h).padStart(2, '0')}:00
+                </option>
               ))}
             </select>
           </div>
           <div style={{ flex: 1 }}>
-            <label style={{ fontSize: theme.font.bodySmall, color: theme.textSecondary, display: 'block', marginBottom: 6, fontWeight: 500 }}>
+            <label
+              style={{
+                fontSize: theme.font.bodySmall,
+                color: theme.textSecondary,
+                display: 'block',
+                marginBottom: 6,
+                fontWeight: 500,
+              }}
+            >
               End hour
             </label>
             <select
@@ -248,41 +301,57 @@ export default function OnboardingPage() {
               }}
             >
               {HOURS.map((h) => (
-                <option key={h} value={h}>{String(h).padStart(2, '0')}:00</option>
+                <option key={h} value={h}>
+                  {String(h).padStart(2, '0')}:00
+                </option>
               ))}
             </select>
           </div>
         </div>
         {/* Visual bar preview */}
         <div style={{ marginBottom: 28 }}>
-          <div style={{ fontSize: theme.font.bodySmall, color: theme.textTertiary, marginBottom: 8, display: 'flex', justifyContent: 'space-between' }}>
+          <div
+            style={{
+              fontSize: theme.font.bodySmall,
+              color: theme.textTertiary,
+              marginBottom: 8,
+              display: 'flex',
+              justifyContent: 'space-between',
+            }}
+          >
             <span>00:00</span>
             <span>12:00</span>
             <span>24:00</span>
           </div>
-          <div style={{
-            width: '100%',
-            height: 28,
-            borderRadius: theme.radius.md,
-            background: theme.bgTertiary,
-            position: 'relative',
-            overflow: 'hidden',
-          }}>
-            <div style={{
-              position: 'absolute',
-              left: `${barLeft}%`,
-              width: `${barWidth}%`,
-              height: '100%',
-              background: theme.accentBg,
-              border: `1.5px solid ${theme.accentBorder}`,
-              borderRadius: theme.radius.sm,
-              boxSizing: 'border-box',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              transition: `all ${theme.transition}`,
-            }}>
-              <span style={{ fontSize: theme.font.label, fontWeight: 600, color: theme.accentText }}>
+          <div
+            style={{
+              width: '100%',
+              height: 28,
+              borderRadius: theme.radius.md,
+              background: theme.bgTertiary,
+              position: 'relative',
+              overflow: 'hidden',
+            }}
+          >
+            <div
+              style={{
+                position: 'absolute',
+                left: `${barLeft}%`,
+                width: `${barWidth}%`,
+                height: '100%',
+                background: theme.accentBg,
+                border: `1.5px solid ${theme.accentBorder}`,
+                borderRadius: theme.radius.sm,
+                boxSizing: 'border-box',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transition: `all ${theme.transition}`,
+              }}
+            >
+              <span
+                style={{ fontSize: theme.font.label, fontWeight: 600, color: theme.accentText }}
+              >
                 {String(workStart).padStart(2, '0')}:00 - {String(workEnd).padStart(2, '0')}:00
               </span>
             </div>
@@ -300,7 +369,15 @@ export default function OnboardingPage() {
       <div style={headingStyle}>Create your first project</div>
       <div style={subStyle}>Projects help you group related tasks together.</div>
       <div style={{ marginBottom: 20 }}>
-        <label style={{ fontSize: theme.font.bodySmall, color: theme.textSecondary, display: 'block', marginBottom: 6, fontWeight: 500 }}>
+        <label
+          style={{
+            fontSize: theme.font.bodySmall,
+            color: theme.textSecondary,
+            display: 'block',
+            marginBottom: 6,
+            fontWeight: 500,
+          }}
+        >
           Project name
         </label>
         <input
@@ -323,7 +400,15 @@ export default function OnboardingPage() {
         />
       </div>
       <div style={{ marginBottom: 28 }}>
-        <label style={{ fontSize: theme.font.bodySmall, color: theme.textSecondary, display: 'block', marginBottom: 10, fontWeight: 500 }}>
+        <label
+          style={{
+            fontSize: theme.font.bodySmall,
+            color: theme.textSecondary,
+            display: 'block',
+            marginBottom: 10,
+            fontWeight: 500,
+          }}
+        >
           Color
         </label>
         <div style={{ display: 'flex', gap: 10 }}>

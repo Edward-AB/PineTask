@@ -1,7 +1,13 @@
 import { useState, useCallback } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
 
-export default function SearchInput({ value, onChange, placeholder = 'Search...', style, ...rest }) {
+export default function SearchInput({
+  value,
+  onChange,
+  placeholder = 'Search...',
+  style,
+  ...rest
+}) {
   const { theme } = useTheme();
   const [focused, setFocused] = useState(false);
 
@@ -43,7 +49,15 @@ export default function SearchInput({ value, onChange, placeholder = 'Search...'
       <span style={iconStyle}>
         <svg width={14} height={14} viewBox="0 0 16 16" fill="none">
           <circle cx={7} cy={7} r={5.5} stroke={theme.textTertiary} strokeWidth={1.5} />
-          <line x1={11} y1={11} x2={14.5} y2={14.5} stroke={theme.textTertiary} strokeWidth={1.5} strokeLinecap="round" />
+          <line
+            x1={11}
+            y1={11}
+            x2={14.5}
+            y2={14.5}
+            stroke={theme.textTertiary}
+            strokeWidth={1.5}
+            strokeLinecap="round"
+          />
         </svg>
       </span>
       <input

@@ -6,12 +6,12 @@ export async function onRequestGet({ env }) {
     const [totalUsers, totalTasks, activeUsers, signupsThisWeek] = await Promise.all([
       env.DB.prepare('SELECT COUNT(*) AS count FROM users').first(),
       env.DB.prepare('SELECT COUNT(*) AS count FROM tasks').first(),
-      env.DB.prepare(
-        'SELECT COUNT(*) AS count FROM users WHERE last_login_at > ?'
-      ).bind(sevenDaysAgo).first(),
-      env.DB.prepare(
-        'SELECT COUNT(*) AS count FROM users WHERE created_at > ?'
-      ).bind(sevenDaysAgo).first(),
+      env.DB.prepare('SELECT COUNT(*) AS count FROM users WHERE last_login_at > ?')
+        .bind(sevenDaysAgo)
+        .first(),
+      env.DB.prepare('SELECT COUNT(*) AS count FROM users WHERE created_at > ?')
+        .bind(sevenDaysAgo)
+        .first(),
     ]);
 
     return Response.json({

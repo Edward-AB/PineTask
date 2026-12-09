@@ -5,8 +5,16 @@ import TaskItem from './TaskItem.jsx';
 import DeadlineItem from '../deadlines/DeadlineItem.jsx';
 
 export default function TaskList({
-  date, tasks, allTasks, deadlines,
-  onToggle, onDelete, onNote, onUpdate, onMove, onDrop,
+  date,
+  tasks,
+  allTasks,
+  deadlines,
+  onToggle,
+  onDelete,
+  onNote,
+  onUpdate,
+  onMove,
+  onDrop,
   onEditDeadline,
 }) {
   const { theme } = useTheme();
@@ -23,24 +31,26 @@ export default function TaskList({
   const sched = dayTasks.filter((t) => t.slot != null).sort((a, b) => a.slot - b.slot);
 
   // All tasks for a deadline (across all dates)
-  const allTFDl = (dlId) => (allTasks || []).filter((t) => (t.deadlineId || t.deadline_id) === dlId);
+  const allTFDl = (dlId) =>
+    (allTasks || []).filter((t) => (t.deadlineId || t.deadline_id) === dlId);
 
   // Deadline sections — v1 lines 635-643
   const dueTodayDl = (deadlines || []).filter((dl) => (dl.date || dl.due_date) === dayStr);
   const dueTodayIds = new Set(dueTodayDl.map((d) => d.id));
   const activeDl = (deadlines || []).filter((dl) =>
-    dayTasks.some((task) => (task.deadlineId || task.deadline_id) === dl.id && task.slot != null)
+    dayTasks.some((task) => (task.deadlineId || task.deadline_id) === dl.id && task.slot != null),
   );
   const scheduledOnlyDl = activeDl.filter((dl) => !dueTodayIds.has(dl.id));
-  const overdueDl = dayStr >= todayStr
-    ? (deadlines || []).filter((dl) => {
-        const dlDate = dl.date || dl.due_date;
-        if (!dlDate || dlDate >= todayStr) return false;
-        const allT = allTFDl(dl.id);
-        if (allT.length === 0) return false;
-        return !allT.every((x) => x.done);
-      })
-    : [];
+  const overdueDl =
+    dayStr >= todayStr
+      ? (deadlines || []).filter((dl) => {
+          const dlDate = dl.date || dl.due_date;
+          if (!dlDate || dlDate >= todayStr) return false;
+          const allT = allTFDl(dl.id);
+          if (allT.length === 0) return false;
+          return !allT.every((x) => x.done);
+        })
+      : [];
 
   const handleDragOver = (e) => {
     e.preventDefault();
@@ -56,30 +66,57 @@ export default function TaskList({
   };
 
   const itemProps = { deadlines, onToggle, onDelete, onNote, onUpdate, onMove };
-  const dlColor = (dl) => theme.deadline[(dl.color_idx ?? dl.colorIdx ?? 0) % theme.deadline.length];
+  const dlColor = (dl) =>
+    theme.deadline[(dl.color_idx ?? dl.colorIdx ?? 0) % theme.deadline.length];
 
   // Deadline section label with colored dot — v1 style
   const dlSectionLabel = (text, color, dotColor) => (
-    <div style={{
-      fontSize: 10, fontWeight: 500, color: color || theme.textTertiary,
-      letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6,
-      display: 'flex', alignItems: 'center', gap: 6,
-    }}>
-      <span style={{ display: 'inline-block', width: 6, height: 6, borderRadius: '50%', background: dotColor }} />
+    <div
+      style={{
+        fontSize: 10,
+        fontWeight: 500,
+        color: color || theme.textTertiary,
+        letterSpacing: '0.08em',
+        textTransform: 'uppercase',
+        marginBottom: 6,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 6,
+      }}
+    >
+      <span
+        style={{
+          display: 'inline-block',
+          width: 6,
+          height: 6,
+          borderRadius: '50%',
+          background: dotColor,
+        }}
+      />
       {text}
     </div>
   );
 
   // Simple section label (no dot) — v1 style
   const sectionLabel = (text) => (
-    <div style={{
-      fontSize: 10, fontWeight: 500, color: theme.textTertiary,
-      letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6,
-    }}>{text}</div>
+    <div
+      style={{
+        fontSize: 10,
+        fontWeight: 500,
+        color: theme.textTertiary,
+        letterSpacing: '0.08em',
+        textTransform: 'uppercase',
+        marginBottom: 6,
+      }}
+    >
+      {text}
+    </div>
   );
 
   const divider = () => (
-    <div style={{ height: '0.5px', background: theme.hourRule || theme.borderLight, margin: '8px 0' }} />
+    <div
+      style={{ height: '0.5px', background: theme.hourRule || theme.borderLight, margin: '8px 0' }}
+    />
   );
 
   const renderDlItem = (dl, tasksForDl) => (
@@ -91,7 +128,13 @@ export default function TaskList({
       expanded={expTodDl === dl.id}
       onToggle={() => setExpTodDl(expTodDl === dl.id ? null : dl.id)}
       onRemove={() => {}}
-      onSaveEdit={(updated) => onEditDeadline?.(updated.id, { title: updated.title, due_date: updated.due_date, color_idx: updated.color_idx })}
+      onSaveEdit={(updated) =>
+        onEditDeadline?.(updated.id, {
+          title: updated.title,
+          due_date: updated.due_date,
+          color_idx: updated.color_idx,
+        })
+      }
       showRemove={false}
       theme={theme}
     />
@@ -113,25 +156,38 @@ export default function TaskList({
       }}
     >
       {/* Overdue deadlines */}
-      {overdueDl.length > 0 && (<>
-        {dlSectionLabel('Overdue', '#E24B4A', '#E24B4A')}
-        {overdueDl.map((dl) => renderDlItem(dl))}
-        {divider()}
-      </>)}
+      {overdueDl.length > 0 && (
+        <>
+          {dlSectionLabel('Overdue', '#E24B4A', '#E24B4A')}
+          {overdueDl.map((dl) => renderDlItem(dl))}
+          {divider()}
+        </>
+      )}
 
       {/* Due today deadlines */}
-      {dueTodayDl.length > 0 && (<>
-        {dlSectionLabel('Due today', theme.textTertiary, theme.accent)}
-        {dueTodayDl.map((dl) => renderDlItem(dl))}
-        {divider()}
-      </>)}
+      {dueTodayDl.length > 0 && (
+        <>
+          {dlSectionLabel('Due today', theme.textTertiary, theme.accent)}
+          {dueTodayDl.map((dl) => renderDlItem(dl))}
+          {divider()}
+        </>
+      )}
 
       {/* Deadline tasks scheduled today (not due today) */}
-      {scheduledOnlyDl.length > 0 && (<>
-        {dlSectionLabel('Deadline tasks scheduled today', theme.textTertiary, theme.accentBorder)}
-        {scheduledOnlyDl.map((dl) => renderDlItem(dl, dayTasks.filter((task) => (task.deadlineId || task.deadline_id) === dl.id && task.slot != null)))}
-        {divider()}
-      </>)}
+      {scheduledOnlyDl.length > 0 && (
+        <>
+          {dlSectionLabel('Deadline tasks scheduled today', theme.textTertiary, theme.accentBorder)}
+          {scheduledOnlyDl.map((dl) =>
+            renderDlItem(
+              dl,
+              dayTasks.filter(
+                (task) => (task.deadlineId || task.deadline_id) === dl.id && task.slot != null,
+              ),
+            ),
+          )}
+          {divider()}
+        </>
+      )}
 
       {/* Empty / All scheduled */}
       {dayTasks.length === 0 && (
@@ -146,17 +202,23 @@ export default function TaskList({
       )}
 
       {/* Unscheduled tasks */}
-      {unsch.length > 0 && (<>
-        {sectionLabel(`Unscheduled \u00B7 ${unsch.length}`)}
-        {unsch.map((t) => <TaskItem key={t.id} task={t} {...itemProps} />)}
-      </>)}
+      {unsch.length > 0 && (
+        <>
+          {sectionLabel(`Unscheduled \u00B7 ${unsch.length}`)}
+          {unsch.map((t) => (
+            <TaskItem key={t.id} task={t} {...itemProps} />
+          ))}
+        </>
+      )}
 
       {/* Scheduled tasks */}
       {sched.length > 0 && (
         <div>
           {divider()}
           {sectionLabel(`Scheduled \u00B7 ${sched.length}`)}
-          {sched.map((t) => <TaskItem key={t.id} task={t} {...itemProps} />)}
+          {sched.map((t) => (
+            <TaskItem key={t.id} task={t} {...itemProps} />
+          ))}
         </div>
       )}
     </div>

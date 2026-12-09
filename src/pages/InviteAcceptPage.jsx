@@ -24,7 +24,9 @@ export default function InviteAcceptPage() {
         setInvite(res?.data || null);
       } catch (e) {
         setError(e?.message || 'Invalid or expired invitation');
-      } finally { setLoading(false); }
+      } finally {
+        setLoading(false);
+      }
     })();
   }, [token]);
 
@@ -45,7 +47,9 @@ export default function InviteAcceptPage() {
       }, 1200);
     } catch (e) {
       setError(e?.message || 'Failed to accept invite');
-    } finally { setAccepting(false); }
+    } finally {
+      setAccepting(false);
+    }
   };
 
   const handleDecline = async () => {
@@ -55,20 +59,27 @@ export default function InviteAcceptPage() {
       setDone('declined');
     } catch (e) {
       setError(e?.message || 'Failed to decline invite');
-    } finally { setDeclining(false); }
+    } finally {
+      setDeclining(false);
+    }
   };
 
   const shell = {
-    minHeight: '100vh', background: theme.bg,
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    minHeight: '100vh',
+    background: theme.bg,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
     padding: 20,
   };
 
   const card = {
-    width: '100%', maxWidth: 440,
+    width: '100%',
+    maxWidth: 440,
     background: theme.bgSecondary,
     border: `0.5px solid ${theme.border}`,
-    borderRadius: 14, padding: 28,
+    borderRadius: 14,
+    padding: 28,
   };
 
   if (loading) {
@@ -87,17 +98,38 @@ export default function InviteAcceptPage() {
     return (
       <div style={shell}>
         <div style={card}>
-          <div style={{
-            fontSize: 16, fontWeight: 600, color: theme.textPrimary,
-            marginBottom: 8, textAlign: 'center',
-          }}>Invitation unavailable</div>
-          <div style={{ fontSize: 12, color: theme.textSecondary, textAlign: 'center', marginBottom: 20 }}>
+          <div
+            style={{
+              fontSize: 16,
+              fontWeight: 600,
+              color: theme.textPrimary,
+              marginBottom: 8,
+              textAlign: 'center',
+            }}
+          >
+            Invitation unavailable
+          </div>
+          <div
+            style={{
+              fontSize: 12,
+              color: theme.textSecondary,
+              textAlign: 'center',
+              marginBottom: 20,
+            }}
+          >
             {error || 'This invite may have expired or already been used.'}
           </div>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
-            <Link to="/" style={{
-              fontSize: 12, color: theme.accent, textDecoration: 'none',
-            }}>Go to home</Link>
+            <Link
+              to="/"
+              style={{
+                fontSize: 12,
+                color: theme.accent,
+                textDecoration: 'none',
+              }}
+            >
+              Go to home
+            </Link>
           </div>
         </div>
       </div>
@@ -108,10 +140,17 @@ export default function InviteAcceptPage() {
     return (
       <div style={shell}>
         <div style={card}>
-          <div style={{
-            fontSize: 16, fontWeight: 600, color: theme.textPrimary,
-            marginBottom: 6, textAlign: 'center',
-          }}>Welcome to {invite.team?.name}!</div>
+          <div
+            style={{
+              fontSize: 16,
+              fontWeight: 600,
+              color: theme.textPrimary,
+              marginBottom: 6,
+              textAlign: 'center',
+            }}
+          >
+            Welcome to {invite.team?.name}!
+          </div>
           <div style={{ fontSize: 12, color: theme.textSecondary, textAlign: 'center' }}>
             Redirecting to the team page…
           </div>
@@ -124,63 +163,116 @@ export default function InviteAcceptPage() {
     return (
       <div style={shell}>
         <div style={card}>
-          <div style={{
-            fontSize: 16, fontWeight: 600, color: theme.textPrimary,
-            marginBottom: 8, textAlign: 'center',
-          }}>Invitation declined</div>
-          <div style={{ fontSize: 12, color: theme.textSecondary, textAlign: 'center', marginBottom: 16 }}>
+          <div
+            style={{
+              fontSize: 16,
+              fontWeight: 600,
+              color: theme.textPrimary,
+              marginBottom: 8,
+              textAlign: 'center',
+            }}
+          >
+            Invitation declined
+          </div>
+          <div
+            style={{
+              fontSize: 12,
+              color: theme.textSecondary,
+              textAlign: 'center',
+              marginBottom: 16,
+            }}
+          >
             No worries — {invite.inviter?.username} can always invite you again later.
           </div>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
-            <Link to="/" style={{ fontSize: 12, color: theme.accent, textDecoration: 'none' }}>Go to home</Link>
+            <Link to="/" style={{ fontSize: 12, color: theme.accent, textDecoration: 'none' }}>
+              Go to home
+            </Link>
           </div>
         </div>
       </div>
     );
   }
 
-  const daysLeft = invite.expires_at ? Math.ceil((new Date(invite.expires_at).getTime() - Date.now()) / 86400000) : null;
+  const daysLeft = invite.expires_at
+    ? Math.ceil((new Date(invite.expires_at).getTime() - Date.now()) / 86400000)
+    : null;
 
   return (
     <div style={shell}>
       <div style={card}>
-        <div style={{
-          display: 'flex', alignItems: 'center', gap: 10,
-          marginBottom: 14,
-        }}>
-          <div style={{
-            width: 34, height: 34, borderRadius: '50%',
-            background: invite.team?.color || theme.accent,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: '#fff', fontWeight: 600, fontSize: 14,
-          }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            marginBottom: 14,
+          }}
+        >
+          <div
+            style={{
+              width: 34,
+              height: 34,
+              borderRadius: '50%',
+              background: invite.team?.color || theme.accent,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#fff',
+              fontWeight: 600,
+              fontSize: 14,
+            }}
+          >
             {(invite.team?.name || '?')[0].toUpperCase()}
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{
-              fontSize: 10, color: theme.textTertiary,
-              letterSpacing: '0.08em', textTransform: 'uppercase',
-            }}>You're invited to join</div>
-            <div style={{
-              fontSize: 18, fontWeight: 600, color: theme.textPrimary,
-              overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-            }}>{invite.team?.name}</div>
+            <div
+              style={{
+                fontSize: 10,
+                color: theme.textTertiary,
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+              }}
+            >
+              You're invited to join
+            </div>
+            <div
+              style={{
+                fontSize: 18,
+                fontWeight: 600,
+                color: theme.textPrimary,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {invite.team?.name}
+            </div>
           </div>
         </div>
 
         {invite.team?.description && (
-          <div style={{ fontSize: 12, color: theme.textSecondary, marginBottom: 14, lineHeight: 1.5 }}>
+          <div
+            style={{ fontSize: 12, color: theme.textSecondary, marginBottom: 14, lineHeight: 1.5 }}
+          >
             {invite.team.description}
           </div>
         )}
 
-        <div style={{
-          background: theme.surface,
-          border: `0.5px solid ${theme.borderLight}`,
-          borderRadius: 10, padding: 12, marginBottom: 18,
-          fontSize: 12, color: theme.textSecondary,
-          display: 'flex', flexDirection: 'column', gap: 4,
-        }}>
+        <div
+          style={{
+            background: theme.surface,
+            border: `0.5px solid ${theme.borderLight}`,
+            borderRadius: 10,
+            padding: 12,
+            marginBottom: 18,
+            fontSize: 12,
+            color: theme.textSecondary,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 4,
+          }}
+        >
           <div>
             <span style={{ color: theme.textTertiary }}>Invited by</span>{' '}
             <span style={{ color: theme.textPrimary, fontWeight: 500 }}>
@@ -204,11 +296,17 @@ export default function InviteAcceptPage() {
         </div>
 
         {!user && (
-          <div style={{
-            fontSize: 11, marginBottom: 14,
-            background: theme.accentBg, border: `0.5px solid ${theme.accentBorder}`,
-            borderRadius: 10, padding: 10, color: theme.accentText,
-          }}>
+          <div
+            style={{
+              fontSize: 11,
+              marginBottom: 14,
+              background: theme.accentBg,
+              border: `0.5px solid ${theme.accentBorder}`,
+              borderRadius: 10,
+              padding: 10,
+              color: theme.accentText,
+            }}
+          >
             You need to sign in or sign up to accept this invitation.
           </div>
         )}
@@ -219,23 +317,30 @@ export default function InviteAcceptPage() {
             disabled={accepting || declining}
             style={{
               flex: 1,
-              background: theme.accentBtn, color: theme.accentBtnText,
-              border: 'none', borderRadius: 8,
-              padding: '10px 14px', fontSize: 13, fontWeight: 500,
+              background: theme.accentBtn,
+              color: theme.accentBtnText,
+              border: 'none',
+              borderRadius: 8,
+              padding: '10px 14px',
+              fontSize: 13,
+              fontWeight: 500,
               cursor: accepting ? 'not-allowed' : 'pointer',
               opacity: accepting ? 0.7 : 1,
             }}
           >
-            {accepting ? 'Accepting…' : (user ? 'Accept invitation' : 'Sign in to accept')}
+            {accepting ? 'Accepting…' : user ? 'Accept invitation' : 'Sign in to accept'}
           </button>
           <button
             onClick={handleDecline}
             disabled={accepting || declining}
             style={{
-              background: 'none', color: theme.textSecondary,
+              background: 'none',
+              color: theme.textSecondary,
               border: `0.5px solid ${theme.border}`,
-              borderRadius: 8, padding: '10px 14px',
-              fontSize: 13, fontWeight: 500,
+              borderRadius: 8,
+              padding: '10px 14px',
+              fontSize: 13,
+              fontWeight: 500,
               cursor: declining ? 'not-allowed' : 'pointer',
             }}
           >

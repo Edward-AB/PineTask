@@ -73,9 +73,7 @@ export default function FirstProjectStep({ onCreateProject, onSkip, onBack }) {
     height: 32,
     borderRadius: theme.radius.sm,
     background: dlColor.bg,
-    border: isSelected
-      ? `2.5px solid ${dlColor.dot}`
-      : `2px solid ${dlColor.border}40`,
+    border: isSelected ? `2.5px solid ${dlColor.dot}` : `2px solid ${dlColor.border}40`,
     cursor: 'pointer',
     display: 'flex',
     alignItems: 'center',
@@ -155,9 +153,7 @@ export default function FirstProjectStep({ onCreateProject, onSkip, onBack }) {
   return (
     <div style={containerStyle}>
       <div style={headingStyle}>Create your first project</div>
-      <div style={subStyle}>
-        Projects group tasks and deadlines together
-      </div>
+      <div style={subStyle}>Projects group tasks and deadlines together</div>
 
       <div style={formStyle}>
         <label style={labelStyle}>Project name</label>
@@ -180,7 +176,13 @@ export default function FirstProjectStep({ onCreateProject, onSkip, onBack }) {
             >
               {colorIdx === i && (
                 <svg width={14} height={14} viewBox="0 0 14 14" fill="none">
-                  <path d="M3 7l3 3 5-5" stroke={dlColor.dot} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                  <path
+                    d="M3 7l3 3 5-5"
+                    stroke={dlColor.dot}
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
               )}
             </div>

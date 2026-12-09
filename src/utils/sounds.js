@@ -19,14 +19,16 @@ export function playTick() {
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
     osc.start(ctx.currentTime);
     osc.stop(ctx.currentTime + 0.05);
-  } catch { /* silent fail */ }
+  } catch {
+    /* silent fail */
+  }
 }
 
 /** Celebration arpeggio: C5 E5 G5 C6 */
 export function playCelebration() {
   try {
     const ctx = getContext();
-    const notes = [523.25, 659.25, 783.99, 1046.50];
+    const notes = [523.25, 659.25, 783.99, 1046.5];
     notes.forEach((freq, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -40,7 +42,9 @@ export function playCelebration() {
       osc.start(start);
       osc.stop(start + 0.15);
     });
-  } catch { /* silent fail */ }
+  } catch {
+    /* silent fail */
+  }
 }
 
 /** Timer alarm: bell chime */
@@ -48,7 +52,7 @@ export function playAlarm() {
   try {
     const ctx = getContext();
     for (let r = 0; r < 3; r++) {
-      [880, 1100].forEach(freq => {
+      [880, 1100].forEach((freq) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.connect(gain);
@@ -62,5 +66,7 @@ export function playAlarm() {
         osc.stop(start + 0.3);
       });
     }
-  } catch { /* silent fail */ }
+  } catch {
+    /* silent fail */
+  }
 }

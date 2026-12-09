@@ -63,9 +63,7 @@ export default function RoleStep({ selected, onSelect, onNext, onBack }) {
     padding: '16px',
     borderRadius: theme.radius.md,
     background: isSelected ? theme.accentBg : theme.bgSecondary,
-    border: isSelected
-      ? `2px solid ${theme.accent}`
-      : `2px solid ${theme.border}`,
+    border: isSelected ? `2px solid ${theme.accent}` : `2px solid ${theme.border}`,
     cursor: 'pointer',
     transition: theme.transition,
   });
@@ -133,19 +131,13 @@ export default function RoleStep({ selected, onSelect, onNext, onBack }) {
   return (
     <div style={containerStyle}>
       <div style={headingStyle}>What's your role?</div>
-      <div style={subStyle}>
-        We'll tailor your experience based on how you work
-      </div>
+      <div style={subStyle}>We'll tailor your experience based on how you work</div>
 
       <div style={cardsStyle}>
-        {ROLES.map(role => {
+        {ROLES.map((role) => {
           const isSelected = selected === role.id;
           return (
-            <div
-              key={role.id}
-              style={cardStyle(isSelected)}
-              onClick={() => onSelect(role.id)}
-            >
+            <div key={role.id} style={cardStyle(isSelected)} onClick={() => onSelect(role.id)}>
               <div style={emojiStyle}>{role.emoji}</div>
               <div style={cardTextStyle}>
                 <div style={roleNameStyle(isSelected)}>{role.name}</div>

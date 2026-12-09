@@ -1,8 +1,8 @@
 export async function onRequestGet({ env, data, params }) {
   try {
-    const event = await env.DB.prepare(
-      'SELECT * FROM events WHERE id = ? AND user_id = ?'
-    ).bind(params.id, data.userId).first();
+    const event = await env.DB.prepare('SELECT * FROM events WHERE id = ? AND user_id = ?')
+      .bind(params.id, data.userId)
+      .first();
 
     if (!event) {
       return Response.json({ error: 'Event not found' }, { status: 404 });
@@ -15,16 +15,25 @@ export async function onRequestGet({ env, data, params }) {
 
 export async function onRequestPatch({ request, env, data, params }) {
   try {
-    const existing = await env.DB.prepare(
-      'SELECT id FROM events WHERE id = ? AND user_id = ?'
-    ).bind(params.id, data.userId).first();
+    const existing = await env.DB.prepare('SELECT id FROM events WHERE id = ? AND user_id = ?')
+      .bind(params.id, data.userId)
+      .first();
 
     if (!existing) {
       return Response.json({ error: 'Event not found' }, { status: 404 });
     }
 
     const body = await request.json();
-    const allowed = ['title', 'description', 'date', 'start_slot', 'end_slot', 'color', 'all_day', 'recurring'];
+    const allowed = [
+      'title',
+      'description',
+      'date',
+      'start_slot',
+      'end_slot',
+      'color',
+      'all_day',
+      'recurring',
+    ];
     const sets = [];
     const values = [];
 
@@ -44,9 +53,9 @@ export async function onRequestPatch({ request, env, data, params }) {
     values.push(params.id);
     values.push(data.userId);
 
-    await env.DB.prepare(
-      `UPDATE events SET ${sets.join(', ')} WHERE id = ? AND user_id = ?`
-    ).bind(...values).run();
+    await env.DB.prepare(`UPDATE events SET ${sets.join(', ')} WHERE id = ? AND user_id = ?`)
+      .bind(...values)
+      .run();
 
     const event = await env.DB.prepare('SELECT * FROM events WHERE id = ?').bind(params.id).first();
     return Response.json({ data: event });
@@ -57,9 +66,9 @@ export async function onRequestPatch({ request, env, data, params }) {
 
 export async function onRequestDelete({ env, data, params }) {
   try {
-    const result = await env.DB.prepare(
-      'DELETE FROM events WHERE id = ? AND user_id = ?'
-    ).bind(params.id, data.userId).run();
+    const result = await env.DB.prepare('DELETE FROM events WHERE id = ? AND user_id = ?')
+      .bind(params.id, data.userId)
+      .run();
 
     if (!result.meta.changes) {
       return Response.json({ error: 'Event not found' }, { status: 404 });

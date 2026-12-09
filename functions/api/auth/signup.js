@@ -10,11 +10,14 @@ export async function onRequestPost({ request, env }) {
       return Response.json({ error: 'Username is required' }, { status: 400 });
     }
 
-    const uname = username.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+    const uname = username
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9_]/g, '');
     if (uname.length < 2 || uname.length > 24) {
       return Response.json(
         { error: 'Username must be 2-24 characters (letters, numbers, _)' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -24,8 +27,10 @@ export async function onRequestPost({ request, env }) {
 
     try {
       await env.DB.prepare(
-        'INSERT INTO users (id, email, password_hash, username, email_verified, created_at, updated_at) VALUES (?, ?, ?, ?, 1, ?, ?)'
-      ).bind(id, email.toLowerCase().trim(), hash, uname, now, now).run();
+        'INSERT INTO users (id, email, password_hash, username, email_verified, created_at, updated_at) VALUES (?, ?, ?, ?, 1, ?, ?)',
+      )
+        .bind(id, email.toLowerCase().trim(), hash, uname, now, now)
+        .run();
     } catch (e) {
       const msg = String(e).toLowerCase();
       if (msg.includes('username')) {
@@ -35,14 +40,11 @@ export async function onRequestPost({ request, env }) {
     }
 
     // Insert default user_settings
-    await env.DB.prepare(
-      'INSERT INTO user_settings (user_id, updated_at) VALUES (?, ?)'
-    ).bind(id, now).run();
+    await env.DB.prepare('INSERT INTO user_settings (user_id, updated_at) VALUES (?, ?)')
+      .bind(id, now)
+      .run();
 
-    const token = await makeToken(
-      { userId: id, username: uname, isAdmin: false },
-      env.JWT_SECRET
-    );
+    const token = await makeToken({ userId: id, username: uname, isAdmin: false }, env.JWT_SECRET);
 
     return Response.json({ token });
   } catch (e) {

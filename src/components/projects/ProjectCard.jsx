@@ -106,8 +106,12 @@ export default function ProjectCard({ project }) {
       </div>
       <div style={descStyle}>{truncated}</div>
       <div style={metaStyle}>
-        <span>{taskCount} task{taskCount !== 1 ? 's' : ''}</span>
-        <span>{deadlineCount} deadline{deadlineCount !== 1 ? 's' : ''}</span>
+        <span>
+          {taskCount} task{taskCount !== 1 ? 's' : ''}
+        </span>
+        <span>
+          {deadlineCount} deadline{deadlineCount !== 1 ? 's' : ''}
+        </span>
       </div>
       <div style={trackStyle}>
         <div style={fillStyle} />

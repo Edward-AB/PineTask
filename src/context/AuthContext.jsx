@@ -1,5 +1,11 @@
 import { createContext, useState, useEffect, useCallback } from 'react';
-import { apiGet, setToken as storeToken, clearToken, getUsernameFromToken, getUserIdFromToken } from '../api/client.js';
+import {
+  apiGet,
+  setToken as storeToken,
+  clearToken,
+  getUsernameFromToken,
+  getUserIdFromToken,
+} from '../api/client.js';
 import { TOKEN_KEY } from '../constants';
 
 export const AuthContext = createContext();
@@ -25,12 +31,17 @@ export function AuthProvider({ children }) {
     setLoading(false);
   }, []);
 
-  useEffect(() => { loadUser(); }, [loadUser]);
-
-  const login = useCallback((token) => {
-    storeToken(token);
+  useEffect(() => {
     loadUser();
   }, [loadUser]);
+
+  const login = useCallback(
+    (token) => {
+      storeToken(token);
+      loadUser();
+    },
+    [loadUser],
+  );
 
   const logout = useCallback(() => {
     clearToken();

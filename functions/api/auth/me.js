@@ -1,6 +1,7 @@
 export async function onRequestGet({ env, data }) {
   try {
-    const user = await env.DB.prepare(`
+    const user = await env.DB.prepare(
+      `
       SELECT u.id, u.username, u.email, u.is_admin, u.avatar_url, u.email_verified,
              u.timezone, u.created_at, u.last_login_at, u.onboarding_completed,
              s.work_hours_start, s.work_hours_end, s.default_task_duration,
@@ -8,7 +9,10 @@ export async function onRequestGet({ env, data }) {
       FROM users u
       LEFT JOIN user_settings s ON s.user_id = u.id
       WHERE u.id = ?
-    `).bind(data.userId).first();
+    `,
+    )
+      .bind(data.userId)
+      .first();
 
     if (!user) {
       return Response.json({ error: 'User not found' }, { status: 404 });

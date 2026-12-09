@@ -10,7 +10,10 @@ export default function ProjectForm({ project, onSubmit, onCancel }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!name.trim()) { setError('Project name is required'); return; }
+    if (!name.trim()) {
+      setError('Project name is required');
+      return;
+    }
     onSubmit({ name: name.trim(), description, color_idx: colorIdx });
   };
 
@@ -49,7 +52,15 @@ export default function ProjectForm({ project, onSubmit, onCancel }) {
   return (
     <form onSubmit={handleSubmit} style={formStyle}>
       {error && (
-        <div style={{ fontSize: theme.font.bodySmall, color: theme.danger, padding: '6px 10px', background: theme.dangerBg, borderRadius: theme.radius.sm }}>
+        <div
+          style={{
+            fontSize: theme.font.bodySmall,
+            color: theme.danger,
+            padding: '6px 10px',
+            background: theme.dangerBg,
+            borderRadius: theme.radius.sm,
+          }}
+        >
           {error}
         </div>
       )}
@@ -58,7 +69,7 @@ export default function ProjectForm({ project, onSubmit, onCancel }) {
         <label style={labelStyle}>Name</label>
         <input
           value={name}
-          onChange={e => setName(e.target.value)}
+          onChange={(e) => setName(e.target.value)}
           placeholder="Project name"
           style={inputStyle}
           autoFocus
@@ -69,7 +80,7 @@ export default function ProjectForm({ project, onSubmit, onCancel }) {
         <label style={labelStyle}>Description</label>
         <textarea
           value={description}
-          onChange={e => setDescription(e.target.value)}
+          onChange={(e) => setDescription(e.target.value)}
           placeholder="Brief description (optional)"
           rows={3}
           style={{ ...inputStyle, resize: 'vertical', fontFamily: 'inherit' }}
@@ -89,7 +100,8 @@ export default function ProjectForm({ project, onSubmit, onCancel }) {
                 height: 28,
                 borderRadius: '50%',
                 background: c.dot,
-                border: colorIdx === i ? `2.5px solid ${theme.textPrimary}` : '2.5px solid transparent',
+                border:
+                  colorIdx === i ? `2.5px solid ${theme.textPrimary}` : '2.5px solid transparent',
                 cursor: 'pointer',
                 padding: 0,
                 transition: `transform 150ms`,
@@ -101,27 +113,34 @@ export default function ProjectForm({ project, onSubmit, onCancel }) {
       </div>
 
       <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-        <button type="submit" style={{
-          padding: '7px 18px',
-          borderRadius: theme.radius.sm,
-          background: theme.accentBtn,
-          color: theme.accentBtnText,
-          fontWeight: 600,
-          fontSize: theme.font.bodySmall,
-          cursor: 'pointer',
-          border: 'none',
-        }}>
+        <button
+          type="submit"
+          style={{
+            padding: '7px 18px',
+            borderRadius: theme.radius.sm,
+            background: theme.accentBtn,
+            color: theme.accentBtnText,
+            fontWeight: 600,
+            fontSize: theme.font.bodySmall,
+            cursor: 'pointer',
+            border: 'none',
+          }}
+        >
           {project ? 'Update' : 'Create'}
         </button>
-        <button type="button" onClick={onCancel} style={{
-          padding: '7px 18px',
-          borderRadius: theme.radius.sm,
-          border: `1px solid ${theme.border}`,
-          color: theme.textSecondary,
-          fontSize: theme.font.bodySmall,
-          cursor: 'pointer',
-          background: 'transparent',
-        }}>
+        <button
+          type="button"
+          onClick={onCancel}
+          style={{
+            padding: '7px 18px',
+            borderRadius: theme.radius.sm,
+            border: `1px solid ${theme.border}`,
+            color: theme.textSecondary,
+            fontSize: theme.font.bodySmall,
+            cursor: 'pointer',
+            background: 'transparent',
+          }}
+        >
           Cancel
         </button>
       </div>

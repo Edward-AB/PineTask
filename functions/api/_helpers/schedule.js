@@ -52,7 +52,9 @@ export function todayInTimezone(tz) {
   try {
     const parts = new Intl.DateTimeFormat('en-CA', {
       timeZone: tz || 'UTC',
-      year: 'numeric', month: '2-digit', day: '2-digit',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
     }).formatToParts(new Date());
     const y = parts.find((p) => p.type === 'year')?.value;
     const m = parts.find((p) => p.type === 'month')?.value;
@@ -96,10 +98,12 @@ export function computeFreeBlocks(workStart, workEnd, intervals) {
 
 export async function loadUserSettings(env, userId) {
   const row = await env.DB.prepare(
-    'SELECT work_hours_start, work_hours_end FROM user_settings WHERE user_id = ?'
-  ).bind(userId).first();
+    'SELECT work_hours_start, work_hours_end FROM user_settings WHERE user_id = ?',
+  )
+    .bind(userId)
+    .first();
   return {
     work_hours_start: row?.work_hours_start ?? 32, // 08:00
-    work_hours_end: row?.work_hours_end ?? 68,     // 17:00
+    work_hours_end: row?.work_hours_end ?? 68, // 17:00
   };
 }

@@ -89,9 +89,15 @@ export default function Sidebar({ collapsed, onToggle }) {
           <Tooltip key={to} text={label}>
             {link}
           </Tooltip>
-        ) : link;
+        ) : (
+          link
+        );
       })}
-      <button style={toggleStyle} onClick={onToggle} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+      <button
+        style={toggleStyle}
+        onClick={onToggle}
+        title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+      >
         {collapsed ? '\u276F' : '\u276E'}
       </button>
     </aside>

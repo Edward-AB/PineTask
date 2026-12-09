@@ -39,16 +39,8 @@ export default function OnboardingProgress({ currentStep, totalSteps }) {
             : isCompleted
               ? `2px solid ${theme.accent}`
               : `2px solid ${theme.border}`,
-          background: isCompleted
-            ? theme.accent
-            : isActive
-              ? theme.accentBg
-              : 'transparent',
-          color: isCompleted
-            ? theme.accentText
-            : isActive
-              ? theme.accent
-              : theme.textTertiary,
+          background: isCompleted ? theme.accent : isActive ? theme.accentBg : 'transparent',
+          color: isCompleted ? theme.accentText : isActive ? theme.accent : theme.textTertiary,
         };
 
         const lineStyle = {
@@ -63,7 +55,13 @@ export default function OnboardingProgress({ currentStep, totalSteps }) {
             <div style={dotStyle}>
               {isCompleted ? (
                 <svg width={12} height={12} viewBox="0 0 12 12" fill="none">
-                  <path d="M2 6l3 3 5-5" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                  <path
+                    d="M2 6l3 3 5-5"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
               ) : (
                 step

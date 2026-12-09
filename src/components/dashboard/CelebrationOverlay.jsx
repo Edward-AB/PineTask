@@ -42,7 +42,7 @@ export default function CelebrationOverlay({ active, onDone }) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       // Global fade out in last 30%
-      const globalAlpha = progress > 0.7 ? 1 - ((progress - 0.7) / 0.3) : 1;
+      const globalAlpha = progress > 0.7 ? 1 - (progress - 0.7) / 0.3 : 1;
 
       particles.forEach((p) => {
         p.x += p.vx;

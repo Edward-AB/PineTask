@@ -4,19 +4,36 @@ function Avatar({ user, size = 28, ring = true }) {
   const { theme } = useTheme();
   const initial = (user?.username || user?.email || '?')[0].toUpperCase();
   return user?.avatar_url ? (
-    <img src={user.avatar_url} alt={user.username} style={{
-      width: size, height: size, borderRadius: '50%',
-      border: ring ? `2px solid ${theme.bg}` : 'none',
-      objectFit: 'cover', display: 'block',
-    }} />
+    <img
+      src={user.avatar_url}
+      alt={user.username}
+      style={{
+        width: size,
+        height: size,
+        borderRadius: '50%',
+        border: ring ? `2px solid ${theme.bg}` : 'none',
+        objectFit: 'cover',
+        display: 'block',
+      }}
+    />
   ) : (
-    <div style={{
-      width: size, height: size, borderRadius: '50%',
-      border: ring ? `2px solid ${theme.bg}` : 'none',
-      background: theme.accent, color: theme.accentBtnText,
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      fontSize: Math.max(10, Math.round(size * 0.4)), fontWeight: 600,
-    }}>{initial}</div>
+    <div
+      style={{
+        width: size,
+        height: size,
+        borderRadius: '50%',
+        border: ring ? `2px solid ${theme.bg}` : 'none',
+        background: theme.accent,
+        color: theme.accentBtnText,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: Math.max(10, Math.round(size * 0.4)),
+        fontWeight: 600,
+      }}
+    >
+      {initial}
+    </div>
   );
 }
 
@@ -31,14 +48,24 @@ export default function MemberAvatarStack({ members = [], max = 5, size = 28 }) 
         </div>
       ))}
       {rest > 0 && (
-        <div style={{
-          marginLeft: -6,
-          width: size, height: size, borderRadius: '50%',
-          background: '#E8E5DE', color: '#5F5E5A',
-          fontSize: 10, fontWeight: 600,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          border: '2px solid #fff',
-        }}>+{rest}</div>
+        <div
+          style={{
+            marginLeft: -6,
+            width: size,
+            height: size,
+            borderRadius: '50%',
+            background: '#E8E5DE',
+            color: '#5F5E5A',
+            fontSize: 10,
+            fontWeight: 600,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            border: '2px solid #fff',
+          }}
+        >
+          +{rest}
+        </div>
       )}
     </div>
   );

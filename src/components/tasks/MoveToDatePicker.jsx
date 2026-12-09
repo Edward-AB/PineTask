@@ -18,7 +18,9 @@ export default function MoveToDatePicker({ onSelect, onClose }) {
 
   // Close on Escape
   useEffect(() => {
-    const handler = (e) => { if (e.key === 'Escape') onClose(); };
+    const handler = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
     document.addEventListener('keydown', handler);
     return () => document.removeEventListener('keydown', handler);
   }, [onClose]);
@@ -132,7 +134,14 @@ export default function MoveToDatePicker({ onSelect, onClose }) {
 
       <div style={dividerStyle} />
 
-      <label style={{ fontSize: theme.font.label, color: theme.textTertiary, marginBottom: 4, display: 'block' }}>
+      <label
+        style={{
+          fontSize: theme.font.label,
+          color: theme.textTertiary,
+          marginBottom: 4,
+          display: 'block',
+        }}
+      >
         Pick a date
       </label>
       <input

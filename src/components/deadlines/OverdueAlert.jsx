@@ -92,19 +92,24 @@ export default function OverdueAlert({ overdueDeadlines }) {
             {count} overdue deadline{count !== 1 ? 's' : ''}
           </span>
         </div>
-        <button style={toggleStyle}>
-          {expanded ? '▾ Hide' : '▸ Show'}
-        </button>
+        <button style={toggleStyle}>{expanded ? '▾ Hide' : '▸ Show'}</button>
       </div>
 
       {expanded && (
         <div style={listStyle}>
-          {overdueDeadlines.map(dl => {
+          {overdueDeadlines.map((dl) => {
             const days = daysUntil(dl.due_date);
             const overdueDays = days !== null ? Math.abs(days) : 0;
             return (
               <div key={dl.id} style={itemStyle}>
-                <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <span
+                  style={{
+                    minWidth: 0,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
                   {dl.title}
                 </span>
                 <span style={daysLabelStyle}>

@@ -16,7 +16,14 @@ export default function ProductivityChart({ dailyCounts = [] }) {
 
   if (dailyCounts.length === 0) {
     return (
-      <p style={{ color: theme.textTertiary, textAlign: 'center', padding: 32, fontSize: theme.font.body }}>
+      <p
+        style={{
+          color: theme.textTertiary,
+          textAlign: 'center',
+          padding: 32,
+          fontSize: theme.font.body,
+        }}
+      >
         Complete some tasks to see your chart
       </p>
     );
@@ -109,7 +116,9 @@ export default function ProductivityChart({ dailyCounts = [] }) {
                 rx={Math.min(2, barW / 2)}
                 fill={d.count > 0 ? theme.accent : theme.border}
                 opacity={d.count > 0 ? (isHovered ? 1 : 0.85) : 0.25}
-                style={{ transition: `y 600ms ease ${i * 12}ms, height 600ms ease ${i * 12}ms, opacity ${theme.transition}` }}
+                style={{
+                  transition: `y 600ms ease ${i * 12}ms, height 600ms ease ${i * 12}ms, opacity ${theme.transition}`,
+                }}
               />
             </g>
           );
@@ -134,40 +143,41 @@ export default function ProductivityChart({ dailyCounts = [] }) {
         })}
 
         {/* Tooltip */}
-        {hovered !== null && (() => {
-          const d = dailyCounts[hovered];
-          const x = padding.left + hovered * (barW + barGap) + barW / 2;
-          const barH = (d.count / yMax) * plotH;
-          const y = padding.top + plotH - barH - 8;
-          const text = `${formatDate(d.date)}: ${d.count}`;
-          const tipW = text.length * 5.5 + 12;
-          const tipX = Math.min(Math.max(tipW / 2 + 2, x), chartW - tipW / 2 - 2);
+        {hovered !== null &&
+          (() => {
+            const d = dailyCounts[hovered];
+            const x = padding.left + hovered * (barW + barGap) + barW / 2;
+            const barH = (d.count / yMax) * plotH;
+            const y = padding.top + plotH - barH - 8;
+            const text = `${formatDate(d.date)}: ${d.count}`;
+            const tipW = text.length * 5.5 + 12;
+            const tipX = Math.min(Math.max(tipW / 2 + 2, x), chartW - tipW / 2 - 2);
 
-          return (
-            <g>
-              <rect
-                x={tipX - tipW / 2}
-                y={Math.max(2, y - 10)}
-                width={tipW}
-                height={16}
-                rx={4}
-                fill={theme.textPrimary}
-                opacity={0.9}
-              />
-              <text
-                x={tipX}
-                y={Math.max(2, y - 10) + 8.5}
-                textAnchor="middle"
-                dominantBaseline="central"
-                fill={theme.bg}
-                fontSize={7.5}
-                fontWeight={500}
-              >
-                {text}
-              </text>
-            </g>
-          );
-        })()}
+            return (
+              <g>
+                <rect
+                  x={tipX - tipW / 2}
+                  y={Math.max(2, y - 10)}
+                  width={tipW}
+                  height={16}
+                  rx={4}
+                  fill={theme.textPrimary}
+                  opacity={0.9}
+                />
+                <text
+                  x={tipX}
+                  y={Math.max(2, y - 10) + 8.5}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  fill={theme.bg}
+                  fontSize={7.5}
+                  fontWeight={500}
+                >
+                  {text}
+                </text>
+              </g>
+            );
+          })()}
       </svg>
     </div>
   );
