@@ -1,7 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
 import { todayKey } from '../../utils/dates.js';
 import { getDeadlineColor } from '../../utils/colors.js';
+import { sortForList } from '../../utils/taskSort.js';
+import useFlipList from '../../hooks/useFlipList.js';
 import Card from '../shared/Card.jsx';
 import Divider from '../shared/Divider.jsx';
 import EmptyState from '../shared/EmptyState.jsx';
@@ -31,10 +33,17 @@ export default function TaskList({
   const [dropTarget, setDropTarget] = useState(false);
   const [expandedDeadline, setExpandedDeadline] = useState(null);
 
+  // Ticked tasks glide to the bottom of their section instead of jumping.
+  const listRef = useRef(null);
+  useFlipList(listRef);
+
   const { unscheduled, scheduled } = useMemo(
     () => ({
-      unscheduled: dayTasks.filter((t) => t.slot == null),
-      scheduled: dayTasks.filter((t) => t.slot != null).sort((a, b) => a.slot - b.slot),
+      unscheduled: sortForList(dayTasks.filter((t) => t.slot == null)),
+      scheduled: sortForList(
+        dayTasks.filter((t) => t.slot != null),
+        { bySlot: true },
+      ),
     }),
     [dayTasks],
   );
@@ -93,6 +102,7 @@ export default function TaskList({
 
   return (
     <Card
+      ref={listRef}
       className="col-scroll"
       padding="12px 14px"
       onDragOver={(e) => {
@@ -110,6 +120,7 @@ export default function TaskList({
       style={{
         overflowY: 'auto',
         maxHeight: 'calc(100vh - 280px)',
+        position: 'relative',
         borderColor: dropTarget ? theme.accent : theme.border,
       }}
     >
