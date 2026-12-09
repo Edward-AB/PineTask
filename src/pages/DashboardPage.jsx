@@ -113,7 +113,6 @@ export default function DashboardPage() {
     <DeadlineList
       deadlines={deadlines.deadlines}
       tasks={weekTasks}
-      projects={projects}
       onAdd={deadlines.add}
       onEdit={deadlines.update}
       onDelete={removeDeadline}
@@ -135,16 +134,17 @@ export default function DashboardPage() {
 
   const taskList = (
     <TaskList
-      date={date}
-      tasks={weekTasks}
+      dayKey={dayKey}
+      dayTasks={dayTasks}
       allTasks={weekTasks}
       deadlines={deadlines.deadlines}
+      projects={projects}
       onToggle={toggleTask}
       onDelete={tasks.remove}
-      onNote={(task) => setNoteTaskId(task.id)}
+      onNote={setNoteTaskId}
       onUpdate={update}
       onMove={tasks.moveToNextDay}
-      onDrop={tasks.unschedule}
+      onUnschedule={tasks.unschedule}
       onEditDeadline={deadlines.update}
     />
   );
@@ -152,12 +152,13 @@ export default function DashboardPage() {
   const daySchedule = (
     <DaySchedule
       date={date}
-      tasks={weekTasks}
+      dayKey={dayKey}
+      tasks={dayTasks}
       deadlines={deadlines.deadlines}
       blockedTimes={blockedTimes}
-      onTaskDrop={scheduleTask}
-      onTaskToggle={toggleTask}
-      onTaskUpdate={update}
+      onSchedule={scheduleTask}
+      onToggle={toggleTask}
+      onUpdate={update}
       onUnschedule={tasks.unschedule}
     />
   );

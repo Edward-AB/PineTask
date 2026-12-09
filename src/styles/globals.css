@@ -179,3 +179,13 @@ img {
   clip: rect(0, 0, 0, 0);
   border: 0;
 }
+
+/* Colour swatches must not shift when pressed or selected. */
+.swatch:active {
+  transform: none;
+}
+
+/* The checkbox keeps its size when pressed; the pop animation is its feedback. */
+.pt-check:active {
+  transform: none;
+}

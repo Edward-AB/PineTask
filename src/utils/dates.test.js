@@ -28,9 +28,12 @@ describe('dates', () => {
   it('counts days until a date, negative when overdue', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 11, 9, 9, 0, 0));
-    // Measured to noon of the target day and rounded up, so "today" before noon is 1.
-    expect(daysUntil('2026-12-09')).toBe(1);
-    expect(daysUntil('2026-12-10')).toBe(2);
+    // Whole calendar days: the answer is the same at 09:00 and at 23:00.
+    expect(daysUntil('2026-12-09')).toBe(0);
+    expect(daysUntil('2026-12-10')).toBe(1);
+    vi.setSystemTime(new Date(2026, 11, 9, 23, 0, 0));
+    expect(daysUntil('2026-12-09')).toBe(0);
+    expect(daysUntil('2026-12-10')).toBe(1);
     expect(daysUntil('2026-12-01')).toBeLessThan(0);
     expect(daysUntil('')).toBeNull();
   });

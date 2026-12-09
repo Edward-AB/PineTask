@@ -1,61 +1,50 @@
-import { useTheme } from '../../hooks/useTheme.js';
+/** Tiny progress pie for deadline cards. Shows a tick when complete. */
+export default function MiniPie({ pct, color, size = 26 }) {
+  const r = 11;
+  const cx = 14;
+  const cy = 14;
+  const base = <circle cx={cx} cy={cy} r={r} fill={color} opacity={0.2} />;
+  let content = null;
 
-export default function MiniPie({ pct = 0, color, size = 26 }) {
-  const { theme } = useTheme();
-  const c = color || theme.accent;
-  const r = (size - 4) / 2;
-  const cx = size / 2;
-  const cy = size / 2;
-  const circumference = 2 * Math.PI * r;
-
-  // Clamp to [0, 100]
-  const clamped = Math.min(100, Math.max(0, pct));
-
-  if (clamped === 0) {
-    // Empty circle
-    return (
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-        <circle cx={cx} cy={cy} r={r} fill="none" stroke={c} strokeWidth={2} opacity={0.3} />
-      </svg>
-    );
-  }
-
-  if (clamped === 100) {
-    // Full circle with checkmark
-    const checkSize = size * 0.3;
-    return (
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-        <circle cx={cx} cy={cy} r={r} fill={c} />
-        <polyline
-          points={`${cx - checkSize * 0.5},${cy} ${cx - checkSize * 0.1},${cy + checkSize * 0.4} ${cx + checkSize * 0.5},${cy - checkSize * 0.3}`}
-          fill="none"
+  if (pct >= 100) {
+    content = (
+      <>
+        <circle cx={cx} cy={cy} r={r} fill={color} />
+        <path
+          d="M9 14l3 3 7-7"
           stroke="#fff"
-          strokeWidth={2}
+          strokeWidth={1.8}
           strokeLinecap="round"
           strokeLinejoin="round"
+          fill="none"
         />
-      </svg>
+      </>
+    );
+  } else if (pct > 0) {
+    const sweep = (pct / 100) * 2 * Math.PI;
+    const start = -Math.PI / 2;
+    const x1 = cx + r * Math.cos(start);
+    const y1 = cy + r * Math.sin(start);
+    const x2 = cx + r * Math.cos(start + sweep);
+    const y2 = cy + r * Math.sin(start + sweep);
+    content = (
+      <path
+        d={`M${cx},${cy} L${x1},${y1} A${r},${r},0,${sweep > Math.PI ? 1 : 0},1,${x2},${y2} Z`}
+        fill={color}
+      />
     );
   }
 
-  // Partial donut - start at 12 o'clock (-PI/2)
-  const dashOffset = circumference * (1 - clamped / 100);
-
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-      <circle cx={cx} cy={cy} r={r} fill="none" stroke={c} strokeWidth={2} opacity={0.15} />
-      <circle
-        cx={cx}
-        cy={cy}
-        r={r}
-        fill="none"
-        stroke={c}
-        strokeWidth={2}
-        strokeDasharray={circumference}
-        strokeDashoffset={dashOffset}
-        strokeLinecap="round"
-        transform={`rotate(-90 ${cx} ${cy})`}
-      />
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 28 28"
+      aria-hidden="true"
+      style={{ flexShrink: 0 }}
+    >
+      {base}
+      {content}
     </svg>
   );
 }

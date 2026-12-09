@@ -14,10 +14,14 @@ export function todayKey() {
   return dateKey(new Date());
 }
 
-/** Days until a date string (YYYY-MM-DD). Negative = overdue */
+/**
+ * Whole calendar days from today until a date string (YYYY-MM-DD).
+ * 0 = today, negative = overdue. The time of day never changes the answer.
+ */
 export function daysUntil(str) {
   if (!str) return null;
-  return Math.ceil((new Date(str + 'T12:00:00') - new Date()) / 86400000);
+  const noon = (key) => new Date(key + 'T12:00:00');
+  return Math.round((noon(str) - noon(todayKey())) / 86400000);
 }
 
 /** Format date for display: "Monday, 7 April 2026" */

@@ -1,207 +1,89 @@
-import { useRef, useEffect, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
-import { dateKey } from '../../utils/dates.js';
+import { todayKey } from '../../utils/dates.js';
 import { computeColumns } from '../../utils/calendar.js';
 import { getTaskColor, getDeadlineColor } from '../../utils/colors.js';
-import {
-  SLOT_HEIGHT,
-  HOUR_HEIGHT,
-  CALENDAR_HOURS,
-  CALENDAR_LABEL_WIDTH,
-  TOTAL_SLOTS,
-  DEFAULT_TASK_DURATION,
-} from '../../constants';
+import { beginTaskDrag } from '../../utils/taskDrag.js';
+import { SLOT_HEIGHT, HOUR_HEIGHT, CALENDAR_HEIGHT, CALENDAR_LABEL_WIDTH } from '../../constants';
+import useScheduleDrag from '../../hooks/useScheduleDrag.js';
+import Card from '../shared/Card.jsx';
+import SectionLabel from '../shared/SectionLabel.jsx';
+import ScheduleGrid from './ScheduleGrid.jsx';
 import NowLine from './NowLine.jsx';
 import CalendarTask from './CalendarTask.jsx';
 import BlockedTimeSlot from './BlockedTimeSlot.jsx';
 
-const TOTAL_HEIGHT = CALENDAR_HOURS * HOUR_HEIGHT;
-const CL = CALENDAR_LABEL_WIDTH;
-const HOURS_ARRAY = Array.from({ length: CALENDAR_HOURS }, (_, i) => i);
+const MORNING_SCROLL_HOUR = 6;
 
+/**
+ * The right-hand column: a 24-hour day in 15-minute slots.
+ *
+ * Layers, back to front: ScheduleGrid (hours), blocked time, the drop ghost, the now
+ * line, then the task pills. Drag and resize behaviour lives in useScheduleDrag.
+ * A new overlay (working hours, an "up next" highlight) is one more layer here.
+ */
 export default function DaySchedule({
   date,
+  dayKey,
   tasks,
   deadlines,
   blockedTimes,
-  onTaskDrop,
-  onTaskToggle,
-  onTaskUpdate,
+  onSchedule,
+  onToggle,
+  onUpdate,
   onUnschedule,
 }) {
   const { theme } = useTheme();
   const scrollRef = useRef(null);
-  const dragInfo = useRef(null);
-  const [ghost, setGhost] = useState(null);
-  const [resizing, setResizing] = useState(null);
-  const dayStr = dateKey(date);
-  const isToday = dayStr === dateKey(new Date());
+  const drag = useScheduleDrag({ scrollRef, onSchedule, onUpdate });
+  const { ghost, resizing, slotAt, startResize, onDragEnd } = drag;
 
-  // Filter tasks for this day that have a slot
-  const scheduledTasks = tasks
-    .filter((t) => t.date === dayStr && t.slot != null)
-    .map((t) =>
-      resizing && resizing.id === t.id
-        ? { ...t, slot: resizing.slot, duration: resizing.duration }
-        : t,
-    );
-  const columns = computeColumns(scheduledTasks);
-
-  // Filter blocked times for this day
-  const dayBlocked = (blockedTimes || []).filter((b) => b.days.includes(date.getDay()));
-
-  // Filter deadlines for this day
-  const dayDeadlines = (deadlines || []).filter((dl) => dl.dueDate === dayStr);
-
-  // Scroll to 6am on mount
-  useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTo({ top: 6 * HOUR_HEIGHT, behavior: 'auto' });
-    }
+  // Open on the morning. A layout effect sets the scroll before the first paint, so
+  // there is no visible jump.
+  useLayoutEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = MORNING_SCROLL_HOUR * HOUR_HEIGHT;
   }, []);
 
-  function getSlot(e) {
-    if (!scrollRef.current) return 0;
-    const rect = scrollRef.current.getBoundingClientRect();
-    const y = e.clientY - rect.top + scrollRef.current.scrollTop;
-    return Math.max(0, Math.min(Math.floor(y / SLOT_HEIGHT), TOTAL_SLOTS - 1));
-  }
+  const scheduled = useMemo(
+    () =>
+      tasks
+        .filter((t) => t.slot != null)
+        .map((t) =>
+          resizing?.id === t.id ? { ...t, slot: resizing.slot, duration: resizing.duration } : t,
+        ),
+    [tasks, resizing],
+  );
+  const columns = useMemo(() => computeColumns(scheduled), [scheduled]);
+  const dayBlocked = useMemo(
+    () => blockedTimes.filter((b) => b.days.includes(date.getDay())),
+    [blockedTimes, date],
+  );
 
-  const handleDragOver = (e) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-    // Update ghost preview
-    const taskId = dragInfo.current?.id || e.dataTransfer.getData('text/plain');
-    if (!taskId && !dragInfo.current) return;
-    const rawSlot = getSlot(e);
-    const offset = dragInfo.current?.grabOffset || 0;
-    const slot = Math.max(0, rawSlot - offset);
-    const dur = dragInfo.current?.duration || DEFAULT_TASK_DURATION;
-    const deadlineId = dragInfo.current?.deadlineId || null;
-    // dragover fires continuously; only re-render when the target slot changes.
-    setGhost((g) =>
-      g && g.slot === slot && g.dur === dur && g.deadlineId === deadlineId
-        ? g
-        : { slot, dur, deadlineId },
-    );
-  };
+  const colorsRef = useRef({ deadlines, theme });
+  colorsRef.current = { deadlines, theme };
+  const handleTaskDragStart = useCallback(
+    (event, task) => {
+      const { deadlines: dls, theme: th } = colorsRef.current;
+      // Remember where the pill was grabbed so it does not jump to the cursor on drop.
+      beginTaskDrag(event, task, getTaskColor(task, dls, th), slotAt(event) - task.slot);
+    },
+    [slotAt],
+  );
 
-  const handleDrop = (e) => {
-    e.preventDefault();
-    const taskId = dragInfo.current?.id || e.dataTransfer.getData('text/plain');
-    if (!taskId || !scrollRef.current) {
-      setGhost(null);
-      dragInfo.current = null;
-      return;
-    }
-    const rawSlot = getSlot(e);
-    const offset = dragInfo.current?.grabOffset || 0;
-    const slot = Math.max(0, rawSlot - offset);
-    onTaskDrop?.(taskId, slot);
-    setGhost(null);
-    dragInfo.current = null;
-  };
-
-  const handleDragLeave = (e) => {
-    if (!scrollRef.current?.contains(e.relatedTarget)) {
-      setGhost(null);
-    }
-  };
-
-  const handleTaskDragStart = (e, task) => {
-    // Calculate grab offset: how far from the task's top the user clicked
-    const cursorSlot = getSlot(e);
-    const taskSlot = task.slot ?? 0;
-    const grabOffset = cursorSlot - taskSlot;
-    dragInfo.current = { ...task, grabOffset };
-    e.dataTransfer.setData('text/plain', task.id);
-    e.dataTransfer.effectAllowed = 'move';
-    // v1: custom small drag ghost (lines 498-504)
-    const tc = getTaskColor(task, deadlines, theme);
-    const el = document.createElement('div');
-    el.style.cssText = `position:absolute;top:-999px;padding:4px 10px;background:${tc.bg};border:1px solid ${tc.border};border-radius:8px;font-size:12px;color:${tc.text};white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis;`;
-    el.textContent = task.text;
-    document.body.appendChild(el);
-    e.dataTransfer.setDragImage(el, 0, 0);
-    setTimeout(() => document.body.removeChild(el), 0);
-  };
-
-  // Resizing previews locally and saves once on mouseup, so a drag sends one PATCH
-  // instead of one per mousemove.
-  const startResize = (e, task, edge) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const startY = e.clientY;
-    const startSlot = task.slot ?? 0;
-    const startDur = task.duration || DEFAULT_TASK_DURATION;
-    let next = { id: task.id, slot: startSlot, duration: startDur };
-    function onMove(ev) {
-      const delta = Math.round((ev.clientY - startY) / SLOT_HEIGHT);
-      let slot = startSlot;
-      let duration;
-      if (edge === 'top') {
-        // The bottom edge stays put: the start moves and the duration absorbs it.
-        const clamped = Math.max(-startSlot, Math.min(delta, startDur - 1));
-        slot = startSlot + clamped;
-        duration = startDur - clamped;
-      } else {
-        duration = Math.max(1, Math.min(startDur + delta, TOTAL_SLOTS - startSlot));
-      }
-      if (slot === next.slot && duration === next.duration) return;
-      next = { id: task.id, slot, duration };
-      setResizing(next);
-    }
-    function onUp() {
-      document.removeEventListener('mousemove', onMove);
-      document.removeEventListener('mouseup', onUp);
-      setResizing(null);
-      const changes = {};
-      if (next.slot !== startSlot) changes.slot = next.slot;
-      if (next.duration !== startDur) changes.duration = next.duration;
-      if (Object.keys(changes).length > 0) onTaskUpdate?.(task.id, changes);
-    }
-    document.addEventListener('mousemove', onMove);
-    document.addEventListener('mouseup', onUp);
-  };
-  const handleResize = (e, task) => startResize(e, task, 'bottom');
-  const handleResizeTop = (e, task) => startResize(e, task, 'top');
-
-  const handleUnscheduleTask = (taskId) => {
-    onUnschedule?.(taskId);
-  };
+  const ghostColor = ghost ? getTaskColor(ghost.task, deadlines, theme) : null;
 
   return (
-    <div
-      style={{
-        background: theme.bgSecondary,
-        border: `0.5px solid ${theme.border}`,
-        borderRadius: 14,
-        padding: '16px 18px',
-        display: 'flex',
-        flexDirection: 'column',
-        overflow: 'hidden',
-      }}
+    <Card
+      padding="16px 18px"
+      style={{ borderRadius: 14, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
     >
-      {/* Section label — v1 SL component */}
-      <div
-        style={{
-          fontSize: 10,
-          fontWeight: 500,
-          color: theme.textTertiary,
-          letterSpacing: '0.08em',
-          textTransform: 'uppercase',
-          marginBottom: 10,
-        }}
-      >
+      <SectionLabel style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
         Day schedule &mdash; drag tasks here
-      </div>
+      </SectionLabel>
 
-      {/* Scroll container */}
       <div
         ref={scrollRef}
-        onDragOver={handleDragOver}
-        onDrop={handleDrop}
-        onDragLeave={handleDragLeave}
+        {...drag.dropZoneProps}
         style={{
           flex: 1,
           minHeight: 0,
@@ -211,142 +93,67 @@ export default function DaySchedule({
           background: theme.calBg,
         }}
       >
-        <div style={{ position: 'relative', height: TOTAL_HEIGHT, width: '100%' }}>
-          {/* Hour rows — v1: position:absolute divs with flex label + content area */}
-          {HOURS_ARRAY.map((h, hi) => (
+        <div style={{ position: 'relative', height: CALENDAR_HEIGHT, width: '100%' }}>
+          <ScheduleGrid />
+
+          {dayBlocked.map((block) => (
+            <BlockedTimeSlot key={block.id} block={block} />
+          ))}
+
+          {ghost && (
             <div
-              key={h}
               style={{
                 position: 'absolute',
-                top: hi * HOUR_HEIGHT,
-                left: 0,
+                left: CALENDAR_LABEL_WIDTH,
                 right: 0,
-                height: HOUR_HEIGHT,
-                display: 'flex',
-                borderBottom:
-                  hi < HOURS_ARRAY.length - 1 ? `0.5px solid ${theme.hourRule}` : 'none',
+                top: ghost.slot * SLOT_HEIGHT,
+                height: ghost.task.duration * SLOT_HEIGHT,
+                background: ghostColor.bg,
+                border: `1.5px dashed ${ghostColor.border}`,
+                borderRadius: 8,
+                opacity: 0.8,
+                pointerEvents: 'none',
+                zIndex: 4,
               }}
-            >
-              {/* Hour label column */}
-              <div
-                style={{
-                  width: CL,
-                  flexShrink: 0,
-                  paddingTop: 4,
-                  paddingRight: 7,
-                  fontSize: 10,
-                  color: theme.textTertiary,
-                  textAlign: 'right',
-                }}
-              >
-                {String(h).padStart(2, '0')}:00
-              </div>
-              {/* Content area with quarter-hour dashes */}
-              <div
-                style={{
-                  flex: 1,
-                  position: 'relative',
-                  borderLeft: `0.5px solid ${theme.hourRule}`,
-                }}
-              >
-                {[1, 2, 3].map((q) => (
-                  <div
-                    key={q}
-                    style={{
-                      position: 'absolute',
-                      top: q * SLOT_HEIGHT,
-                      left: 0,
-                      right: 0,
-                      borderTop: `0.5px dashed ${theme.dashLine}`,
-                      opacity: 0.7,
-                    }}
-                  />
-                ))}
-              </div>
-            </div>
-          ))}
+            />
+          )}
 
-          {/* Now line */}
-          {isToday && <NowLine />}
+          {dayKey === todayKey() && <NowLine />}
 
-          {/* Deadline badges */}
-          {dayDeadlines.map((dl, i) => {
-            const c = getDeadlineColor(dl, theme);
-            return (
-              <div
-                key={dl.id}
-                style={{
-                  position: 'absolute',
-                  right: 4,
-                  top: 4 + i * 22,
-                  background: c.bg,
-                  border: `1px solid ${c.border}`,
-                  borderRadius: 6,
-                  padding: '2px 8px',
-                  fontSize: 10,
-                  color: c.text,
-                  fontWeight: 500,
-                  pointerEvents: 'none',
-                  zIndex: 5,
-                }}
-              >
-                {dl.title} &mdash; due today
-              </div>
-            );
-          })}
-
-          {/* Ghost preview during drag */}
-          {ghost &&
-            (() => {
-              const gc = getTaskColor({ deadlineId: ghost.deadlineId }, deadlines, theme);
-              return (
-                <div
-                  style={{
-                    position: 'absolute',
-                    left: CL,
-                    right: 0,
-                    top: ghost.slot * SLOT_HEIGHT,
-                    height: ghost.dur * SLOT_HEIGHT,
-                    background: gc.bg,
-                    border: `1.5px dashed ${gc.border}`,
-                    borderRadius: 8,
-                    opacity: 0.8,
-                    pointerEvents: 'none',
-                    zIndex: 4,
-                  }}
-                />
-              );
-            })()}
-
-          {/* Blocked times */}
-          {dayBlocked.map((block, i) => (
-            <BlockedTimeSlot key={block.id || i} block={block} />
-          ))}
-
-          {/* Scheduled tasks container — v1: position:absolute, left:CL, right:0 */}
-          <div style={{ position: 'absolute', left: CL, right: 0, top: 0, bottom: 0 }}>
-            {scheduledTasks.map((task) => {
+          <div
+            style={{
+              position: 'absolute',
+              left: CALENDAR_LABEL_WIDTH,
+              right: 0,
+              top: 0,
+              bottom: 0,
+            }}
+          >
+            {scheduled.map((task) => {
               const layout = columns[task.id] || { col: 0, total: 1 };
-              const colorObj = getTaskColor(task, deadlines, theme);
+              const deadline = task.deadlineId
+                ? deadlines.find((d) => d.id === task.deadlineId)
+                : null;
               return (
                 <CalendarTask
                   key={task.id}
                   task={task}
                   col={layout.col}
                   totalCols={layout.total}
-                  colorObj={colorObj}
-                  onToggle={onTaskToggle}
-                  deadlines={deadlines}
+                  color={getTaskColor(task, deadlines, theme)}
+                  deadline={deadline}
+                  deadlineColor={deadline ? getDeadlineColor(deadline, theme) : null}
+                  onToggle={onToggle}
+                  onUnschedule={onUnschedule}
                   onDragStart={handleTaskDragStart}
-                  onResize={handleResize}
-                  onResizeTop={handleResizeTop}
-                  onUnschedule={handleUnscheduleTask}
+                  onDragEnd={onDragEnd}
+                  onResizeStart={startResize}
                 />
               );
             })}
           </div>
         </div>
       </div>
-    </div>
+    </Card>
   );
 }

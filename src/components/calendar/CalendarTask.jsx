@@ -1,84 +1,56 @@
-import { useTheme } from '../../hooks/useTheme.js';
+import { memo } from 'react';
 import { slotToTime } from '../../utils/slots.js';
-import { getDeadlineColor } from '../../utils/colors.js';
 import { SLOT_HEIGHT } from '../../constants';
+import Checkbox from '../shared/Checkbox.jsx';
+import PriorityTag from '../shared/PriorityTag.jsx';
+import { UnscheduleIcon } from '../icons';
 
-function PriorityTag({ priority, P }) {
-  const c = P[priority || 'none'];
-  return (
-    <span
-      style={{
-        fontSize: 9,
-        padding: '1px 5px 1px 4px',
-        borderRadius: 20,
-        background: c.bg,
-        color: c.text,
-        border: `0.5px solid ${c.border}`,
-        flexShrink: 0,
-        whiteSpace: 'nowrap',
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 3,
-      }}
-    >
-      <span
-        style={{
-          width: 5,
-          height: 5,
-          borderRadius: '50%',
-          background: c.dot,
-          flexShrink: 0,
-          display: 'inline-block',
-        }}
-      />
-      {priority || 'none'}
-    </span>
-  );
-}
+const titleStyle = (task, color) => ({
+  fontSize: 11,
+  fontWeight: 500,
+  color: task.done ? color.border : color.text,
+  textDecoration: task.done ? 'line-through' : 'none',
+  lineHeight: 1.2,
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+});
 
-export default function CalendarTask({
+/**
+ * A task pill in the day schedule: one vertically centred row (as in v1) with the
+ * title on the left and priority, time and deadline pinned right.
+ *
+ * Layout props: `col` / `totalCols` place it among overlapping tasks.
+ * Hit targets: the resize handles (.rh / .rh-top) sit under the checkbox and
+ * unschedule button (.cpill-hit) so short pills stay easy to tick and drag.
+ */
+function CalendarTask({
   task,
   col,
   totalCols,
-  colorObj,
+  color,
+  deadline,
+  deadlineColor,
   onToggle,
-  deadlines,
   onUnschedule,
-  onResize,
-  onResizeTop,
-  onDragStart: onDragStartProp,
+  onDragStart,
+  onDragEnd,
+  onResizeStart,
 }) {
-  const { theme } = useTheme();
-
-  const top = task.slot * SLOT_HEIGHT;
   const height = Math.max(task.duration * SLOT_HEIGHT, SLOT_HEIGHT);
-  const colPct = totalCols > 0 ? 100 / totalCols : 100;
-  const leftPct = col * colPct;
+  const colPct = 100 / Math.max(totalCols, 1);
   const narrow = colPct <= 55;
   const oneSlot = height <= SLOT_HEIGHT;
   // A narrow side-by-side pill only has room for a second line from 45 minutes up.
   const stacked = narrow && height >= SLOT_HEIGHT * 3;
 
-  const tc = colorObj || theme.taskColor[0];
-  const P = theme.priority;
-
-  // Find deadline info
-  const dl = task.deadlineId ? deadlines?.find((d) => d.id === task.deadlineId) : null;
-  const dlC = dl ? getDeadlineColor(dl, theme) : null;
-
-  // Priority colors for checkbox accent
-  const pc = P[task.priority || 'none'];
-
-  const handleBarStyle = {
-    width: 20,
-    height: 2.5,
-    borderRadius: 2,
-    background: tc.border,
-    opacity: 0.9,
-  };
-
-  const timeLabel = (
-    <span style={{ fontSize: 9, color: tc.dot, whiteSpace: 'nowrap' }}>
+  const handleBar = (
+    <div
+      style={{ width: 20, height: 2.5, borderRadius: 2, background: color.border, opacity: 0.9 }}
+    />
+  );
+  const time = (
+    <span style={{ fontSize: 9, color: color.dot, whiteSpace: 'nowrap' }}>
       {slotToTime(task.slot)}&middot;{task.duration * 15}m
     </span>
   );
@@ -86,23 +58,18 @@ export default function CalendarTask({
   return (
     <div
       className={`cpill trow${oneSlot ? ' cpill-1slot' : ''}`}
+      data-task-id={task.id}
       draggable
-      onDragStart={(e) => {
-        if (onDragStartProp) {
-          onDragStartProp(e, task);
-        } else {
-          e.dataTransfer.setData('text/plain', task.id);
-          e.dataTransfer.effectAllowed = 'move';
-        }
-      }}
+      onDragStart={(e) => onDragStart(e, task)}
+      onDragEnd={onDragEnd}
       style={{
         position: 'absolute',
-        left: `calc(${leftPct}% + 2px)`,
+        left: `calc(${col * colPct}% + 2px)`,
         width: `calc(${colPct}% - 4px)`,
-        top,
+        top: task.slot * SLOT_HEIGHT,
         height,
-        background: tc.bg,
-        border: `1px solid ${tc.border}`,
+        background: color.bg,
+        border: `1px solid ${color.border}`,
         borderRadius: 9,
         padding: '0 6px',
         cursor: 'grab',
@@ -112,76 +79,43 @@ export default function CalendarTask({
         overflow: 'hidden',
       }}
     >
-      {/* Top resize handle (a one-slot pill is too short for two handles) */}
+      {/* A one-slot pill is too short for two handles. */}
       {!oneSlot && (
-        <div className="rh-top" onMouseDown={(e) => onResizeTop?.(e, task)}>
-          <div style={handleBarStyle} />
+        <div className="rh-top" onMouseDown={(e) => onResizeStart(e, task, 'top')}>
+          {handleBar}
         </div>
       )}
 
-      <input
-        type="checkbox"
+      <Checkbox
         className="cpill-hit"
         checked={task.done}
-        onChange={() => onToggle?.(task.id)}
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          width: 10,
-          height: 10,
-          flexShrink: 0,
-          accentColor: pc.dot,
-        }}
+        onChange={() => onToggle(task.id)}
+        label={`Mark "${task.text}" as ${task.done ? 'not done' : 'done'}`}
+        ringColor={color.dot}
       />
+
       {stacked ? (
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span
-            style={{
-              fontSize: 11,
-              fontWeight: 500,
-              color: task.done ? tc.border : tc.text,
-              textDecoration: task.done ? 'line-through' : 'none',
-              lineHeight: 1.2,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {task.text}
-          </span>
+          <span style={titleStyle(task, color)}>{task.text}</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 3, overflow: 'hidden' }}>
-            <PriorityTag priority={task.priority} P={P} />
-            {timeLabel}
+            <PriorityTag priority={task.priority} />
+            {time}
           </div>
         </div>
       ) : (
         <>
-          <span
-            style={{
-              fontSize: 11,
-              fontWeight: 500,
-              color: task.done ? tc.border : tc.text,
-              textDecoration: task.done ? 'line-through' : 'none',
-              lineHeight: 1.2,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-              flex: 1,
-              minWidth: 0,
-            }}
-          >
-            {task.text}
-          </span>
+          <span style={{ ...titleStyle(task, color), flex: 1, minWidth: 0 }}>{task.text}</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 3, flexShrink: 0 }}>
-            {!narrow && <PriorityTag priority={task.priority} P={P} />}
-            {timeLabel}
-            {!narrow && dl && dlC && (
+            {!narrow && <PriorityTag priority={task.priority} />}
+            {time}
+            {!narrow && deadline && (
               <span
                 style={{
                   padding: '1px 4px',
                   borderRadius: 5,
-                  background: dlC.bg,
-                  color: dlC.text,
-                  border: `0.5px solid ${dlC.border}`,
+                  background: deadlineColor.bg,
+                  color: deadlineColor.text,
+                  border: `0.5px solid ${deadlineColor.border}`,
                   fontSize: 9,
                   whiteSpace: 'nowrap',
                   maxWidth: 110,
@@ -189,36 +123,32 @@ export default function CalendarTask({
                   textOverflow: 'ellipsis',
                 }}
               >
-                {dl.title}
+                {deadline.title}
               </span>
             )}
           </div>
         </>
       )}
+
       <button
+        type="button"
         className="cpill-hit"
+        aria-label="Unschedule"
+        title="Unschedule"
         onClick={(e) => {
           e.stopPropagation();
-          onUnschedule?.(task.id);
+          onUnschedule(task.id);
         }}
-        style={{
-          background: 'none',
-          border: 'none',
-          cursor: 'pointer',
-          color: tc.dot,
-          fontSize: 10,
-          padding: 0,
-          lineHeight: 1,
-          flexShrink: 0,
-        }}
+        style={{ cursor: 'pointer', color: color.dot, padding: 0, flexShrink: 0, display: 'flex' }}
       >
-        ↩
+        <UnscheduleIcon size={10} />
       </button>
 
-      {/* Bottom resize handle */}
-      <div className="rh" onMouseDown={(e) => onResize?.(e, task)}>
-        <div style={handleBarStyle} />
+      <div className="rh" onMouseDown={(e) => onResizeStart(e, task, 'bottom')}>
+        {handleBar}
       </div>
     </div>
   );
 }
+
+export default memo(CalendarTask);

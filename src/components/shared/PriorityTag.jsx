@@ -1,41 +1,37 @@
 import { useTheme } from '../../hooks/useTheme.js';
 
-const LABELS = { high: 'High', medium: 'Med', low: 'Low' };
-
+/** Lowercase priority pill with a dot, e.g. "● high". No priority reads "none". */
 export default function PriorityTag({ priority }) {
   const { theme } = useTheme();
-
-  if (!priority || !theme.priority[priority]) return null;
-
-  const p = theme.priority[priority];
-
-  const tagStyle = {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '5px',
-    padding: '2px 8px',
-    fontSize: theme.font.label,
-    fontWeight: 600,
-    color: p.text,
-    background: p.bg,
-    border: `1px solid ${p.border}`,
-    borderRadius: theme.radius.full,
-    lineHeight: 1.5,
-    whiteSpace: 'nowrap',
-  };
-
-  const dotStyle = {
-    width: 6,
-    height: 6,
-    borderRadius: '50%',
-    background: p.dot,
-    flexShrink: 0,
-  };
-
+  const key = priority || 'none';
+  const c = theme.priority[key] || theme.priority.none;
   return (
-    <span style={tagStyle}>
-      <span style={dotStyle} />
-      {LABELS[priority] || priority}
+    <span
+      style={{
+        fontSize: 9,
+        padding: '1px 5px 1px 4px',
+        borderRadius: 20,
+        background: c.bg,
+        color: c.text,
+        border: `0.5px solid ${c.border}`,
+        flexShrink: 0,
+        whiteSpace: 'nowrap',
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 3,
+      }}
+    >
+      <span
+        style={{
+          width: 5,
+          height: 5,
+          borderRadius: '50%',
+          background: c.dot,
+          flexShrink: 0,
+          display: 'inline-block',
+        }}
+      />
+      {key}
     </span>
   );
 }
