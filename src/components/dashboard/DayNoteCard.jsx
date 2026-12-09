@@ -1,130 +1,124 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
+import Card from '../shared/Card.jsx';
+import { ChevronDownIcon, NoteIcon } from '../icons';
 
+const AUTOSAVE_DELAY = 800;
+
+/**
+ * Collapsible free-text note for the selected day. Typing autosaves after a short
+ * pause (one request, not one per keystroke) and again when the box loses focus.
+ */
 export default function DayNoteCard({ note, onSave }) {
   const { theme } = useTheme();
   const [expanded, setExpanded] = useState(false);
-  const [value, setValue] = useState(note || '');
+  const [value, setValue] = useState(note);
+  const dirty = useRef(false);
+  const timer = useRef(null);
+  const latest = useRef({ value, onSave });
+  latest.current = { value, onSave };
 
-  // Sync external note changes
-  if (note !== undefined && note !== null && note !== value && !expanded) {
-    setValue(note);
-  }
+  // Follow the saved note (it loads after the card) unless the user is mid-edit.
+  useEffect(() => {
+    if (!dirty.current) setValue(note);
+  }, [note]);
 
-  const handleBlur = () => {
-    if (value !== note) {
-      onSave(value);
-    }
+  const flush = () => {
+    clearTimeout(timer.current);
+    if (!dirty.current) return;
+    dirty.current = false;
+    latest.current.onSave(latest.current.value);
   };
 
-  const cardStyle = {
-    background: theme.bgSecondary,
-    border: `0.5px solid ${theme.border}`,
-    borderRadius: theme.radius.md,
-    padding: '12px 14px',
-  };
+  // Save anything still pending when the card goes away (day change, navigation).
+  useEffect(() => flush, []);
 
-  const headerStyle = {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    cursor: 'pointer',
-  };
-
-  const labelStyle = {
-    fontSize: theme.font.bodySmall,
-    fontWeight: 600,
-    color: theme.textSecondary,
-    display: 'flex',
-    alignItems: 'center',
-    gap: 6,
-  };
-
-  const chevronStyle = {
-    fontSize: theme.font.bodySmall,
-    color: theme.textTertiary,
-    transition: `transform ${theme.transition}`,
-    transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)',
-  };
-
-  const textareaStyle = {
-    width: '100%',
-    marginTop: 10,
-    padding: '10px 12px',
-    fontSize: theme.font.body,
-    fontFamily: 'inherit',
-    color: theme.textPrimary,
-    background: theme.bgTertiary,
-    border: `1px solid ${theme.border}`,
-    borderRadius: theme.radius.md,
-    outline: 'none',
-    resize: 'vertical',
-    minHeight: 72,
-    boxSizing: 'border-box',
-    transition: `border-color ${theme.transition}`,
+  const handleChange = (e) => {
+    setValue(e.target.value);
+    dirty.current = true;
+    clearTimeout(timer.current);
+    timer.current = setTimeout(flush, AUTOSAVE_DELAY);
   };
 
   return (
-    <div style={cardStyle}>
-      <div style={headerStyle} onClick={() => setExpanded(!expanded)}>
-        <div style={labelStyle}>
-          <svg width={12} height={12} viewBox="0 0 14 14" fill="none" style={{ flexShrink: 0 }}>
-            <rect
-              x="2"
-              y="1"
-              width="10"
-              height="12"
-              rx="1.5"
-              stroke="currentColor"
-              strokeWidth="1.2"
-            />
-            <line
-              x1="4.5"
-              y1="4"
-              x2="9.5"
-              y2="4"
-              stroke="currentColor"
-              strokeWidth="1"
-              strokeLinecap="round"
-            />
-            <line
-              x1="4.5"
-              y1="6.5"
-              x2="9.5"
-              y2="6.5"
-              stroke="currentColor"
-              strokeWidth="1"
-              strokeLinecap="round"
-            />
-            <line
-              x1="4.5"
-              y1="9"
-              x2="7.5"
-              y2="9"
-              stroke="currentColor"
-              strokeWidth="1"
-              strokeLinecap="round"
-            />
-          </svg>
+    <Card padding="12px 14px">
+      <button
+        type="button"
+        aria-expanded={expanded}
+        onClick={() => setExpanded(!expanded)}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          cursor: 'pointer',
+          width: '100%',
+          textAlign: 'left',
+        }}
+      >
+        <span
+          style={{
+            fontSize: theme.font.bodySmall,
+            fontWeight: 600,
+            color: theme.textSecondary,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            minWidth: 0,
+          }}
+        >
+          <NoteIcon />
           Day note
           {value && !expanded && (
-            <span style={{ fontWeight: 400, color: theme.textTertiary, marginLeft: 4 }}>
+            <span
+              style={{
+                fontWeight: 400,
+                color: theme.textTertiary,
+                marginLeft: 4,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+            >
               - {value.slice(0, 40)}
               {value.length > 40 ? '...' : ''}
             </span>
           )}
-        </div>
-        <span style={chevronStyle}>{'\u25BC'}</span>
-      </div>
+        </span>
+        <span
+          style={{
+            display: 'flex',
+            color: theme.textTertiary,
+            transition: 'transform 150ms ease',
+            transform: expanded ? 'rotate(180deg)' : 'none',
+          }}
+        >
+          <ChevronDownIcon />
+        </span>
+      </button>
       {expanded && (
         <textarea
-          style={textareaStyle}
           value={value}
-          onChange={(e) => setValue(e.target.value)}
-          onBlur={handleBlur}
+          onChange={handleChange}
+          onBlur={flush}
           placeholder="Write a note for today..."
+          aria-label="Day note"
+          style={{
+            width: '100%',
+            marginTop: 10,
+            padding: '10px 12px',
+            fontSize: theme.font.body,
+            fontFamily: 'inherit',
+            color: theme.textPrimary,
+            background: theme.bgTertiary,
+            border: `1px solid ${theme.border}`,
+            borderRadius: theme.radius.md,
+            outline: 'none',
+            resize: 'vertical',
+            minHeight: 72,
+            boxSizing: 'border-box',
+          }}
         />
       )}
-    </div>
+    </Card>
   );
 }

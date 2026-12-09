@@ -9,6 +9,9 @@ import { MessagingProvider } from './context/MessagingContext.jsx';
 import App from './App.jsx';
 import './styles/globals.css';
 import './styles/animations.css';
+import { applyStoredFontPreference } from './utils/fonts.js';
+
+applyStoredFontPreference();
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

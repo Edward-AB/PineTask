@@ -63,8 +63,8 @@ export default function GreetingCard({
     padding: '4px 9px',
     fontSize: 11,
     cursor: 'pointer',
-    background: active ? theme.accent : 'transparent',
-    color: active ? theme.accentBtnText : theme.textSecondary,
+    background: active ? theme.toggleActiveBg : 'transparent',
+    color: active ? theme.toggleActiveText : theme.textSecondary,
     border: 'none',
     fontWeight: active ? 500 : 400,
   });

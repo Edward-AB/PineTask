@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { useAuth } from './hooks/useAuth.js';
+import useApplyUserSettings from './hooks/useApplyUserSettings.js';
 
 // Layout
 import AppShell from './components/layout/AppShell.jsx';
@@ -32,6 +32,8 @@ import InviteAcceptPage from './pages/InviteAcceptPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
 export default function App() {
+  useApplyUserSettings();
+
   return (
     <Routes>
       {/* Public routes */}

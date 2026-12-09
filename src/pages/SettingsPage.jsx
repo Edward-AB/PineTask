@@ -2,13 +2,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { useTheme } from '../hooks/useTheme.js';
 import { useToast } from '../hooks/useToast.js';
 import { apiGet, apiPut } from '../api/client.js';
+import { applyFontPreference, FONT_STACKS } from '../utils/fonts.js';
 import ApiKeySection from '../components/settings/ApiKeySection.jsx';
-
-const FONT_STACKS = {
-  default:
-    "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, Oxygen, Ubuntu, sans-serif",
-  classic: "Georgia, 'Times New Roman', Times, serif",
-};
 
 export default function SettingsPage() {
   const { theme, themeMode, toggleTheme } = useTheme();
@@ -29,12 +24,9 @@ export default function SettingsPage() {
     })();
   }, []);
 
-  // Apply font preference to document
+  // Show a font change straight away (it is also applied app-wide at start-up).
   useEffect(() => {
-    if (settings?.font_preference) {
-      document.documentElement.style.fontFamily =
-        FONT_STACKS[settings.font_preference] || FONT_STACKS.default;
-    }
+    if (settings?.font_preference) applyFontPreference(settings.font_preference);
   }, [settings?.font_preference]);
 
   const save = async (updates) => {

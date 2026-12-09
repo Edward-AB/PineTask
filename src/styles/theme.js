@@ -62,6 +62,9 @@ export const forest = {
   selectedDayBorder: '#639922',
   selectedDayText: '#27500A',
   todayDayBg: '#F5F3EE',
+  // Segmented toggle (week / month): v1 values
+  toggleActiveBg: '#639922',
+  toggleActiveText: '#FFFFFF',
   // Priority
   priority: {
     none: { bg: '#F1EFE8', border: '#C8C4B8', text: '#6A6860', dot: '#A8A49C' },
@@ -140,6 +143,9 @@ export const dark = {
   selectedDayBorder: '#5DCAA5',
   selectedDayText: '#5DCAA5',
   todayDayBg: '#1E2428',
+  // v1's bright teal with white text was unreadable, so dark uses the button colours
+  toggleActiveBg: '#2D6B5A',
+  toggleActiveText: '#C0F0E0',
   priority: {
     none: { bg: '#222628', border: '#4A5558', text: '#9AA3A8', dot: '#6A7880' },
     high: { bg: '#1C2E14', border: '#4A7A25', text: '#8FD44A', dot: '#6DB830' },

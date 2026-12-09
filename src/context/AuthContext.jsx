@@ -7,6 +7,7 @@ import {
   getUserIdFromToken,
 } from '../api/client.js';
 import { TOKEN_KEY } from '../constants';
+import { clearFontPreference } from '../utils/fonts.js';
 
 export const AuthContext = createContext();
 
@@ -45,6 +46,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(() => {
     clearToken();
+    clearFontPreference();
     setUser(null);
   }, []);
 

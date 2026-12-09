@@ -120,7 +120,8 @@ export default function DashboardPage() {
     />
   );
 
-  const dayNoteCard = <DayNoteCard note={dayNote.note} onSave={dayNote.save} />;
+  // Keyed by day so a half-typed note is saved to its own day before the card resets.
+  const dayNoteCard = <DayNoteCard key={dayKey} note={dayNote.note} onSave={dayNote.save} />;
 
   const addTaskForm = (
     <AddTaskForm
