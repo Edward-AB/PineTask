@@ -24,6 +24,9 @@ All notable changes to PineTask are documented in this file.
 - Add Task keeps the selected deadline and project for the next task and says so.
 - Design rules restored: 14px SVG rounded-square checkbox, pill-shaped colour swatches that fill the column and do not shift, SVG icons instead of text glyphs, warm shimmer skeleton, cream toasts, 200ms modals, app-styled confirmation dialogs.
 - Analytics is hidden from the top bar and sidebar for now; the page and its code remain at `/analytics`.
+- Signing in no longer bounces back to the login page, and a wrong password shows "Invalid email or password" instead of reloading.
+- Dark theme reworked: warm charcoal backgrounds and softer task, deadline and priority colours in the same hues as the light theme.
+- Tickboxes have a white background and are 12px inside schedule pills so they clear the pill border.
 - Fireworks only fire when you tick off the last task of a day, not every time a completed day is opened.
 
 ### Performance

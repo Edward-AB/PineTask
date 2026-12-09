@@ -92,6 +92,7 @@ function CalendarTask({
         onChange={() => onToggle(task.id)}
         label={`Mark "${task.text}" as ${task.done ? 'not done' : 'done'}`}
         ringColor={color.dot}
+        size={12}
       />
 
       {stacked ? (

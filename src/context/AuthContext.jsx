@@ -33,7 +33,10 @@ export function AuthProvider({ children }) {
   const login = useCallback(
     (token) => {
       storeToken(token);
-      loadUser();
+      // Show the loading state until the user record arrives. Without this the
+      // protected routes see "no user" for a moment and bounce back to /login.
+      setLoading(true);
+      return loadUser();
     },
     [loadUser],
   );

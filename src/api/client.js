@@ -50,7 +50,9 @@ export async function api(path, opts = {}) {
 
   const res = await fetch(path, { ...opts, headers });
 
-  if (res.status === 401) {
+  // A 401 from the sign-in and sign-up forms means "wrong details", not an expired
+  // session, so let the form show its own error instead of reloading the page.
+  if (res.status === 401 && !path.startsWith('/api/auth/')) {
     clearToken();
     window.location.href = '/login';
     throw new Error('Unauthorized');
