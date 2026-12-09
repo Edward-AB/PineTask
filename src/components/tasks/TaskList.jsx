@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
 import { dateKey } from '../../utils/dates.js';
+import { getDeadlineColor } from '../../utils/colors.js';
 import TaskItem from './TaskItem.jsx';
 import DeadlineItem from '../deadlines/DeadlineItem.jsx';
 
@@ -31,20 +32,19 @@ export default function TaskList({
   const sched = dayTasks.filter((t) => t.slot != null).sort((a, b) => a.slot - b.slot);
 
   // All tasks for a deadline (across all dates)
-  const allTFDl = (dlId) =>
-    (allTasks || []).filter((t) => (t.deadlineId || t.deadline_id) === dlId);
+  const allTFDl = (dlId) => (allTasks || []).filter((t) => t.deadlineId === dlId);
 
   // Deadline sections — v1 lines 635-643
-  const dueTodayDl = (deadlines || []).filter((dl) => (dl.date || dl.due_date) === dayStr);
+  const dueTodayDl = (deadlines || []).filter((dl) => dl.dueDate === dayStr);
   const dueTodayIds = new Set(dueTodayDl.map((d) => d.id));
   const activeDl = (deadlines || []).filter((dl) =>
-    dayTasks.some((task) => (task.deadlineId || task.deadline_id) === dl.id && task.slot != null),
+    dayTasks.some((task) => task.deadlineId === dl.id && task.slot != null),
   );
   const scheduledOnlyDl = activeDl.filter((dl) => !dueTodayIds.has(dl.id));
   const overdueDl =
     dayStr >= todayStr
       ? (deadlines || []).filter((dl) => {
-          const dlDate = dl.date || dl.due_date;
+          const dlDate = dl.dueDate;
           if (!dlDate || dlDate >= todayStr) return false;
           const allT = allTFDl(dl.id);
           if (allT.length === 0) return false;
@@ -66,8 +66,7 @@ export default function TaskList({
   };
 
   const itemProps = { deadlines, onToggle, onDelete, onNote, onUpdate, onMove };
-  const dlColor = (dl) =>
-    theme.deadline[(dl.color_idx ?? dl.colorIdx ?? 0) % theme.deadline.length];
+  const dlColor = (dl) => getDeadlineColor(dl, theme);
 
   // Deadline section label with colored dot — v1 style
   const dlSectionLabel = (text, color, dotColor) => (
@@ -128,13 +127,7 @@ export default function TaskList({
       expanded={expTodDl === dl.id}
       onToggle={() => setExpTodDl(expTodDl === dl.id ? null : dl.id)}
       onRemove={() => {}}
-      onSaveEdit={(updated) =>
-        onEditDeadline?.(updated.id, {
-          title: updated.title,
-          due_date: updated.due_date,
-          color_idx: updated.color_idx,
-        })
-      }
+      onSaveEdit={(id, changes) => onEditDeadline?.(id, changes)}
       showRemove={false}
       theme={theme}
     />
@@ -180,9 +173,7 @@ export default function TaskList({
           {scheduledOnlyDl.map((dl) =>
             renderDlItem(
               dl,
-              dayTasks.filter(
-                (task) => (task.deadlineId || task.deadline_id) === dl.id && task.slot != null,
-              ),
+              dayTasks.filter((task) => task.deadlineId === dl.id && task.slot != null),
             ),
           )}
           {divider()}

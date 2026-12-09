@@ -7,10 +7,10 @@ export default function DeadlineForm({ projects = [], onSubmit, onCancel, deadli
   const today = dateKey(new Date());
   const [title, setTitle] = useState(deadline?.title || '');
   const [desc, setDesc] = useState(deadline?.description || '');
-  const [startDate, setStartDate] = useState(deadline?.start_date || today);
-  const [dueDate, setDueDate] = useState(deadline?.due_date || '');
-  const [colorIdx, setColorIdx] = useState(deadline?.color_idx ?? 0);
-  const [projectId, setProjectId] = useState(deadline?.project_id || '');
+  const [startDate, setStartDate] = useState(deadline?.startDate || today);
+  const [dueDate, setDueDate] = useState(deadline?.dueDate || '');
+  const [colorIdx, setColorIdx] = useState(deadline?.colorIdx ?? 0);
+  const [projectId, setProjectId] = useState(deadline?.projectId || '');
   const [error, setError] = useState('');
 
   const handleSubmit = (e) => {
@@ -30,10 +30,10 @@ export default function DeadlineForm({ projects = [], onSubmit, onCancel, deadli
     onSubmit({
       title: title.trim(),
       description: desc,
-      start_date: startDate,
-      due_date: dueDate,
-      color_idx: colorIdx,
-      project_id: projectId || null,
+      startDate: startDate,
+      dueDate: dueDate,
+      colorIdx: colorIdx,
+      projectId: projectId || null,
     });
   };
 

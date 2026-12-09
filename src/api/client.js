@@ -1,14 +1,17 @@
 import { TOKEN_KEY } from '../constants';
+import { clearAllCaches } from './cache.js';
 
 function getToken() {
   return localStorage.getItem(TOKEN_KEY);
 }
 
 export function setToken(t) {
+  clearAllCaches();
   localStorage.setItem(TOKEN_KEY, t);
 }
 
 export function clearToken() {
+  clearAllCaches();
   localStorage.removeItem(TOKEN_KEY);
 }
 

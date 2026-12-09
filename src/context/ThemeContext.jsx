@@ -29,6 +29,8 @@ function applyThemeVars(theme) {
   root.style.setProperty('--header-text', theme.headerText);
   root.style.setProperty('--danger', theme.danger);
   root.style.setProperty('--success', theme.success);
+  root.style.setProperty('--skeleton-from', theme.skeletonFrom);
+  root.style.setProperty('--skeleton-to', theme.skeletonTo);
 }
 
 export function ThemeProvider({ children }) {

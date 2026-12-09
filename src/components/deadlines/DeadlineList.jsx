@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
 import { dateKey } from '../../utils/dates.js';
+import { getDeadlineColor } from '../../utils/colors.js';
 import DeadlineItem from './DeadlineItem.jsx';
 import DeadlineForm from './DeadlineForm.jsx';
 
@@ -74,19 +75,10 @@ export default function DeadlineList({
   const DLC = theme.deadline;
 
   // Get all tasks for a given deadline
-  const allTasksForDl = (dlId) =>
-    (tasks || []).filter((t) => (t.deadline_id || t.deadlineId) === dlId);
+  const allTasksForDl = (dlId) => (tasks || []).filter((t) => t.deadlineId === dlId);
 
   // Handle inline save-edit from DeadlineItem
-  const saveDlEdit = (updated) => {
-    if (onEdit) {
-      onEdit(updated.id, {
-        title: updated.title,
-        due_date: updated.due_date,
-        color_idx: updated.color_idx,
-      });
-    }
-  };
+  const saveDlEdit = (id, changes) => onEdit?.(id, changes);
 
   // Handle add from inline form
   const addDl = () => {
@@ -94,10 +86,10 @@ export default function DeadlineList({
     onAdd({
       title: dlTitle.trim(),
       description: dlDesc,
-      start_date: dlStartDate || null,
-      due_date: dlDate,
-      color_idx: dlColorIdx,
-      project_id: null,
+      startDate: dlStartDate || null,
+      dueDate: dlDate,
+      colorIdx: dlColorIdx,
+      projectId: null,
     });
     setDlTitle('');
     setDlDesc('');
@@ -148,7 +140,7 @@ export default function DeadlineList({
             <DeadlineItem
               key={dl.id}
               deadline={dl}
-              color={DLC[(dl.color_idx ?? dl.colorIdx ?? 0) % DLC.length]}
+              color={getDeadlineColor(dl, theme)}
               allTasks={allTasksForDl(dl.id)}
               theme={t}
               expanded={expDl === dl.id}
@@ -339,7 +331,7 @@ export default function DeadlineList({
             <DeadlineItem
               key={dl.id}
               deadline={dl}
-              color={DLC[(dl.color_idx ?? dl.colorIdx ?? 0) % DLC.length]}
+              color={getDeadlineColor(dl, theme)}
               allTasks={allTasksForDl(dl.id)}
               theme={theme}
               expanded={expDl === dl.id}

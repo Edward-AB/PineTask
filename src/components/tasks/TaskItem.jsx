@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
 import { slotToTime } from '../../utils/slots.js';
+import { getDeadlineColor } from '../../utils/colors.js';
 
 /* ── v1 helper: NpIcon (note/page icon) ── */
 function NpIcon({ has, color, size = 12 }) {
@@ -96,7 +97,6 @@ export default function TaskItem({
   const [editDur, setEditDur] = useState(task.duration || 2);
 
   const P = t.priority;
-  const DLC = t.deadline;
 
   // Task colour
   const tc = task.colorId
@@ -107,9 +107,8 @@ export default function TaskItem({
   const pc = P[task.priority || 'none'];
 
   // Deadline lookup
-  const dlId = task.deadlineId || task.deadline_id;
-  const dl = dlId ? deadlines.find((d) => d.id === dlId) : null;
-  const dlC = dl ? DLC[(dl.color_idx ?? dl.colorIdx ?? 0) % DLC.length] : null;
+  const dl = task.deadlineId ? deadlines.find((d) => d.id === task.deadlineId) : null;
+  const dlC = dl ? getDeadlineColor(dl, t) : null;
 
   // Has note?
   const hN = !!(task.note && task.note.trim());
@@ -177,7 +176,7 @@ export default function TaskItem({
       <input
         type="checkbox"
         checked={task.done}
-        onChange={() => onToggle(task.id, !task.done)}
+        onChange={() => onToggle(task.id)}
         style={{ flexShrink: 0 }}
       />
 

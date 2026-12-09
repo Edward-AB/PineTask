@@ -2,7 +2,7 @@ import { useRef, useEffect, useState } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
 import { dateKey } from '../../utils/dates.js';
 import { computeColumns } from '../../utils/calendar.js';
-import { getTaskColor } from '../../utils/colors.js';
+import { getTaskColor, getDeadlineColor } from '../../utils/colors.js';
 import {
   SLOT_HEIGHT,
   HOUR_HEIGHT,
@@ -24,8 +24,6 @@ export default function DaySchedule({
   tasks,
   deadlines,
   blockedTimes,
-  events,
-  onSlotClick,
   onTaskDrop,
   onTaskToggle,
   onTaskUpdate,
@@ -50,10 +48,10 @@ export default function DaySchedule({
   const columns = computeColumns(scheduledTasks);
 
   // Filter blocked times for this day
-  const dayBlocked = (blockedTimes || []).filter((b) => b.date === dayStr || b.recurring);
+  const dayBlocked = (blockedTimes || []).filter((b) => b.days.includes(date.getDay()));
 
   // Filter deadlines for this day
-  const dayDeadlines = (deadlines || []).filter((dl) => dl.date === dayStr);
+  const dayDeadlines = (deadlines || []).filter((dl) => dl.dueDate === dayStr);
 
   // Scroll to 6am on mount
   useEffect(() => {
@@ -78,8 +76,8 @@ export default function DaySchedule({
     const rawSlot = getSlot(e);
     const offset = dragInfo.current?.grabOffset || 0;
     const slot = Math.max(0, rawSlot - offset);
-    const dur = dragInfo.current?.duration || dragInfo.current?.dur || DEFAULT_TASK_DURATION;
-    const deadlineId = dragInfo.current?.deadlineId || dragInfo.current?.deadline_id || null;
+    const dur = dragInfo.current?.duration || DEFAULT_TASK_DURATION;
+    const deadlineId = dragInfo.current?.deadlineId || null;
     // dragover fires continuously; only re-render when the target slot changes.
     setGhost((g) =>
       g && g.slot === slot && g.dur === dur && g.deadlineId === deadlineId
@@ -108,17 +106,6 @@ export default function DaySchedule({
     if (!scrollRef.current?.contains(e.relatedTarget)) {
       setGhost(null);
     }
-  };
-
-  const handleClick = (e) => {
-    if (!scrollRef.current) return;
-    const rect = scrollRef.current.getBoundingClientRect();
-    const scrollTop = scrollRef.current.scrollTop;
-    const y = e.clientY - rect.top + scrollTop;
-    const x = e.clientX - rect.left;
-    if (x < CL) return;
-    const slot = Math.max(0, Math.floor(y / SLOT_HEIGHT));
-    onSlotClick?.(slot);
   };
 
   const handleTaskDragStart = (e, task) => {
@@ -215,7 +202,6 @@ export default function DaySchedule({
         onDragOver={handleDragOver}
         onDrop={handleDrop}
         onDragLeave={handleDragLeave}
-        onClick={handleClick}
         style={{
           flex: 1,
           minHeight: 0,
@@ -285,8 +271,7 @@ export default function DaySchedule({
 
           {/* Deadline badges */}
           {dayDeadlines.map((dl, i) => {
-            const idx = dl.colorIdx ?? dl.color_idx ?? 0;
-            const c = theme.deadline[idx % theme.deadline.length];
+            const c = getDeadlineColor(dl, theme);
             return (
               <div
                 key={dl.id}

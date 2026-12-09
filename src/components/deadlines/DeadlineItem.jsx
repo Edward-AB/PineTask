@@ -88,18 +88,6 @@ function DlColorPicker({ DLC, value, onChange, theme }) {
   );
 }
 
-/* ── DeadlineItem — exact port from v1 lines 331-358 ──
-   Props:
-     deadline  — deadline object (id, title, due_date, start_date, color_idx, description)
-     color     — the deadline color object: theme.deadline[dl.color_idx % 6]
-     allTasks  — tasks linked to this deadline (already filtered by parent)
-     expanded  — boolean, controlled by parent
-     onToggle  — () => void, toggle expand
-     onRemove  — () => void, remove deadline
-     onSaveEdit — (updatedDeadline) => void
-     showRemove — boolean
-     theme     — full theme object
-*/
 export default function DeadlineItem({
   deadline,
   color,
@@ -117,13 +105,13 @@ export default function DeadlineItem({
   const ddn = allTasks.filter((x) => x.done).length,
     dtt = allTasks.length,
     pct = dtt > 0 ? Math.round((ddn / dtt) * 100) : 0;
-  const days = daysUntil(deadline.due_date),
+  const days = daysUntil(deadline.dueDate),
     ov = days !== null && days < 0,
     urg = days !== null && days <= 3 && days >= 0;
   const [editing, setEditing] = useState(false);
   const [eTitle, setETitle] = useState(deadline.title);
-  const [eDate, setEDate] = useState(deadline.due_date);
-  const [eColor, setEColor] = useState(deadline.color_idx ?? 0);
+  const [eDate, setEDate] = useState(deadline.dueDate);
+  const [eColor, setEColor] = useState(deadline.colorIdx ?? 0);
   return (
     <div
       style={{
@@ -213,7 +201,7 @@ export default function DeadlineItem({
               <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
                 <button
                   onClick={() => {
-                    onSaveEdit({ ...deadline, title: eTitle, due_date: eDate, color_idx: eColor });
+                    onSaveEdit(deadline.id, { title: eTitle, dueDate: eDate, colorIdx: eColor });
                     setEditing(false);
                   }}
                   style={{
@@ -249,7 +237,7 @@ export default function DeadlineItem({
           ) : (
             <>
               <div style={{ fontSize: 11, color: c.text, marginBottom: 6 }}>
-                Due: {formatShortDate(deadline.due_date)}
+                Due: {formatShortDate(deadline.dueDate)}
               </div>
               <div style={{ fontSize: 11, color: c.text, marginBottom: 6 }}>
                 {ddn}/{dtt} tasks complete

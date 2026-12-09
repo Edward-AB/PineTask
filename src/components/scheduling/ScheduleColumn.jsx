@@ -135,7 +135,11 @@ export default function ScheduleColumn({
           if (t.private) {
             return <PrivateBlock key={t.id} task={t} username={member.username} />;
           }
-          const tc = getTaskColor(t, deadlines, theme);
+          const tc = getTaskColor(
+            { colorId: t.color_id, deadlineId: t.deadline_id },
+            deadlines,
+            theme,
+          );
           const top = t.slot * SLOT_HEIGHT;
           const height = Math.max((t.duration || 2) * SLOT_HEIGHT, SLOT_HEIGHT);
           return (

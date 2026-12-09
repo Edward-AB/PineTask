@@ -1,5 +1,6 @@
 import { useTheme } from '../../hooks/useTheme.js';
 import { slotToTime } from '../../utils/slots.js';
+import { getDeadlineColor } from '../../utils/colors.js';
 import { SLOT_HEIGHT } from '../../constants';
 
 function PriorityTag({ priority, P }) {
@@ -50,7 +51,7 @@ export default function CalendarTask({
   const { theme } = useTheme();
 
   const top = task.slot * SLOT_HEIGHT;
-  const height = Math.max((task.duration || 2) * SLOT_HEIGHT, SLOT_HEIGHT);
+  const height = Math.max(task.duration * SLOT_HEIGHT, SLOT_HEIGHT);
   const colPct = totalCols > 0 ? 100 / totalCols : 100;
   const leftPct = col * colPct;
   const narrow = colPct <= 55;
@@ -62,11 +63,8 @@ export default function CalendarTask({
   const P = theme.priority;
 
   // Find deadline info
-  const dlId = task.deadlineId || task.deadline_id;
-  const dl = dlId && deadlines ? deadlines.find((d) => d.id === dlId) : null;
-  const dlC = dl
-    ? theme.deadline[(dl.colorIdx ?? dl.color_idx ?? 0) % theme.deadline.length]
-    : null;
+  const dl = task.deadlineId ? deadlines?.find((d) => d.id === task.deadlineId) : null;
+  const dlC = dl ? getDeadlineColor(dl, theme) : null;
 
   // Priority colors for checkbox accent
   const pc = P[task.priority || 'none'];
@@ -81,7 +79,7 @@ export default function CalendarTask({
 
   const timeLabel = (
     <span style={{ fontSize: 9, color: tc.dot, whiteSpace: 'nowrap' }}>
-      {slotToTime(task.slot)}&middot;{(task.duration || 2) * 15}m
+      {slotToTime(task.slot)}&middot;{task.duration * 15}m
     </span>
   );
 
@@ -125,7 +123,7 @@ export default function CalendarTask({
         type="checkbox"
         className="cpill-hit"
         checked={task.done}
-        onChange={() => onToggle?.(task)}
+        onChange={() => onToggle?.(task.id)}
         onClick={(e) => e.stopPropagation()}
         style={{
           width: 10,

@@ -100,6 +100,8 @@ export const forest = {
   successBg: '#E1F5EE',
   warning: '#EF9F27',
   warningBg: '#FAEEDA',
+  skeletonFrom: '#F7F5F1',
+  skeletonTo: '#EAE7E0',
 };
 
 export const dark = {
@@ -168,6 +170,8 @@ export const dark = {
   successBg: '#0A2218',
   warning: '#F5C87A',
   warningBg: '#2A1F08',
+  skeletonFrom: '#1E2225',
+  skeletonTo: '#252A2D',
 };
 
 export const themes = { forest, dark };

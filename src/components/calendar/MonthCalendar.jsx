@@ -142,7 +142,7 @@ export default function MonthCalendar({ date, onDateChange, tasks, deadlines }) 
           const dayTasks = tasksByDate[key] || [];
           const cnt = dayTasks.length;
           const doneCount = dayTasks.filter((t) => t.done).length;
-          const hasDeadline = (deadlines || []).some((dl) => (dl.date || dl.due_date) === key);
+          const hasDeadline = (deadlines || []).some((dl) => dl.dueDate === key);
 
           return (
             <button

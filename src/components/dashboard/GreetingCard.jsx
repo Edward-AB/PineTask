@@ -13,6 +13,7 @@ export default function GreetingCard({
   date,
   onDateChange,
   tasks,
+  weekTasks,
   deadlines,
   calView,
   onCalViewChange,
@@ -87,12 +88,12 @@ export default function GreetingCard({
       </div>
 
       {calView === 'week' ? (
-        <WeekStrip date={date} onDateChange={onDateChange} tasks={tasks} />
+        <WeekStrip date={date} onDateChange={onDateChange} tasks={weekTasks} />
       ) : (
         <MonthCalendar
           date={date}
           onDateChange={onDateChange}
-          tasks={tasks}
+          tasks={weekTasks}
           deadlines={deadlines}
         />
       )}

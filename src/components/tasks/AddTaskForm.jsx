@@ -23,15 +23,17 @@ export default function AddTaskForm({
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!text.trim()) return;
-    onAdd({
-      text: text.trim(),
-      priority,
-      color_id: colorId,
-      duration,
-      deadline_id: deadlineId || null,
-      project_id: projectId || null,
-      team_id: teamId || null,
-    });
+    onAdd(
+      {
+        text: text.trim(),
+        priority,
+        colorId,
+        duration,
+        deadlineId: deadlineId || null,
+        projectId: projectId || null,
+      },
+      { teamId: teamId || null },
+    );
     setText('');
     setPriority(null);
     setColorId('white');
