@@ -12,7 +12,7 @@ const SHARED = {
     headingXl: '28px',
     hero: '48px',
   },
-  transition: '200ms ease',
+  transition: '150ms ease',
   // Fixed colours that are the same in both themes (v1 values)
   onAccent: '#FFFFFF',
   check: '#2D9B6F',

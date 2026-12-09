@@ -179,7 +179,7 @@
 
 /* Page transition */
 .page-enter {
-  animation: pageEnter 250ms ease forwards;
+  animation: pageEnter 200ms ease;
 }
 
 /* Toast classes */

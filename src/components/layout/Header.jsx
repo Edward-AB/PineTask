@@ -5,9 +5,10 @@ import { useAuth } from '../../hooks/useAuth.js';
 import { useDate } from '../../context/DateContext.jsx';
 import useTimer from '../../hooks/useTimer.js';
 import { formatDate, addDays } from '../../utils/dates.js';
-import logoLight from '../../assets/logo-light.png';
-import logoDark from '../../assets/logo-dark.png';
+import logoLight from '../../assets/logo-light.webp';
+import logoDark from '../../assets/logo-dark.webp';
 import ProfileDropdown from './ProfileDropdown.jsx';
+import { prefetchRoute } from '../../routes.js';
 import TimerPopup from '../timer/TimerPopup.jsx';
 import TimerAlarmModal from '../timer/TimerAlarmModal.jsx';
 import MessagingButton from '../messaging/MessagingButton.jsx';
@@ -266,7 +267,13 @@ export default function Header({ onToggleSidebar, sidebarCollapsed }) {
         <div style={dividerStyle} />
         <div style={{ display: 'flex', gap: 4 }}>
           {NAV_ITEMS.map(({ to, label, icon }) => (
-            <Link key={to} to={to} style={navBtn(location.pathname.startsWith(to))}>
+            <Link
+              key={to}
+              to={to}
+              style={navBtn(location.pathname.startsWith(to))}
+              onMouseEnter={() => prefetchRoute(to)}
+              onFocus={() => prefetchRoute(to)}
+            >
               {icon}
               {label}
             </Link>

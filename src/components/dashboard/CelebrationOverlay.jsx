@@ -13,6 +13,12 @@ export default function CelebrationOverlay({ active, onDone }) {
 
     playCelebration();
 
+    // No fireworks for people who ask for reduced motion: the sound is the celebration.
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      onDone?.();
+      return;
+    }
+
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');

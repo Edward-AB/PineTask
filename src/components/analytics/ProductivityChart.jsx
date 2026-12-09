@@ -57,8 +57,7 @@ export default function ProductivityChart({ dailyCounts = [] }) {
       <svg
         viewBox={`0 0 ${chartW} ${chartH}`}
         width="100%"
-        height="auto"
-        style={{ display: 'block' }}
+        style={{ display: 'block', height: 'auto' }}
       >
         {/* Y-axis ticks and grid lines */}
         {yTicks.map((tick) => {

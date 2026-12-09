@@ -1,8 +1,10 @@
+import { Suspense } from 'react';
 import { Link, Outlet } from 'react-router-dom';
 import { useTheme } from '../../hooks/useTheme.js';
-import logoLight from '../../assets/logo-light.png';
-import logoDark from '../../assets/logo-dark.png';
+import logoLight from '../../assets/logo-light.webp';
+import logoDark from '../../assets/logo-dark.webp';
 import Tooltip from '../shared/Tooltip.jsx';
+import PageSkeleton from './PageSkeleton.jsx';
 
 export default function PublicLayout({ children }) {
   const { theme, themeMode, toggleTheme } = useTheme();
@@ -123,7 +125,13 @@ export default function PublicLayout({ children }) {
           </Link>
         </div>
       </header>
-      <main style={mainStyle}>{children || <Outlet />}</main>
+      <main style={mainStyle}>
+        {children || (
+          <Suspense fallback={<PageSkeleton />}>
+            <Outlet />
+          </Suspense>
+        )}
+      </main>
     </div>
   );
 }

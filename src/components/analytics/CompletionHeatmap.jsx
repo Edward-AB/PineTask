@@ -100,8 +100,7 @@ export default function CompletionHeatmap({ dailyCounts = [] }) {
       <svg
         viewBox={`0 0 ${svgW} ${svgH + 36}`}
         width="100%"
-        height="auto"
-        style={{ display: 'block', maxWidth: svgW }}
+        style={{ display: 'block', height: 'auto', maxWidth: svgW }}
       >
         {/* Month labels */}
         {monthLabels.map((ml, i) => (
