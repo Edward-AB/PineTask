@@ -35,11 +35,18 @@ export default function DaySchedule({
   const scrollRef = useRef(null);
   const dragInfo = useRef(null);
   const [ghost, setGhost] = useState(null);
+  const [resizing, setResizing] = useState(null);
   const dayStr = dateKey(date);
   const isToday = dayStr === dateKey(new Date());
 
   // Filter tasks for this day that have a slot
-  const scheduledTasks = tasks.filter((t) => t.date === dayStr && t.slot != null);
+  const scheduledTasks = tasks
+    .filter((t) => t.date === dayStr && t.slot != null)
+    .map((t) =>
+      resizing && resizing.id === t.id
+        ? { ...t, slot: resizing.slot, duration: resizing.duration }
+        : t,
+    );
   const columns = computeColumns(scheduledTasks);
 
   // Filter blocked times for this day
@@ -73,7 +80,12 @@ export default function DaySchedule({
     const slot = Math.max(0, rawSlot - offset);
     const dur = dragInfo.current?.duration || dragInfo.current?.dur || DEFAULT_TASK_DURATION;
     const deadlineId = dragInfo.current?.deadlineId || dragInfo.current?.deadline_id || null;
-    setGhost({ slot, dur, deadlineId });
+    // dragover fires continuously; only re-render when the target slot changes.
+    setGhost((g) =>
+      g && g.slot === slot && g.dur === dur && g.deadlineId === deadlineId
+        ? g
+        : { slot, dur, deadlineId },
+    );
   };
 
   const handleDrop = (e) => {
@@ -127,46 +139,45 @@ export default function DaySchedule({
     setTimeout(() => document.body.removeChild(el), 0);
   };
 
-  // v1 resize from bottom — adjust duration (v1 line 511)
-  const handleResize = (e, task) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const startY = e.clientY;
-    const startDur = task.duration || DEFAULT_TASK_DURATION;
-    function onMove(ev) {
-      const dy = ev.clientY - startY;
-      const newDur = Math.max(1, startDur + Math.round(dy / SLOT_HEIGHT));
-      onTaskUpdate?.(task.id, { duration: newDur });
-    }
-    function onUp() {
-      document.removeEventListener('mousemove', onMove);
-      document.removeEventListener('mouseup', onUp);
-    }
-    document.addEventListener('mousemove', onMove);
-    document.addEventListener('mouseup', onUp);
-  };
-
-  // Resize from top — adjust both slot and duration
-  const handleResizeTop = (e, task) => {
+  // Resizing previews locally and saves once on mouseup, so a drag sends one PATCH
+  // instead of one per mousemove.
+  const startResize = (e, task, edge) => {
     e.preventDefault();
     e.stopPropagation();
     const startY = e.clientY;
     const startSlot = task.slot ?? 0;
     const startDur = task.duration || DEFAULT_TASK_DURATION;
+    let next = { id: task.id, slot: startSlot, duration: startDur };
     function onMove(ev) {
-      const dy = ev.clientY - startY;
-      const slotDelta = Math.round(dy / SLOT_HEIGHT);
-      const newSlot = Math.max(0, startSlot + slotDelta);
-      const newDur = Math.max(1, startDur - slotDelta);
-      onTaskUpdate?.(task.id, { slot: newSlot, duration: newDur });
+      const delta = Math.round((ev.clientY - startY) / SLOT_HEIGHT);
+      let slot = startSlot;
+      let duration;
+      if (edge === 'top') {
+        // The bottom edge stays put: the start moves and the duration absorbs it.
+        const clamped = Math.max(-startSlot, Math.min(delta, startDur - 1));
+        slot = startSlot + clamped;
+        duration = startDur - clamped;
+      } else {
+        duration = Math.max(1, Math.min(startDur + delta, TOTAL_SLOTS - startSlot));
+      }
+      if (slot === next.slot && duration === next.duration) return;
+      next = { id: task.id, slot, duration };
+      setResizing(next);
     }
     function onUp() {
       document.removeEventListener('mousemove', onMove);
       document.removeEventListener('mouseup', onUp);
+      setResizing(null);
+      const changes = {};
+      if (next.slot !== startSlot) changes.slot = next.slot;
+      if (next.duration !== startDur) changes.duration = next.duration;
+      if (Object.keys(changes).length > 0) onTaskUpdate?.(task.id, changes);
     }
     document.addEventListener('mousemove', onMove);
     document.addEventListener('mouseup', onUp);
   };
+  const handleResize = (e, task) => startResize(e, task, 'bottom');
+  const handleResizeTop = (e, task) => startResize(e, task, 'top');
 
   const handleUnscheduleTask = (taskId) => {
     onUnschedule?.(taskId);
