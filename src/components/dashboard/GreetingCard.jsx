@@ -9,7 +9,15 @@ function getGreeting() {
   return 'Good evening';
 }
 
-export default function GreetingCard({ date, onDateChange, tasks, deadlines, calView, onCalViewChange }) {
+export default function GreetingCard({
+  date,
+  onDateChange,
+  tasks,
+  weekTasks,
+  deadlines,
+  calView,
+  onCalViewChange,
+}) {
   const { theme } = useTheme();
 
   const total = tasks.length;
@@ -55,8 +63,8 @@ export default function GreetingCard({ date, onDateChange, tasks, deadlines, cal
     padding: '4px 9px',
     fontSize: 11,
     cursor: 'pointer',
-    background: active ? theme.accent : 'transparent',
-    color: active ? theme.accentBtnText : theme.textSecondary,
+    background: active ? theme.toggleActiveBg : 'transparent',
+    color: active ? theme.toggleActiveText : theme.textSecondary,
     border: 'none',
     fontWeight: active ? 500 : 400,
   });
@@ -80,9 +88,14 @@ export default function GreetingCard({ date, onDateChange, tasks, deadlines, cal
       </div>
 
       {calView === 'week' ? (
-        <WeekStrip date={date} onDateChange={onDateChange} tasks={tasks} />
+        <WeekStrip date={date} onDateChange={onDateChange} tasks={weekTasks} />
       ) : (
-        <MonthCalendar date={date} onDateChange={onDateChange} tasks={tasks} deadlines={deadlines} />
+        <MonthCalendar
+          date={date}
+          onDateChange={onDateChange}
+          tasks={weekTasks}
+          deadlines={deadlines}
+        />
       )}
     </div>
   );

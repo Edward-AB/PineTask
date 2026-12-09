@@ -1,5 +1,5 @@
 import { useTheme } from '../../hooks/useTheme.js';
-import { SLOT_HEIGHT, CALENDAR_LABEL_WIDTH } from '../../constants';
+import { SLOT_HEIGHT, CALENDAR_LABEL_WIDTH } from '../../constants/index.js';
 
 export default function BlockedTimeSlot({ block }) {
   const { theme } = useTheme();
@@ -29,14 +29,16 @@ export default function BlockedTimeSlot({ block }) {
   return (
     <div style={style} title={block.label || 'Blocked'}>
       {block.label && (
-        <span style={{
-          position: 'absolute',
-          top: 2,
-          left: 4,
-          fontSize: theme.font.label,
-          color: theme.textTertiary,
-          fontWeight: 500,
-        }}>
+        <span
+          style={{
+            position: 'absolute',
+            top: 2,
+            left: 4,
+            fontSize: theme.font.label,
+            color: theme.textTertiary,
+            fontWeight: 500,
+          }}
+        >
           {block.label}
         </span>
       )}

@@ -1,0 +1,6 @@
+dist
+node_modules
+.wrangler
+v1-archive
+package-lock.json
+*.md

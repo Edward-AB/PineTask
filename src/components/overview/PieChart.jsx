@@ -6,13 +6,17 @@ import { useTheme } from '../../hooks/useTheme.js';
  */
 export default function PieChart({ segments, size = 108, centerCount }) {
   const { theme } = useTheme();
-  const R = 44, cx = 54, cy = 54;
+  const R = 44,
+    cx = 54,
+    cy = 54;
 
   const total = segments.reduce((s, seg) => s + seg.value, 0);
 
   if (total === 0) {
     return (
-      <div style={{ fontSize: 12, color: theme.textTertiary, textAlign: 'center', padding: '16px 0' }}>
+      <div
+        style={{ fontSize: 12, color: theme.textTertiary, textAlign: 'center', padding: '16px 0' }}
+      >
         No tasks yet
       </div>
     );
@@ -43,12 +47,21 @@ export default function PieChart({ segments, size = 108, centerCount }) {
   return (
     <svg width={108} height={108} viewBox="0 0 108 108" style={{ flexShrink: 0 }}>
       {paths.map((p, i) =>
-        p.circle
-          ? <circle key={i} cx={cx} cy={cy} r={R} fill={p.color} />
-          : <path key={i} d={p.d} fill={p.color} stroke="#fff" strokeWidth={0.5} />
+        p.circle ? (
+          <circle key={i} cx={cx} cy={cy} r={R} fill={p.color} />
+        ) : (
+          <path key={i} d={p.d} fill={p.color} stroke={theme.onAccent} strokeWidth={0.5} />
+        ),
       )}
       <circle cx={cx} cy={cy} r={27} fill={theme.bg} />
-      <text x={cx} y={cy - 4} textAnchor="middle" fontSize={17} fontWeight="500" fill={theme.textPrimary}>
+      <text
+        x={cx}
+        y={cy - 4}
+        textAnchor="middle"
+        fontSize={17}
+        fontWeight="500"
+        fill={theme.textPrimary}
+      >
         {centerCount ?? total}
       </text>
       <text x={cx} y={cy + 9} textAnchor="middle" fontSize={10} fill={theme.textSecondary}>

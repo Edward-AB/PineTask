@@ -38,9 +38,21 @@ export async function migrateV1Data(DB, dryRun = false) {
     for (const p of projects) {
       const sql = `INSERT INTO projects (id, user_id, name, description, color_idx, start_date, end_date, created_at)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
-      const params = [p.id, userId, p.name || 'Untitled', p.desc || '', p.colorIdx || 0, p.startDate || null, p.endDate || null, Date.now()];
+      const params = [
+        p.id,
+        userId,
+        p.name || 'Untitled',
+        p.desc || '',
+        p.colorIdx || 0,
+        p.startDate || null,
+        p.endDate || null,
+        Date.now(),
+      ];
       log.push(`PROJECT: ${p.name} (${p.id})`);
-      if (!dryRun) await DB.prepare(sql).bind(...params).run();
+      if (!dryRun)
+        await DB.prepare(sql)
+          .bind(...params)
+          .run();
     }
 
     // Insert deadlines
@@ -48,28 +60,60 @@ export async function migrateV1Data(DB, dryRun = false) {
       const sql = `INSERT INTO deadlines (id, user_id, project_id, title, description, start_date, due_date, color_idx, created_at)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`;
       const startDate = d.startDate || d.date;
-      const params = [d.id, userId, d.projectId || null, d.title || 'Untitled', d.desc || '', startDate, d.date, d.colorIdx || 0, Date.now()];
+      const params = [
+        d.id,
+        userId,
+        d.projectId || null,
+        d.title || 'Untitled',
+        d.desc || '',
+        startDate,
+        d.date,
+        d.colorIdx || 0,
+        Date.now(),
+      ];
       log.push(`DEADLINE: ${d.title} (${d.id})`);
-      if (!dryRun) await DB.prepare(sql).bind(...params).run();
+      if (!dryRun)
+        await DB.prepare(sql)
+          .bind(...params)
+          .run();
     }
 
     // Insert tasks (keys that look like dates: YYYY-MM-DD)
     for (const [key, tasks] of Object.entries(data)) {
-      if (key.startsWith('_') || !Array.isArray(tasks) || !/^\d{4}-\d{2}-\d{2}$/.test(key)) continue;
+      if (key.startsWith('_') || !Array.isArray(tasks) || !/^\d{4}-\d{2}-\d{2}$/.test(key))
+        continue;
       for (const t of tasks) {
         if (!t.id || !t.text) continue;
-        const colorId = typeof t.colorId === 'number' ? 'white' : (t.colorId || 'white');
+        const colorId = typeof t.colorId === 'number' ? 'white' : t.colorId || 'white';
         const sql = `INSERT INTO tasks (id, user_id, date, text, priority, duration, slot, done, deadline_id, note, color_id, created_at)
                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
-        const params = [t.id, userId, key, t.text, t.priority || null, t.dur || 2, t.slot ?? null, t.done ? 1 : 0, t.deadlineId || null, t.note || '', colorId, Date.now()];
+        const params = [
+          t.id,
+          userId,
+          key,
+          t.text,
+          t.priority || null,
+          t.dur || 2,
+          t.slot ?? null,
+          t.done ? 1 : 0,
+          t.deadlineId || null,
+          t.note || '',
+          colorId,
+          Date.now(),
+        ];
         log.push(`TASK: ${t.text} on ${key}`);
-        if (!dryRun) await DB.prepare(sql).bind(...params).run();
+        if (!dryRun)
+          await DB.prepare(sql)
+            .bind(...params)
+            .run();
       }
     }
 
     // Create user_settings
     if (!dryRun) {
-      await DB.prepare('INSERT OR IGNORE INTO user_settings (user_id) VALUES (?)').bind(userId).run();
+      await DB.prepare('INSERT OR IGNORE INTO user_settings (user_id) VALUES (?)')
+        .bind(userId)
+        .run();
     }
     log.push(`SETTINGS created for ${userId}`);
   }

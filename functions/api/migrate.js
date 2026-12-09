@@ -1,7 +1,9 @@
+import { forbidden, errorResponse } from './_helpers/http.js';
+
 export async function onRequestPost({ data }) {
   if (!data.isAdmin) {
-    return Response.json({ error: 'Forbidden' }, { status: 403 });
+    return forbidden('Forbidden');
   }
 
-  return Response.json({ error: 'Not implemented' }, { status: 501 });
+  return errorResponse('Not implemented', 501);
 }

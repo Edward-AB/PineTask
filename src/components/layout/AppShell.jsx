@@ -1,12 +1,13 @@
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import { useTheme } from '../../hooks/useTheme.js';
 import { useNarrow } from '../../hooks/useNarrow.js';
-import { DateProvider } from '../../contexts/DateContext.jsx';
+import { DateProvider } from '../../context/DateContext.jsx';
 import Header from './Header.jsx';
-import Sidebar, { COLLAPSED_WIDTH, EXPANDED_WIDTH } from './Sidebar.jsx';
+import Sidebar, { EXPANDED_WIDTH } from './Sidebar.jsx';
 import MessagingPanel from '../messaging/MessagingPanel.jsx';
 import NewMessageToast from '../messaging/NewMessageToast.jsx';
+import PageSkeleton from './PageSkeleton.jsx';
 
 const SIDEBAR_KEY = 'pinetask_sidebar_collapsed';
 
@@ -14,7 +15,7 @@ export default function AppShell({ children }) {
   const { theme } = useTheme();
   const narrow = useNarrow();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
-    () => localStorage.getItem(SIDEBAR_KEY) !== '0'
+    () => localStorage.getItem(SIDEBAR_KEY) !== '0',
   );
 
   const toggleSidebar = () => {
@@ -54,7 +55,13 @@ export default function AppShell({ children }) {
         <Header onToggleSidebar={toggleSidebar} sidebarCollapsed={sidebarCollapsed} />
         <div style={bodyStyle}>
           {!narrow && !sidebarCollapsed && <Sidebar collapsed={false} onToggle={toggleSidebar} />}
-          <main style={mainStyle}>{children || <Outlet />}</main>
+          <main style={mainStyle}>
+            {children || (
+              <Suspense fallback={<PageSkeleton />}>
+                <Outlet />
+              </Suspense>
+            )}
+          </main>
         </div>
         <MessagingPanel />
         <NewMessageToast />

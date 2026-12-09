@@ -41,12 +41,14 @@ export default function MessageInput({ onSend, disabled }) {
   const showCounter = counter > 1800;
 
   return (
-    <div style={{
-      background: theme.surface,
-      borderTop: `0.5px solid ${theme.border}`,
-      padding: 10,
-      position: 'relative',
-    }}>
+    <div
+      style={{
+        background: theme.surface,
+        borderTop: `0.5px solid ${theme.border}`,
+        padding: 10,
+        position: 'relative',
+      }}
+    >
       <div style={{ position: 'relative' }}>
         <textarea
           ref={textareaRef}
@@ -64,9 +66,11 @@ export default function MessageInput({ onSend, disabled }) {
             border: `0.5px solid ${theme.border}`,
             background: theme.bgSecondary,
             color: theme.textPrimary,
-            fontSize: 12, fontFamily: 'inherit',
+            fontSize: 12,
+            fontFamily: 'inherit',
             lineHeight: 1.4,
-            resize: 'none', outline: 'none',
+            resize: 'none',
+            outline: 'none',
           }}
           disabled={disabled}
         />
@@ -75,27 +79,45 @@ export default function MessageInput({ onSend, disabled }) {
             onClick={send}
             style={{
               position: 'absolute',
-              bottom: 4, right: 4,
-              width: 28, height: 28, borderRadius: '50%',
-              background: theme.accentBtn, color: theme.accentBtnText,
-              border: 'none', cursor: 'pointer',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              bottom: 4,
+              right: 4,
+              width: 28,
+              height: 28,
+              borderRadius: '50%',
+              background: theme.accentBtn,
+              color: theme.accentBtnText,
+              border: 'none',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               transition: `transform 150ms ease`,
             }}
             aria-label="Send"
           >
             <svg width={12} height={12} viewBox="0 0 12 12" fill="none">
-              <path d="M1 6h10M7 2l4 4-4 4" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"/>
+              <path
+                d="M1 6h10M7 2l4 4-4 4"
+                stroke="currentColor"
+                strokeWidth={1.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
           </button>
         )}
       </div>
       {showCounter && (
-        <div style={{
-          position: 'absolute', right: 14, bottom: -14,
-          fontSize: 9, color: counter >= MAX_LENGTH ? theme.danger : theme.textTertiary,
-          fontFamily: 'inherit',
-        }}>
+        <div
+          style={{
+            position: 'absolute',
+            right: 14,
+            bottom: -14,
+            fontSize: 9,
+            color: counter >= MAX_LENGTH ? theme.danger : theme.textTertiary,
+            fontFamily: 'inherit',
+          }}
+        >
           {counter} / {MAX_LENGTH}
         </div>
       )}

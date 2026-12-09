@@ -17,9 +17,7 @@ const PUBLIC_ROUTES = [
 ];
 
 // Prefix-based public routes (e.g. invite lookup and decline)
-const PUBLIC_PREFIXES = [
-  '/api/invite/',
-];
+const PUBLIC_PREFIXES = ['/api/invite/'];
 
 function addCorsHeaders(response) {
   const res = new Response(response.body, response);
@@ -43,7 +41,8 @@ export async function onRequest(context) {
   // Public routes skip auth — both exact matches and prefix matches
   // Accept endpoints still require auth, so exclude /accept suffix from the prefix check.
   const isPublicExact = PUBLIC_ROUTES.includes(path);
-  const isPublicPrefix = PUBLIC_PREFIXES.some((p) => path.startsWith(p)) && !path.endsWith('/accept');
+  const isPublicPrefix =
+    PUBLIC_PREFIXES.some((p) => path.startsWith(p)) && !path.endsWith('/accept');
   const isPublic = isPublicExact || isPublicPrefix;
   if (!isPublic) {
     const auth = request.headers.get('Authorization') || '';

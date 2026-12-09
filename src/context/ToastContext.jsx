@@ -15,7 +15,9 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      {toast && <Toast key={toast.key} message={toast.message} type={toast.type} onClose={dismiss} />}
+      {toast && (
+        <Toast key={toast.key} message={toast.message} type={toast.type} onClose={dismiss} />
+      )}
     </ToastContext.Provider>
   );
 }

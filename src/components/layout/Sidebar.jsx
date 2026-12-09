@@ -1,13 +1,20 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useTheme } from '../../hooks/useTheme.js';
 import Tooltip from '../shared/Tooltip.jsx';
+import {
+  DashboardIcon,
+  ProjectsIcon,
+  SettingsIcon,
+  HelpIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from '../icons/index.jsx';
 
 const NAV_ITEMS = [
-  { to: '/dashboard', label: 'Dashboard', icon: '\u25A6' },
-  { to: '/projects', label: 'Projects', icon: '\u25CB' },
-  { to: '/analytics', label: 'Analytics', icon: '\u25B3' },
-  { to: '/settings', label: 'Settings', icon: '\u2699' },
-  { to: '/help', label: 'Help', icon: '?' },
+  { to: '/dashboard', label: 'Dashboard', icon: <DashboardIcon /> },
+  { to: '/projects', label: 'Projects', icon: <ProjectsIcon /> },
+  { to: '/settings', label: 'Settings', icon: <SettingsIcon /> },
+  { to: '/help', label: 'Help', icon: <HelpIcon /> },
 ];
 
 const COLLAPSED_WIDTH = 54;
@@ -56,8 +63,8 @@ export default function Sidebar({ collapsed, onToggle }) {
 
   const iconStyle = {
     width: 20,
-    textAlign: 'center',
-    fontSize: '14px',
+    display: 'flex',
+    justifyContent: 'center',
     flexShrink: 0,
   };
 
@@ -89,10 +96,16 @@ export default function Sidebar({ collapsed, onToggle }) {
           <Tooltip key={to} text={label}>
             {link}
           </Tooltip>
-        ) : link;
+        ) : (
+          link
+        );
       })}
-      <button style={toggleStyle} onClick={onToggle} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
-        {collapsed ? '\u276F' : '\u276E'}
+      <button
+        style={toggleStyle}
+        onClick={onToggle}
+        title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+      >
+        {collapsed ? <ChevronRightIcon /> : <ChevronLeftIcon />}
       </button>
     </aside>
   );

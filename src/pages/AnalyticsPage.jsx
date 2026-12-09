@@ -24,19 +24,30 @@ export default function AnalyticsPage() {
         ]);
         setStats(statsRes.data);
         setProjects(projRes.data || []);
-      } catch (err) { showToast?.(err?.message || 'Failed to load analytics'); }
+      } catch (err) {
+        showToast?.(err?.message || 'Failed to load analytics');
+      }
       setLoading(false);
     })();
   }, []);
 
-  if (loading) return (
-    <div style={{ padding: 32 }}>
-      <div className="skeleton" style={{ width: 200, height: 28, marginBottom: 20 }} />
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 16 }}>
-        {[1,2,3,4].map(i => <div key={i} className="skeleton" style={{ height: 100 }} />)}
+  if (loading)
+    return (
+      <div style={{ padding: 32 }}>
+        <div className="skeleton" style={{ width: 200, height: 28, marginBottom: 20 }} />
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+            gap: 16,
+          }}
+        >
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="skeleton" style={{ height: 100 }} />
+          ))}
+        </div>
       </div>
-    </div>
-  );
+    );
 
   const s = stats || {};
 
@@ -56,10 +67,26 @@ export default function AnalyticsPage() {
 
   return (
     <div style={{ padding: 32, maxWidth: 1200, margin: '0 auto' }}>
-      <h1 style={{ fontSize: theme.font.headingXl, fontWeight: 600, color: theme.textPrimary, marginBottom: 28 }}>Analytics</h1>
+      <h1
+        style={{
+          fontSize: theme.font.headingXl,
+          fontWeight: 600,
+          color: theme.textPrimary,
+          marginBottom: 28,
+        }}
+      >
+        Analytics
+      </h1>
 
       {/* Stats grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 16, marginBottom: 32 }}>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+          gap: 16,
+          marginBottom: 32,
+        }}
+      >
         {[
           { label: 'Total Tasks', value: s.total_tasks || 0, icon: '\ud83d\udccb' },
           { label: 'Completed', value: s.completed_tasks || 0, icon: '\u2705' },
@@ -68,46 +95,67 @@ export default function AnalyticsPage() {
           { label: 'Longest Streak', value: `${s.longest_streak || 0} days`, icon: '\ud83c\udfc6' },
           { label: 'Tasks This Week', value: s.tasks_this_week || 0, icon: '\ud83d\udcc5' },
         ].map((item, i) => (
-          <div key={i} style={{
-            padding: 24, borderRadius: theme.radius.lg, border: `0.5px solid ${theme.border}`,
-            background: theme.bgSecondary,
-          }}>
+          <div
+            key={i}
+            style={{
+              padding: 24,
+              borderRadius: theme.radius.lg,
+              border: `0.5px solid ${theme.border}`,
+              background: theme.bgSecondary,
+            }}
+          >
             <div style={{ fontSize: 24, marginBottom: 8 }}>{item.icon}</div>
-            <div style={{ fontSize: theme.font.headingLg, fontWeight: 600, color: theme.textPrimary }}>{item.value}</div>
-            <div style={{ fontSize: theme.font.bodySmall, color: theme.textTertiary, marginTop: 4 }}>{item.label}</div>
+            <div
+              style={{ fontSize: theme.font.headingLg, fontWeight: 600, color: theme.textPrimary }}
+            >
+              {item.value}
+            </div>
+            <div
+              style={{ fontSize: theme.font.bodySmall, color: theme.textTertiary, marginTop: 4 }}
+            >
+              {item.label}
+            </div>
           </div>
         ))}
       </div>
 
       {/* Streak highlight */}
-      <div style={{
-        ...cardStyle,
-        marginBottom: 20,
-        display: 'flex',
-        alignItems: 'center',
-        gap: 24,
-        flexWrap: 'wrap',
-      }}>
+      <div
+        style={{
+          ...cardStyle,
+          marginBottom: 20,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 24,
+          flexWrap: 'wrap',
+        }}
+      >
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <span style={{ fontSize: 36 }}>{'\ud83d\udd25'}</span>
           <div>
-            <div style={{ fontSize: theme.font.headingLg, fontWeight: 700, color: theme.textPrimary }}>
+            <div
+              style={{ fontSize: theme.font.headingLg, fontWeight: 700, color: theme.textPrimary }}
+            >
               {s.current_streak || 0} day streak
             </div>
-            <div style={{ fontSize: theme.font.bodySmall, color: theme.textTertiary, marginTop: 2 }}>
+            <div
+              style={{ fontSize: theme.font.bodySmall, color: theme.textTertiary, marginTop: 2 }}
+            >
               Keep completing tasks daily!
             </div>
           </div>
         </div>
-        <div style={{
-          marginLeft: 'auto',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8,
-          padding: '8px 16px',
-          borderRadius: theme.radius.md,
-          background: theme.accentBg,
-        }}>
+        <div
+          style={{
+            marginLeft: 'auto',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            padding: '8px 16px',
+            borderRadius: theme.radius.md,
+            background: theme.accentBg,
+          }}
+        >
           <span style={{ fontSize: 16 }}>{'\ud83c\udfc6'}</span>
           <span style={{ fontSize: theme.font.body, color: theme.accentText, fontWeight: 500 }}>
             Best: {s.longest_streak || 0} days
@@ -128,12 +176,14 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Two-column row: Priority Breakdown + Time Distribution */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
-        gap: 20,
-        marginBottom: 20,
-      }}>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+          gap: 20,
+          marginBottom: 20,
+        }}
+      >
         <div style={cardStyle}>
           <h2 style={sectionTitle}>Priority Breakdown</h2>
           <PriorityBreakdown

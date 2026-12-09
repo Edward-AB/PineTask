@@ -1,4 +1,5 @@
 import { isMember } from '../../_helpers/teams.js';
+import { forbidden, serverError } from '../../_helpers/http.js';
 
 // GET /api/teams/:id/tasks
 // Returns all tasks that are relevant to this team:
@@ -9,9 +10,10 @@ import { isMember } from '../../_helpers/teams.js';
 export async function onRequestGet({ env, data, params }) {
   try {
     const member = await isMember(env.DB, params.id, data.userId);
-    if (!member) return Response.json({ error: 'Not a member' }, { status: 403 });
+    if (!member) return forbidden('Not a member');
 
-    const rows = await env.DB.prepare(`
+    const rows = await env.DB.prepare(
+      `
       SELECT DISTINCT t.*,
              ta.id AS assignment_id, ta.team_id AS assignment_team_id, ta.assigned_to,
              u.username AS assignee_username, u.avatar_url AS assignee_avatar
@@ -21,10 +23,13 @@ export async function onRequestGet({ env, data, params }) {
       LEFT JOIN users u ON u.id = ta.assigned_to
       WHERE ta.id IS NOT NULL OR pta.id IS NOT NULL
       ORDER BY t.date ASC, t.created_at ASC
-    `).bind(params.id, params.id).all();
+    `,
+    )
+      .bind(params.id, params.id)
+      .all();
 
     return Response.json({ data: rows.results });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

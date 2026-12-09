@@ -4,7 +4,7 @@ export function computeColumns(tasks) {
   const cols = [];
   const taskCol = {};
 
-  sorted.forEach(task => {
+  sorted.forEach((task) => {
     let placed = false;
     for (let c = 0; c < cols.length; c++) {
       const last = cols[c][cols[c].length - 1];
@@ -22,12 +22,14 @@ export function computeColumns(tasks) {
   });
 
   const result = {};
-  sorted.forEach(task => {
+  sorted.forEach((task) => {
     const active = new Set([taskCol[task.id]]);
-    sorted.forEach(other => {
-      if (other.id !== task.id &&
-          other.slot < task.slot + task.duration &&
-          other.slot + other.duration > task.slot) {
+    sorted.forEach((other) => {
+      if (
+        other.id !== task.id &&
+        other.slot < task.slot + task.duration &&
+        other.slot + other.duration > task.slot
+      ) {
         active.add(taskCol[other.id]);
       }
     });

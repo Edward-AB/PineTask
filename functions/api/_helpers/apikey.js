@@ -42,9 +42,9 @@ export function prefixOf(key) {
 export async function findUserByApiKey(env, key) {
   if (!key || !key.startsWith(KEY_PREFIX)) return null;
   const hash = await hashApiKey(key);
-  const row = await env.DB.prepare(
-    'SELECT id, is_admin FROM users WHERE api_key_hash = ? LIMIT 1'
-  ).bind(hash).first();
+  const row = await env.DB.prepare('SELECT id, is_admin FROM users WHERE api_key_hash = ? LIMIT 1')
+    .bind(hash)
+    .first();
   if (!row) return null;
   return { userId: row.id, isAdmin: !!row.is_admin };
 }

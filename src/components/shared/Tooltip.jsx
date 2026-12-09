@@ -41,13 +41,7 @@ export default function Tooltip({ text, children }) {
   };
 
   return (
-    <span
-      style={wrapperStyle}
-      onMouseEnter={show}
-      onMouseLeave={hide}
-      onFocus={show}
-      onBlur={hide}
-    >
+    <span style={wrapperStyle} onMouseEnter={show} onMouseLeave={hide} onFocus={show} onBlur={hide}>
       {children}
       {text && <span style={tipStyle}>{text}</span>}
     </span>

@@ -1,10 +1,21 @@
 import { useState } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
 import { dateKey } from '../../utils/dates.js';
+import { ChevronLeftIcon, ChevronRightIcon } from '../icons/index.jsx';
 
 const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ];
 
 export default function MonthCalendar({ date, onDateChange, tasks, deadlines }) {
@@ -61,7 +72,14 @@ export default function MonthCalendar({ date, onDateChange, tasks, deadlines }) 
   return (
     <div>
       {/* Navigation header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: 8,
+        }}
+      >
         <button
           onClick={() => setViewDate(new Date(vYear, vMonth - 1, 1))}
           style={{
@@ -74,7 +92,9 @@ export default function MonthCalendar({ date, onDateChange, tasks, deadlines }) 
             fontSize: 12,
             fontFamily: 'inherit',
           }}
-        >{'\u2039'}</button>
+        >
+          <ChevronLeftIcon />
+        </button>
         <span style={{ fontSize: 12, fontWeight: 500, color: theme.textSecondary }}>
           {MONTH_NAMES[vMonth]} {vYear}
         </span>
@@ -90,13 +110,27 @@ export default function MonthCalendar({ date, onDateChange, tasks, deadlines }) 
             fontSize: 12,
             fontFamily: 'inherit',
           }}
-        >{'\u203A'}</button>
+        >
+          <ChevronRightIcon />
+        </button>
       </div>
 
       {/* Day-of-week headers */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 1, marginBottom: 3 }}>
+      <div
+        style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 1, marginBottom: 3 }}
+      >
         {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
-          <div key={i} style={{ textAlign: 'center', fontSize: 10, color: theme.textTertiary, padding: '2px 0' }}>{d}</div>
+          <div
+            key={i}
+            style={{
+              textAlign: 'center',
+              fontSize: 10,
+              color: theme.textTertiary,
+              padding: '2px 0',
+            }}
+          >
+            {d}
+          </div>
         ))}
       </div>
 
@@ -109,7 +143,7 @@ export default function MonthCalendar({ date, onDateChange, tasks, deadlines }) 
           const dayTasks = tasksByDate[key] || [];
           const cnt = dayTasks.length;
           const doneCount = dayTasks.filter((t) => t.done).length;
-          const hasDeadline = (deadlines || []).some((dl) => (dl.date || dl.due_date) === key);
+          const hasDeadline = (deadlines || []).some((dl) => dl.dueDate === key);
 
           return (
             <button
@@ -118,7 +152,9 @@ export default function MonthCalendar({ date, onDateChange, tasks, deadlines }) 
               style={{
                 padding: '4px 2px',
                 borderRadius: 7,
-                border: isSel ? `1.5px solid ${theme.selectedDayBorder}` : '0.5px solid transparent',
+                border: isSel
+                  ? `1.5px solid ${theme.selectedDayBorder}`
+                  : '0.5px solid transparent',
                 background: isSel ? theme.selectedDay : isToday ? theme.todayDayBg : 'transparent',
                 cursor: 'pointer',
                 textAlign: 'center',
@@ -127,29 +163,39 @@ export default function MonthCalendar({ date, onDateChange, tasks, deadlines }) 
                 fontFamily: 'inherit',
               }}
             >
-              <div style={{
-                fontSize: 11,
-                fontWeight: isSel ? 500 : 400,
-                color: isSel ? theme.selectedDayText : isToday ? theme.textPrimary : theme.textSecondary,
-              }}>
+              <div
+                style={{
+                  fontSize: 11,
+                  fontWeight: isSel ? 500 : 400,
+                  color: isSel
+                    ? theme.selectedDayText
+                    : isToday
+                      ? theme.textPrimary
+                      : theme.textSecondary,
+                }}
+              >
                 {cell.d.getDate()}
               </div>
               <div style={{ display: 'flex', justifyContent: 'center', gap: 2, marginTop: 1 }}>
                 {cnt > 0 && (
-                  <div style={{
-                    width: 4,
-                    height: 4,
-                    borderRadius: '50%',
-                    background: doneCount === cnt ? theme.accent : theme.accentBorder,
-                  }} />
+                  <div
+                    style={{
+                      width: 4,
+                      height: 4,
+                      borderRadius: '50%',
+                      background: doneCount === cnt ? theme.accent : theme.accentBorder,
+                    }}
+                  />
                 )}
                 {hasDeadline && (
-                  <div style={{
-                    width: 4,
-                    height: 4,
-                    borderRadius: '50%',
-                    background: '#E24B4A',
-                  }} />
+                  <div
+                    style={{
+                      width: 4,
+                      height: 4,
+                      borderRadius: '50%',
+                      background: theme.dotDeadline,
+                    }}
+                  />
                 )}
               </div>
             </button>

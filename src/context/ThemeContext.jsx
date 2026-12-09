@@ -1,8 +1,10 @@
-import { createContext, useState, useEffect, useCallback } from 'react';
+import { createContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { forest, dark } from '../styles/theme.js';
-import { THEME_KEY } from '../constants';
+import { THEME_KEY } from '../constants/index.js';
 
 export const ThemeContext = createContext();
+
+const THEME_FADE_MS = 350;
 
 /** Inject theme tokens as CSS custom properties on <html> */
 function applyThemeVars(theme) {
@@ -29,6 +31,8 @@ function applyThemeVars(theme) {
   root.style.setProperty('--header-text', theme.headerText);
   root.style.setProperty('--danger', theme.danger);
   root.style.setProperty('--success', theme.success);
+  root.style.setProperty('--skeleton-from', theme.skeletonFrom);
+  root.style.setProperty('--skeleton-to', theme.skeletonTo);
 }
 
 export function ThemeProvider({ children }) {
@@ -36,6 +40,7 @@ export function ThemeProvider({ children }) {
     return localStorage.getItem(THEME_KEY) || 'forest';
   });
 
+  const fadeTimer = useRef(null);
   const theme = themeMode === 'dark' ? dark : forest;
 
   useEffect(() => {
@@ -44,12 +49,16 @@ export function ThemeProvider({ children }) {
   }, [themeMode, theme]);
 
   const toggleTheme = useCallback(() => {
-    setThemeMode(m => m === 'forest' ? 'dark' : 'forest');
+    // Fade colours only while switching (see `html.theme-fading` in globals.css).
+    const root = document.documentElement;
+    root.classList.add('theme-fading');
+    clearTimeout(fadeTimer.current);
+    fadeTimer.current = setTimeout(() => root.classList.remove('theme-fading'), THEME_FADE_MS);
+    setThemeMode((m) => (m === 'forest' ? 'dark' : 'forest'));
   }, []);
 
-  return (
-    <ThemeContext.Provider value={{ theme, themeMode, toggleTheme }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  // A stable value, so theme consumers only re-render when the theme changes.
+  const value = useMemo(() => ({ theme, themeMode, toggleTheme }), [theme, themeMode, toggleTheme]);
+
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

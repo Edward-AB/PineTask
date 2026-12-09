@@ -1,9 +1,12 @@
+import { serverError } from '../_helpers/http.js';
+
 // GET /api/messages/contacts — list of all team-mates the user can message,
 // grouped by team.
 
 export async function onRequestGet({ env, data }) {
   try {
-    const rows = await env.DB.prepare(`
+    const rows = await env.DB.prepare(
+      `
       SELECT t.id AS team_id, t.name AS team_name, t.color AS team_color,
              u.id AS user_id, u.username, u.avatar_url, tm.role
       FROM team_members me
@@ -12,7 +15,10 @@ export async function onRequestGet({ env, data }) {
       JOIN users u ON u.id = tm.user_id
       WHERE me.user_id = ? AND tm.user_id != ?
       ORDER BY t.name ASC, u.username ASC
-    `).bind(data.userId, data.userId).all();
+    `,
+    )
+      .bind(data.userId, data.userId)
+      .all();
 
     const teams = new Map();
     for (const r of rows.results) {
@@ -34,6 +40,6 @@ export async function onRequestGet({ env, data }) {
 
     return Response.json({ data: Array.from(teams.values()) });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

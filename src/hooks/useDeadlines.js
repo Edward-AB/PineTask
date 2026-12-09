@@ -1,43 +1,85 @@
-import { useState, useCallback } from 'react';
-import { apiGet, apiPost, apiPatch, apiDelete } from '../api/client.js';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import * as deadlinesApi from '../api/deadlines.js';
+import { createCache } from '../api/cache.js';
+import { useToast } from './useToast.js';
 
+const cache = createCache();
+const KEY = 'all';
+const byDueDate = (a, b) => (a.dueDate || '').localeCompare(b.dueDate || '');
+
+/** The user's deadlines. Mutations update local state; nothing triggers a full refetch. */
 export default function useDeadlines() {
-  const [deadlines, setDeadlines] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const { showToast } = useToast();
+  const [deadlines, setDeadlines] = useState(() => cache.get(KEY) || []);
+  const [loading, setLoading] = useState(() => !cache.has(KEY));
+  const listRef = useRef(deadlines);
 
-  const fetchDeadlines = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await apiGet('/api/deadlines');
-      setDeadlines(res.data);
-    } finally {
-      setLoading(false);
-    }
+  const apply = useCallback((updater) => {
+    const next = [...updater(listRef.current)].sort(byDueDate);
+    listRef.current = next;
+    cache.set(KEY, next);
+    setDeadlines(next);
   }, []);
 
-  const addDeadline = useCallback(async (dl) => {
-    const res = await apiPost('/api/deadlines', dl);
-    setDeadlines((prev) => [...prev, res.data]);
-    return res.data;
-  }, []);
+  useEffect(() => {
+    let cancelled = false;
+    deadlinesApi
+      .listDeadlines()
+      .then((list) => !cancelled && apply(() => list))
+      .catch(() => !cancelled && showToast('Could not load your deadlines.', 'error'))
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
+    };
+  }, [apply, showToast]);
 
-  const updateDeadline = useCallback(async (id, updates) => {
-    const res = await apiPatch(`/api/deadlines/${id}`, updates);
-    setDeadlines((prev) => prev.map((d) => (d.id === id ? res.data : d)));
-    return res.data;
-  }, []);
+  /** Not optimistic: tasks link to the real id, so wait for the server to assign it. */
+  const add = useCallback(
+    async (deadline) => {
+      try {
+        const saved = await deadlinesApi.createDeadline(deadline);
+        apply((list) => [...list, saved]);
+        return saved;
+      } catch (err) {
+        showToast(err?.message || `Could not add "${deadline.title}".`, 'error');
+        return null;
+      }
+    },
+    [apply, showToast],
+  );
 
-  const deleteDeadline = useCallback(async (id) => {
-    await apiDelete(`/api/deadlines/${id}`);
-    setDeadlines((prev) => prev.filter((d) => d.id !== id));
-  }, []);
+  const update = useCallback(
+    async (id, changes) => {
+      const before = listRef.current.find((d) => d.id === id);
+      if (!before) return;
+      apply((list) => list.map((d) => (d.id === id ? { ...d, ...changes } : d)));
+      try {
+        const saved = await deadlinesApi.updateDeadline(id, changes);
+        apply((list) => list.map((d) => (d.id === id ? saved : d)));
+      } catch (err) {
+        apply((list) => list.map((d) => (d.id === id ? before : d)));
+        showToast(`Could not save "${before.title}". Your change was undone.`, 'error');
+      }
+    },
+    [apply, showToast],
+  );
 
-  return {
-    deadlines,
-    loading,
-    fetchDeadlines,
-    addDeadline,
-    updateDeadline,
-    deleteDeadline,
-  };
+  const remove = useCallback(
+    async (id) => {
+      const before = listRef.current.find((d) => d.id === id);
+      if (!before) return false;
+      apply((list) => list.filter((d) => d.id !== id));
+      try {
+        await deadlinesApi.deleteDeadline(id);
+        return true;
+      } catch (err) {
+        apply((list) => [...list, before]);
+        showToast(`Could not delete "${before.title}".`, 'error');
+        return false;
+      }
+    },
+    [apply, showToast],
+  );
+
+  return { deadlines, loading, add, update, remove };
 }

@@ -2,6 +2,52 @@
 
 All notable changes to PineTask are documented in this file.
 
+## Unreleased: code cleanup and polish
+
+### Fixed
+
+- **15-minute tasks** can be ticked, dragged and resized in the Day Schedule on the first try (A1).
+- **Schedule pills** are one vertically centred row again, as in v1, at every duration and when side by side (A2).
+- **Colour, priority and deadline now stick** after adding a task, and **every field can be edited** afterwards: name, colour, priority, duration, deadline and project (A3 / B2). A failed save reverts with a toast.
+- A task is the **same colour in the list and the schedule** (a linked deadline's colour wins in both).
+- **Resizing a task sends one request** instead of one per pixel moved, so the final duration is always right.
+- **Deadlines**: the start date is required, defaults to today and cannot be after the due date. The old inline form silently failed when no start date was given. "Due today" is correct before noon.
+- **Font preference** applies on every page from the moment the app starts, not only after opening Settings.
+- **Dark mode**: the Week / Month toggle and the week-strip day cells are readable.
+- **Day notes** autosave after a pause and no longer follow you to the next day if you switch date mid-edit.
+- Blocked times now draw in the schedule (they read fields that did not exist). The week strip shows task dots for every day of the week.
+- Failed requests show a toast instead of failing silently, across the dashboard, teams, projects and scheduling.
+
+### Changed
+
+- **Completed tasks move to the bottom** of Unscheduled and Scheduled with a soft animation.
+- Add Task keeps the selected deadline and project for the next task and says so.
+- Design rules restored: 14px SVG rounded-square checkbox, pill-shaped colour swatches that fill the column and do not shift, SVG icons instead of text glyphs, warm shimmer skeleton, cream toasts, 200ms modals, app-styled confirmation dialogs.
+- Analytics is hidden from the top bar and sidebar for now; the page and its code remain at `/analytics`.
+- Signing in no longer bounces back to the login page, and a wrong password shows "Invalid email or password" instead of reloading.
+- Dark theme reworked: warm charcoal backgrounds and softer task, deadline and priority colours in the same hues as the light theme.
+- Tickboxes have a white background and are 12px inside schedule pills so they clear the pill border.
+- Fireworks only fire when you tick off the last task of a day, not every time a completed day is opened.
+
+### Performance
+
+- Removed the 300ms transition on every element; hovers take 150ms and the light/dark fade is kept.
+- Pages other than the landing page and dashboard load on demand, with prefetch on hover. Main bundle 425 kB to 303 kB (114.5 to 92.5 kB gzipped).
+- Logos are 12 kB WebP files instead of 112 to 119 kB PNGs.
+- Returning to the dashboard paints instantly from memory and refreshes in the background.
+- Deadline add, edit and delete no longer refetch the whole dashboard (6 requests each).
+- `prefers-reduced-motion` is respected.
+
+### Internal
+
+- One data layer (`src/api/` + mappers) and one frontend shape (camelCase); optimistic hooks with rollback.
+- `DashboardPage` reduced from 491 lines of handlers to hooks plus layout; the Day Schedule is split into grid, pill and a drag/resize hook.
+- Shared `Checkbox`, `PriorityTag`, `TaskColorSwatches`, `Card`, `SectionLabel`, icons module, one drag helper, one colour resolver.
+- Dead code removed; half-built features parked in `src/_parked/`.
+- ESLint, Prettier and Vitest added (`npm run lint`, `npm run format`, `npm test`); 34 unit tests.
+- Shared JSON response helpers for the API handlers.
+- `.claude/settings.local.json` is no longer tracked.
+
 ## [2.0.0] — 2026-04-11
 
 ### Added

@@ -16,7 +16,14 @@ export default function ConfirmDialog({
   return (
     <Modal open={open} onClose={onCancel} title={title} width={420}>
       {message && (
-        <p style={{ color: theme.textSecondary, fontSize: theme.font.body, lineHeight: 1.6, margin: '0 0 20px' }}>
+        <p
+          style={{
+            color: theme.textSecondary,
+            fontSize: theme.font.body,
+            lineHeight: 1.6,
+            margin: '0 0 20px',
+          }}
+        >
           {message}
         </p>
       )}

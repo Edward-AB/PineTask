@@ -18,10 +18,16 @@ export default function PriorityBreakdown({ high = 0, medium = 0, low = 0, none 
 
   if (total === 0) {
     return (
-      <div style={{
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: 32, color: theme.textTertiary, fontSize: theme.font.body,
-      }}>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: 32,
+          color: theme.textTertiary,
+          fontSize: theme.font.body,
+        }}
+      >
         No tasks
       </div>
     );
@@ -32,13 +38,15 @@ export default function PriorityBreakdown({ high = 0, medium = 0, low = 0, none 
   return (
     <div>
       {/* Stacked bar */}
-      <div style={{
-        display: 'flex',
-        height: barH,
-        borderRadius: theme.radius.md,
-        overflow: 'hidden',
-        background: theme.bgTertiary,
-      }}>
+      <div
+        style={{
+          display: 'flex',
+          height: barH,
+          borderRadius: theme.radius.md,
+          overflow: 'hidden',
+          background: theme.bgTertiary,
+        }}
+      >
         {segments.map((seg) => {
           if (seg.count === 0) return null;
           const pct = (seg.count / total) * 100;
@@ -58,13 +66,15 @@ export default function PriorityBreakdown({ high = 0, medium = 0, low = 0, none 
               }}
             >
               {pct > 12 && (
-                <span style={{
-                  fontSize: theme.font.label,
-                  color: '#fff',
-                  fontWeight: 600,
-                  textShadow: '0 1px 2px rgba(0,0,0,0.3)',
-                  whiteSpace: 'nowrap',
-                }}>
+                <span
+                  style={{
+                    fontSize: theme.font.label,
+                    color: theme.onAccent,
+                    fontWeight: 600,
+                    textShadow: '0 1px 2px rgba(0,0,0,0.3)',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
                   {Math.round(pct)}%
                 </span>
               )}
@@ -74,29 +84,38 @@ export default function PriorityBreakdown({ high = 0, medium = 0, low = 0, none 
       </div>
 
       {/* Legend */}
-      <div style={{
-        display: 'flex',
-        gap: 20,
-        flexWrap: 'wrap',
-        marginTop: 16,
-      }}>
+      <div
+        style={{
+          display: 'flex',
+          gap: 20,
+          flexWrap: 'wrap',
+          marginTop: 16,
+        }}
+      >
         {segments.map((seg) => (
-          <div key={seg.label} style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-          }}>
-            <span style={{
-              width: 10,
-              height: 10,
-              borderRadius: 2,
-              background: seg.color,
-              flexShrink: 0,
-            }} />
-            <span style={{
-              fontSize: theme.font.body,
-              color: theme.textSecondary,
-            }}>
+          <div
+            key={seg.label}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+            }}
+          >
+            <span
+              style={{
+                width: 10,
+                height: 10,
+                borderRadius: 2,
+                background: seg.color,
+                flexShrink: 0,
+              }}
+            />
+            <span
+              style={{
+                fontSize: theme.font.body,
+                color: theme.textSecondary,
+              }}
+            >
               {seg.label}: {seg.count}
             </span>
           </div>

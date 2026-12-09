@@ -1,8 +1,12 @@
 /** Format a Date to YYYY-MM-DD */
 export function dateKey(d) {
-  return d.getFullYear() + '-' +
-    String(d.getMonth() + 1).padStart(2, '0') + '-' +
-    String(d.getDate()).padStart(2, '0');
+  return (
+    d.getFullYear() +
+    '-' +
+    String(d.getMonth() + 1).padStart(2, '0') +
+    '-' +
+    String(d.getDate()).padStart(2, '0')
+  );
 }
 
 /** Today's date key */
@@ -10,16 +14,23 @@ export function todayKey() {
   return dateKey(new Date());
 }
 
-/** Days until a date string (YYYY-MM-DD). Negative = overdue */
+/**
+ * Whole calendar days from today until a date string (YYYY-MM-DD).
+ * 0 = today, negative = overdue. The time of day never changes the answer.
+ */
 export function daysUntil(str) {
   if (!str) return null;
-  return Math.ceil((new Date(str + 'T12:00:00') - new Date()) / 86400000);
+  const noon = (key) => new Date(key + 'T12:00:00');
+  return Math.round((noon(str) - noon(todayKey())) / 86400000);
 }
 
 /** Format date for display: "Monday, 7 April 2026" */
 export function formatDate(d) {
   return d.toLocaleDateString('en-GB', {
-    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
   });
 }
 
@@ -27,7 +38,9 @@ export function formatDate(d) {
 export function formatShortDate(str) {
   if (!str) return '';
   return new Date(str + 'T12:00:00').toLocaleDateString('en-GB', {
-    day: 'numeric', month: 'short', year: 'numeric',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
   });
 }
 

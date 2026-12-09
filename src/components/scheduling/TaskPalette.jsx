@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
+import { useToast } from '../../hooks/useToast.js';
 import { apiGet, apiPost } from '../../api/client.js';
 
 export default function TaskPalette({ teamId, currentDate, onTaskCreated }) {
   const { theme } = useTheme();
+  const { showToast } = useToast();
   const [unassigned, setUnassigned] = useState([]);
   const [text, setText] = useState('');
   const [priority, setPriority] = useState('none');
@@ -16,9 +18,13 @@ export default function TaskPalette({ teamId, currentDate, onTaskCreated }) {
       const all = res?.data || [];
       const un = all.filter((t) => t.slot == null);
       setUnassigned(un);
-    } catch {}
+    } catch {
+      showToast("Could not load the team's tasks.", 'error');
+    }
   };
-  useEffect(() => { load(); }, [teamId]);
+  useEffect(() => {
+    load();
+  }, [teamId]);
 
   const handleCreate = async (e) => {
     e.preventDefault();
@@ -34,42 +40,76 @@ export default function TaskPalette({ teamId, currentDate, onTaskCreated }) {
       if (task?.id) {
         await apiPost(`/api/tasks/${task.id}/assign`, { teamId });
       }
-      setText(''); setPriority('none'); setDuration(2);
+      setText('');
+      setPriority('none');
+      setDuration(2);
       load();
       onTaskCreated?.(task);
-    } catch {}
+    } catch {
+      showToast('Could not assign the task.', 'error');
+    }
   };
 
   const inputStyle = {
-    fontFamily: 'inherit', fontSize: 12,
-    padding: '6px 9px', borderRadius: 7,
+    fontFamily: 'inherit',
+    fontSize: 12,
+    padding: '6px 9px',
+    borderRadius: 7,
     border: `0.5px solid ${theme.border}`,
-    background: theme.surface, color: theme.textPrimary,
-    outline: 'none', width: '100%',
+    background: theme.surface,
+    color: theme.textPrimary,
+    outline: 'none',
+    width: '100%',
   };
 
   return (
-    <div style={{
-      width: 250, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 12,
-    }}>
+    <div
+      style={{
+        width: 250,
+        flexShrink: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 12,
+      }}
+    >
       {/* Unassigned tasks */}
-      <div style={{
-        background: theme.bgSecondary, border: `0.5px solid ${theme.border}`,
-        borderRadius: 14, padding: 14,
-      }}>
-        <div style={{
-          fontSize: 10, fontWeight: 500, color: theme.textTertiary,
-          letterSpacing: '0.08em', textTransform: 'uppercase',
-          marginBottom: 8,
-        }}>Unassigned ({unassigned.length})</div>
+      <div
+        style={{
+          background: theme.bgSecondary,
+          border: `0.5px solid ${theme.border}`,
+          borderRadius: 14,
+          padding: 14,
+        }}
+      >
+        <div
+          style={{
+            fontSize: 10,
+            fontWeight: 500,
+            color: theme.textTertiary,
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+            marginBottom: 8,
+          }}
+        >
+          Unassigned ({unassigned.length})
+        </div>
         {unassigned.length === 0 ? (
           <div style={{ fontSize: 11, color: theme.textTertiary, padding: '6px 0' }}>
             All team tasks are scheduled
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 260, overflowY: 'auto' }}>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 4,
+              maxHeight: 260,
+              overflowY: 'auto',
+            }}
+          >
             {unassigned.map((t) => (
-              <div key={t.id}
+              <div
+                key={t.id}
                 draggable
                 onDragStart={(e) => {
                   e.dataTransfer.setData('text/plain', t.id);
@@ -78,14 +118,26 @@ export default function TaskPalette({ teamId, currentDate, onTaskCreated }) {
                 style={{
                   background: theme.surface,
                   border: `0.5px solid ${theme.borderLight}`,
-                  borderRadius: 7, padding: '6px 8px',
-                  fontSize: 11, color: theme.textPrimary,
-                  cursor: 'grab', display: 'flex', alignItems: 'center', gap: 6,
+                  borderRadius: 7,
+                  padding: '6px 8px',
+                  fontSize: 11,
+                  color: theme.textPrimary,
+                  cursor: 'grab',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
                 }}
               >
-                <span style={{
-                  overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1,
-                }}>{t.text}</span>
+                <span
+                  style={{
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    flex: 1,
+                  }}
+                >
+                  {t.text}
+                </span>
                 <span style={{ fontSize: 9, color: theme.textTertiary }}>
                   {(t.duration || 2) * 15}m
                 </span>
@@ -96,14 +148,29 @@ export default function TaskPalette({ teamId, currentDate, onTaskCreated }) {
       </div>
 
       {/* Quick create */}
-      <form onSubmit={handleCreate} style={{
-        background: theme.bgSecondary, border: `0.5px solid ${theme.border}`,
-        borderRadius: 14, padding: 14, display: 'flex', flexDirection: 'column', gap: 8,
-      }}>
-        <div style={{
-          fontSize: 10, fontWeight: 500, color: theme.textTertiary,
-          letterSpacing: '0.08em', textTransform: 'uppercase',
-        }}>Quick create</div>
+      <form
+        onSubmit={handleCreate}
+        style={{
+          background: theme.bgSecondary,
+          border: `0.5px solid ${theme.border}`,
+          borderRadius: 14,
+          padding: 14,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 8,
+        }}
+      >
+        <div
+          style={{
+            fontSize: 10,
+            fontWeight: 500,
+            color: theme.textTertiary,
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+          }}
+        >
+          Quick create
+        </div>
         <input
           placeholder="Task text"
           value={text}
@@ -111,28 +178,44 @@ export default function TaskPalette({ teamId, currentDate, onTaskCreated }) {
           style={inputStyle}
         />
         <div style={{ display: 'flex', gap: 6 }}>
-          <select value={priority} onChange={(e) => setPriority(e.target.value)}
-            style={{ ...inputStyle, flex: 1 }}>
+          <select
+            value={priority}
+            onChange={(e) => setPriority(e.target.value)}
+            style={{ ...inputStyle, flex: 1 }}
+          >
             <option value="none">No priority</option>
             <option value="low">Low</option>
             <option value="medium">Medium</option>
             <option value="high">High</option>
           </select>
-          <select value={duration} onChange={(e) => setDuration(Number(e.target.value))}
-            style={{ ...inputStyle, width: 80 }}>
+          <select
+            value={duration}
+            onChange={(e) => setDuration(Number(e.target.value))}
+            style={{ ...inputStyle, width: 80 }}
+          >
             <option value={1}>15m</option>
             <option value={2}>30m</option>
             <option value={4}>1h</option>
             <option value={8}>2h</option>
           </select>
         </div>
-        <button type="submit" disabled={!text.trim()} style={{
-          background: theme.accentBtn, color: theme.accentBtnText,
-          border: 'none', borderRadius: 8, padding: '7px 0',
-          fontSize: 12, fontWeight: 500,
-          cursor: text.trim() ? 'pointer' : 'not-allowed',
-          opacity: text.trim() ? 1 : 0.6,
-        }}>Create task</button>
+        <button
+          type="submit"
+          disabled={!text.trim()}
+          style={{
+            background: theme.accentBtn,
+            color: theme.accentBtnText,
+            border: 'none',
+            borderRadius: 8,
+            padding: '7px 0',
+            fontSize: 12,
+            fontWeight: 500,
+            cursor: text.trim() ? 'pointer' : 'not-allowed',
+            opacity: text.trim() ? 1 : 0.6,
+          }}
+        >
+          Create task
+        </button>
       </form>
     </div>
   );

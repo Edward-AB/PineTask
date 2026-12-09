@@ -1,29 +1,24 @@
-import { useState } from 'react';
+import { forwardRef } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
 
-export default function Card({ children, style, hover = false, ...rest }) {
+/** The dashboard card shell: cream background, hairline border, 14px radius. */
+const Card = forwardRef(function Card({ children, style, padding = 16, ...rest }, ref) {
   const { theme } = useTheme();
-  const [hovered, setHovered] = useState(false);
-
-  const cardStyle = {
-    background: theme.surface,
-    border: `1px solid ${theme.border}`,
-    borderRadius: theme.radius.lg,
-    padding: '20px',
-    transition: `box-shadow ${theme.transition}, transform ${theme.transition}`,
-    boxShadow: hover && hovered ? theme.shadow.md : 'none',
-    transform: hover && hovered ? 'translateY(-2px)' : 'none',
-    ...style,
-  };
-
   return (
     <div
-      style={cardStyle}
-      onMouseEnter={hover ? () => setHovered(true) : undefined}
-      onMouseLeave={hover ? () => setHovered(false) : undefined}
+      ref={ref}
+      style={{
+        background: theme.bgSecondary,
+        border: `0.5px solid ${theme.border}`,
+        borderRadius: theme.radius.md,
+        padding,
+        ...style,
+      }}
       {...rest}
     >
       {children}
     </div>
   );
-}
+});
+
+export default Card;

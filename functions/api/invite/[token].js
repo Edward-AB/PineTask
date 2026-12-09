@@ -1,9 +1,12 @@
+import { notFound, serverError } from '../_helpers/http.js';
+
 // GET /api/invite/:token — inspect an invitation (public, no auth)
 // POST /api/invite/:token/decline handled in decline.js
 
 export async function onRequestGet({ env, params }) {
   try {
-    const inv = await env.DB.prepare(`
+    const inv = await env.DB.prepare(
+      `
       SELECT i.id, i.team_id, i.invitee_email, i.status, i.expires_at, i.invited_by,
              u.username AS invited_by_username,
              t.name AS team_name, t.description AS team_description, t.color AS team_color,
@@ -12,15 +15,19 @@ export async function onRequestGet({ env, params }) {
       LEFT JOIN users u ON u.id = i.invited_by
       LEFT JOIN teams t ON t.id = i.team_id
       WHERE i.token = ?
-    `).bind(params.token).first();
+    `,
+    )
+      .bind(params.token)
+      .first();
 
-    if (!inv) return Response.json({ error: 'Invitation not found' }, { status: 404 });
+    if (!inv) return notFound('Invitation not found');
 
     let status = inv.status;
     if (status === 'pending' && inv.expires_at < Date.now()) {
       status = 'expired';
       await env.DB.prepare("UPDATE team_invitations SET status = 'expired' WHERE id = ?")
-        .bind(inv.id).run();
+        .bind(inv.id)
+        .run();
     }
 
     return Response.json({
@@ -39,6 +46,6 @@ export async function onRequestGet({ env, params }) {
       },
     });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

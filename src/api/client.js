@@ -1,14 +1,17 @@
-import { TOKEN_KEY } from '../constants';
+import { TOKEN_KEY } from '../constants/index.js';
+import { clearAllCaches } from './cache.js';
 
 function getToken() {
   return localStorage.getItem(TOKEN_KEY);
 }
 
 export function setToken(t) {
+  clearAllCaches();
   localStorage.setItem(TOKEN_KEY, t);
 }
 
 export function clearToken() {
+  clearAllCaches();
   localStorage.removeItem(TOKEN_KEY);
 }
 
@@ -17,9 +20,7 @@ export function getUsernameFromToken() {
   try {
     const token = getToken();
     if (!token) return null;
-    const payload = JSON.parse(
-      atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))
-    );
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
     return payload.username || null;
   } catch {
     return null;
@@ -31,9 +32,7 @@ export function getUserIdFromToken() {
   try {
     const token = getToken();
     if (!token) return null;
-    const payload = JSON.parse(
-      atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))
-    );
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
     return payload.userId || null;
   } catch {
     return null;
@@ -51,7 +50,9 @@ export async function api(path, opts = {}) {
 
   const res = await fetch(path, { ...opts, headers });
 
-  if (res.status === 401) {
+  // A 401 from the sign-in and sign-up forms means "wrong details", not an expired
+  // session, so let the form show its own error instead of reloading the page.
+  if (res.status === 401 && !path.startsWith('/api/auth/')) {
     clearToken();
     window.location.href = '/login';
     throw new Error('Unauthorized');

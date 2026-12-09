@@ -83,7 +83,7 @@ export default function OverviewCard({ tasks, embedded }) {
   const fillStyle = {
     width: `${pct}%`,
     height: '100%',
-    background: '#2D9B6F',
+    background: theme.check,
     borderRadius: 4,
     transition: 'width 0.4s ease',
   };
@@ -94,15 +94,17 @@ export default function OverviewCard({ tasks, embedded }) {
       <div style={chartRowStyle}>
         <PieChart segments={segments} size={108} centerCount={total} />
         <div style={legendStyle}>
-          {segments.filter((s) => s.value > 0).map((s) => (
-            <div key={s.label} style={legendItem}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                <span style={legendDot(s.color)} />
-                {s.label}
-              </span>
-              <span style={{ fontWeight: 500, color: theme.textPrimary }}>{s.value}</span>
-            </div>
-          ))}
+          {segments
+            .filter((s) => s.value > 0)
+            .map((s) => (
+              <div key={s.label} style={legendItem}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                  <span style={legendDot(s.color)} />
+                  {s.label}
+                </span>
+                <span style={{ fontWeight: 500, color: theme.textPrimary }}>{s.value}</span>
+              </div>
+            ))}
           <div style={trackStyle}>
             <div style={fillStyle} />
           </div>
@@ -115,9 +117,5 @@ export default function OverviewCard({ tasks, embedded }) {
 
   if (embedded) return content;
 
-  return (
-    <div style={cardStyle}>
-      {content}
-    </div>
-  );
+  return <div style={cardStyle}>{content}</div>;
 }

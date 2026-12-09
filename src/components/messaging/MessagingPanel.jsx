@@ -5,16 +5,21 @@ import { useAuth } from '../../hooks/useAuth.js';
 import ContactSidebar from './ContactSidebar.jsx';
 import ConversationList from './ConversationList.jsx';
 import ChatView from './ChatView.jsx';
+import { CloseIcon } from '../icons/index.jsx';
 
 export default function MessagingPanel() {
   const { theme } = useTheme();
   const { user } = useAuth();
   const {
-    panelOpen, closePanel,
+    panelOpen,
+    closePanel,
     conversations,
     activeConversationId,
-    messages, loading,
-    sendMessage, retrySend, loadMore,
+    messages,
+    loading,
+    sendMessage,
+    retrySend,
+    loadMore,
   } = useMessaging();
 
   const [showList, setShowList] = useState(true);
@@ -58,7 +63,9 @@ export default function MessagingPanel() {
         aria-hidden={!panelOpen}
         style={{
           position: 'fixed',
-          top: 0, right: 0, bottom: 0,
+          top: 0,
+          right: 0,
+          bottom: 0,
           width: 'min(max(380px, 35vw), 480px)',
           background: theme.bg,
           borderLeft: `0.5px solid ${theme.border}`,
@@ -66,36 +73,64 @@ export default function MessagingPanel() {
           transform: panelOpen ? 'translateX(0)' : 'translateX(100%)',
           transition: 'transform 250ms ease',
           zIndex: 999,
-          display: 'flex', flexDirection: 'column',
+          display: 'flex',
+          flexDirection: 'column',
         }}
       >
         {/* Panel header */}
-        <div style={{
-          display: 'flex', alignItems: 'center', gap: 8,
-          padding: '12px 14px',
-          borderBottom: `0.5px solid ${theme.border}`,
-          background: theme.bg,
-        }}>
-          <span style={{
-            fontSize: 14, fontWeight: 600, color: theme.textPrimary,
-            flex: 1,
-          }}>Messages</span>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            padding: '12px 14px',
+            borderBottom: `0.5px solid ${theme.border}`,
+            background: theme.bg,
+          }}
+        >
+          <span
+            style={{
+              fontSize: 14,
+              fontWeight: 600,
+              color: theme.textPrimary,
+              flex: 1,
+            }}
+          >
+            Messages
+          </span>
           <button
             onClick={() => setShowList((v) => !v)}
             title={showList ? 'Hide conversations' : 'Show conversations'}
             style={{
-              width: 26, height: 26, borderRadius: 6,
+              width: 26,
+              height: 26,
+              borderRadius: 6,
               border: `0.5px solid ${theme.border}`,
-              background: theme.bgSecondary, color: theme.textSecondary,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              background: theme.bgSecondary,
+              color: theme.textSecondary,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               cursor: 'pointer',
             }}
           >
             <svg width={12} height={12} viewBox="0 0 12 12" fill="none">
               {showList ? (
-                <path d="M8 2L4 6l4 4" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"/>
+                <path
+                  d="M8 2L4 6l4 4"
+                  stroke="currentColor"
+                  strokeWidth={1.5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               ) : (
-                <path d="M4 2l4 4-4 4" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"/>
+                <path
+                  d="M4 2l4 4-4 4"
+                  stroke="currentColor"
+                  strokeWidth={1.5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               )}
             </svg>
           </button>
@@ -103,24 +138,37 @@ export default function MessagingPanel() {
             onClick={closePanel}
             aria-label="Close"
             style={{
-              width: 26, height: 26, borderRadius: 6,
+              width: 26,
+              height: 26,
+              borderRadius: 6,
               border: `0.5px solid ${theme.border}`,
-              background: theme.bgSecondary, color: theme.textSecondary,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              cursor: 'pointer', fontSize: 14,
+              background: theme.bgSecondary,
+              color: theme.textSecondary,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              fontSize: 14,
             }}
-          >×</button>
+          >
+            <CloseIcon />
+          </button>
         </div>
 
         {/* Body */}
         <div style={{ flex: 1, display: 'flex', minHeight: 0 }}>
           <ContactSidebar />
           {showList && !activeConv && (
-            <div style={{
-              flex: 1, display: 'flex', flexDirection: 'column',
-              minWidth: 0, minHeight: 0,
-              background: theme.bg,
-            }}>
+            <div
+              style={{
+                flex: 1,
+                display: 'flex',
+                flexDirection: 'column',
+                minWidth: 0,
+                minHeight: 0,
+                background: theme.bg,
+              }}
+            >
               <ConversationList />
             </div>
           )}
@@ -135,11 +183,18 @@ export default function MessagingPanel() {
             />
           )}
           {!activeConv && !showList && (
-            <div style={{
-              flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
-              padding: 24, textAlign: 'center',
-              color: theme.textTertiary, fontSize: 11,
-            }}>
+            <div
+              style={{
+                flex: 1,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: 24,
+                textAlign: 'center',
+                color: theme.textTertiary,
+                fontSize: 11,
+              }}
+            >
               Select a conversation
             </div>
           )}

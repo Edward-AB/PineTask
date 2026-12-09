@@ -45,14 +45,45 @@ A visual task manager with smart scheduling, deadlines, focus timer, analytics, 
 # Install dependencies
 npm install
 
-# Start Vite dev server (frontend only)
+# Frontend only (Vite, no API)
 npm run dev
 
-# Start full-stack dev server (recommended — includes D1)
-npx wrangler pages dev dist --port 8788 --d1 DB=pinetask-db
+# Full stack (recommended): build, then serve dist/ with the Functions and a local D1
+npm run build
+npx wrangler pages dev dist --port 8788
 ```
 
-For full-stack development, run `npm run build` first, then `wrangler pages dev`.
+The D1 binding comes from `wrangler.toml`, so `wrangler pages dev` and
+`wrangler d1 execute pinetask-db --local` share the same local database. (Passing
+`--d1 DB=pinetask-db` creates a second, separate local database.)
+
+First-time local setup:
+
+```bash
+# Secrets for local dev only (the file is git-ignored)
+printf 'JWT_SECRET=local-dev-secret\nSALT=local-dev-salt\n' > .dev.vars
+
+# The migrations extend a `users` table that predates them, so create it first
+npx wrangler d1 execute pinetask-db --local --command "CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, username TEXT UNIQUE, created_at INTEGER)"
+for f in 001_create_tables 002_add_font_preference 003_teams_messaging 004_api_keys; do
+  npx wrangler d1 execute pinetask-db --local --file=migrations/$f.sql
+done
+```
+
+Then create a test user through `/signup`. **Never run these against the production
+database** (always keep `--local`).
+
+## Quality checks
+
+```bash
+npm test            # Vitest unit tests (pure logic: mappers, calendar layout, dates, sorting)
+npm run lint        # ESLint (flat config, React + hooks rules)
+npm run format      # Prettier, writes changes
+npm run format:check
+```
+
+Run `npm run build`, `npm test` and `npm run lint` before every push. Browser checks are
+manual: see `TESTPLAN.md`.
 
 ## Building
 
@@ -92,35 +123,48 @@ D1 only supports single statements per execution. For multi-statement files, exe
 
 ```
 pinetask/
-├── functions/          # Cloudflare Pages Functions (API)
-│   ├── api/
-│   │   ├── _middleware.js    # CORS, JWT auth, admin check
-│   │   ├── auth/             # login, signup, me, reset, verify
-│   │   ├── tasks/            # CRUD, reorder, move
-│   │   ├── deadlines/        # CRUD
-│   │   ├── projects/         # CRUD
-│   │   ├── events/           # CRUD
-│   │   ├── blocked-times/    # CRUD
-│   │   ├── day-notes/        # GET/PUT
-│   │   ├── account/          # profile, password, settings
-│   │   ├── admin/            # users, stats
-│   │   └── stats/            # personal analytics
-│   └── [[catchall]].js       # SPA fallback
+├── functions/api/            # Cloudflare Pages Functions (file-based routes)
+│   ├── _middleware.js        # CORS, JWT and API-key auth
+│   ├── _helpers/             # jwt, apikey, teams, schedule, http (JSON response helpers)
+│   └── auth/ tasks/ deadlines/ projects/ teams/ messages/ ...   # one folder per resource
 ├── src/
-│   ├── main.jsx              # Entry point
-│   ├── App.jsx               # React Router (17 routes)
-│   ├── api/client.js         # API client with JWT
-│   ├── context/              # Theme, Auth, Sound providers
-│   ├── hooks/                # 15 custom hooks
-│   ├── pages/                # 17 page components
-│   ├── components/           # 74 components across 14 directories
-│   ├── styles/               # Theme, globals, animations
-│   ├── constants/            # App constants, route paths
-│   └── utils/                # Date, slot, calendar, sound utilities
+│   ├── main.jsx              # Entry point and providers
+│   ├── App.jsx               # Routes
+│   ├── routes.js             # Lazy-loaded pages and hover prefetch
+│   ├── api/                  # The only place that talks to the API
+│   │   ├── client.js         #   fetch wrapper with the JWT
+│   │   ├── mappers.js        #   snake_case rows <-> the camelCase frontend shape
+│   │   ├── tasks.js deadlines.js dayNotes.js projects.js blockedTimes.js
+│   │   └── cache.js          #   in-memory caches for instant return visits
+│   ├── hooks/                # Data hooks (useDayTasks, useDeadlines, useDayNote), useScheduleDrag, ...
+│   ├── context/              # Theme, Auth, Date, Sound, Toast, Confirm, Messaging providers
+│   ├── pages/                # One component per route
+│   ├── components/
+│   │   ├── shared/           # Card, Checkbox, PriorityTag, TaskColorSwatches, Modal, Toast, ...
+│   │   ├── icons/            # Every SVG icon (1px stroke, current colour)
+│   │   ├── dashboard/        # Greeting, day note, skeleton, three-column layout
+│   │   ├── tasks/            # AddTaskForm, TaskList, TaskItem, TaskEditor
+│   │   ├── calendar/         # DaySchedule, ScheduleGrid, CalendarTask, NowLine, week/month
+│   │   ├── deadlines/        # DeadlineList, DeadlineItem, DeadlineForm
+│   │   └── ...               # projects, teams, messaging, timer, analytics, layout
+│   ├── styles/               # theme.js (design tokens), globals.css, animations.css
+│   ├── constants/index.js    # Slot sizes, storage keys, option lists
+│   ├── utils/                # Pure helpers (dates, slots, calendar layout, colours, sorting)
+│   └── _parked/              # Half-built features kept for later (see its README)
+├── docs/FOLLOW_UPS.md        # Things noticed but deliberately not done yet
 ├── migrations/               # D1 SQL migrations
 ├── public/                   # Static assets, PWA manifest
-└── v1-archive/               # Preserved v1 codebase
+└── v1-archive/               # The v1 codebase: the design authority for the dashboard
 ```
+
+Where things go:
+
+- **A new API call**: a function in `src/api/`, mapped through `mappers.js`. Components
+  never see snake_case.
+- **A task or deadline action**: the hooks in `src/hooks/` (`update(id, changes)` and
+  friends are optimistic, reconcile with the server and roll back with a toast).
+- **A colour**: a token in `src/styles/theme.js`. No hex values in components.
+- **An icon**: `src/components/icons/index.jsx`. No emoji or text glyphs.
 
 ## Environment Variables
 

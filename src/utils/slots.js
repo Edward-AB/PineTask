@@ -1,4 +1,4 @@
-import { SLOTS_PER_HOUR } from '../constants';
+import { SLOTS_PER_HOUR } from '../constants/index.js';
 
 /** Convert slot index to time string "HH:MM" */
 export function slotToTime(slot) {
@@ -16,8 +16,7 @@ export function timeToSlot(time) {
 /** Get current time as a Y-position in the calendar (px) */
 export function nowY() {
   const n = new Date();
-  return ((n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60) / 60) *
-    (SLOTS_PER_HOUR * 16);
+  return ((n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60) / 60) * (SLOTS_PER_HOUR * 16);
 }
 
 /** Format current time as HH:MM */

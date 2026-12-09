@@ -1,67 +1,57 @@
 import { useEffect, useState } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
+import { CloseIcon } from '../icons/index.jsx';
 
-const TYPE_STYLES = (theme) => ({
-  success: { background: theme.successBg, color: theme.success, borderColor: theme.success },
-  error: { background: theme.dangerBg, color: theme.danger, borderColor: theme.danger },
-  info: { background: theme.accentBg, color: theme.accentText, borderColor: theme.accentBorder },
-});
-
+/**
+ * Toast: top-right, cream card with a hairline border and a green (success),
+ * red (error) or neutral (info) accent on the left edge.
+ */
 export default function Toast({ message, type = 'info', onClose }) {
   const { theme } = useTheme();
   const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
-    const timer = setTimeout(() => setExiting(true), 2700);
-    const removeTimer = setTimeout(() => onClose?.(), 3000);
+    const exitTimer = setTimeout(() => setExiting(true), 3700);
+    const removeTimer = setTimeout(() => onClose?.(), 4000);
     return () => {
-      clearTimeout(timer);
+      clearTimeout(exitTimer);
       clearTimeout(removeTimer);
     };
   }, [onClose]);
 
-  const typeStyle = TYPE_STYLES(theme)[type] || TYPE_STYLES(theme).info;
-
-  const toastStyle = {
-    position: 'fixed',
-    top: 68,
-    right: 20,
-    zIndex: 2000,
-    display: 'flex',
-    alignItems: 'center',
-    gap: '10px',
-    padding: '12px 18px',
-    borderRadius: theme.radius.md,
-    border: `1px solid ${typeStyle.borderColor}`,
-    background: typeStyle.background,
-    color: typeStyle.color,
-    fontSize: theme.font.body,
-    fontWeight: 500,
-    boxShadow: theme.shadow.lg,
-    animation: exiting ? 'toast-out 0.3s ease forwards' : 'toast-in 0.3s ease',
-    maxWidth: 380,
-  };
-
-  const closeStyle = {
-    background: 'none',
-    border: 'none',
-    color: typeStyle.color,
-    cursor: 'pointer',
-    fontSize: '16px',
-    padding: '0 0 0 8px',
-    lineHeight: 1,
-    opacity: 0.7,
-  };
+  const accent = { success: theme.success, error: theme.danger }[type] || theme.accentBorder;
 
   return (
-    <div style={toastStyle}>
-      <style>{`
-        @keyframes toast-in { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-        @keyframes toast-out { from { transform: translateX(0); opacity: 1; } to { transform: translateX(120%); opacity: 0; } }
-      `}</style>
+    <div
+      role={type === 'error' ? 'alert' : 'status'}
+      className={exiting ? 'toast-exit' : 'toast-enter'}
+      style={{
+        position: 'fixed',
+        top: 68,
+        right: 20,
+        zIndex: 2000,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 10,
+        padding: '10px 12px 10px 14px',
+        borderRadius: theme.radius.sm,
+        border: `0.5px solid ${theme.border}`,
+        borderLeft: `3px solid ${accent}`,
+        background: theme.bgSecondary,
+        color: theme.textPrimary,
+        fontSize: theme.font.bodySmall,
+        boxShadow: theme.shadow.md,
+        maxWidth: 360,
+      }}
+    >
       <span>{message}</span>
-      <button style={closeStyle} onClick={onClose} aria-label="Close">
-        &times;
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Dismiss"
+        style={{ color: theme.textTertiary, cursor: 'pointer', padding: 2, display: 'flex' }}
+      >
+        <CloseIcon />
       </button>
     </div>
   );

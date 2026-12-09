@@ -13,8 +13,11 @@ export default function MemberFilter({ members = [], selected = new Set(), onTog
             onClick={() => onToggle?.(m.id)}
             title={`@${m.username}`}
             style={{
-              background: 'none', border: 'none', padding: 0,
-              cursor: 'pointer', position: 'relative',
+              background: 'none',
+              border: 'none',
+              padding: 0,
+              cursor: 'pointer',
+              position: 'relative',
               opacity: isSelected ? 1 : 0.45,
               transition: `opacity ${theme.transition}`,
               outline: isSelected ? `2px solid ${theme.accent}` : 'none',

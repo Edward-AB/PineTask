@@ -9,8 +9,10 @@ export async function onRequestPost({ request, env }) {
 
     const hash = await hashPassword(password, env.SALT);
     const user = await env.DB.prepare(
-      'SELECT id, username, is_admin FROM users WHERE email = ? AND password_hash = ?'
-    ).bind(email.toLowerCase().trim(), hash).first();
+      'SELECT id, username, is_admin FROM users WHERE email = ? AND password_hash = ?',
+    )
+      .bind(email.toLowerCase().trim(), hash)
+      .first();
 
     if (!user) {
       return Response.json({ error: 'Invalid email or password' }, { status: 401 });
@@ -18,11 +20,12 @@ export async function onRequestPost({ request, env }) {
 
     // Update last_login_at
     await env.DB.prepare('UPDATE users SET last_login_at = ? WHERE id = ?')
-      .bind(Date.now(), user.id).run();
+      .bind(Date.now(), user.id)
+      .run();
 
     const token = await makeToken(
       { userId: user.id, username: user.username || null, isAdmin: !!user.is_admin },
-      env.JWT_SECRET
+      env.JWT_SECRET,
     );
 
     return Response.json({ token });

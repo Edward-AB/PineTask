@@ -12,7 +12,9 @@ export default function CompletionHeatmap({ dailyCounts = [] }) {
   const grid = useMemo(() => {
     // Build a map from date string to count
     const countMap = {};
-    dailyCounts.forEach((d) => { countMap[d.date] = d.count; });
+    dailyCounts.forEach((d) => {
+      countMap[d.date] = d.count;
+    });
 
     // Generate 84 days (12 weeks) ending today
     const today = new Date();
@@ -57,7 +59,9 @@ export default function CompletionHeatmap({ dailyCounts = [] }) {
       const month = new Date(firstDay.date + 'T00:00:00').getMonth();
       if (month !== lastMonth) {
         labels.push({
-          text: new Date(firstDay.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short' }),
+          text: new Date(firstDay.date + 'T00:00:00').toLocaleDateString('en-US', {
+            month: 'short',
+          }),
           col: wi,
         });
         lastMonth = month;
@@ -96,8 +100,7 @@ export default function CompletionHeatmap({ dailyCounts = [] }) {
       <svg
         viewBox={`0 0 ${svgW} ${svgH + 36}`}
         width="100%"
-        height="auto"
-        style={{ display: 'block', maxWidth: svgW }}
+        style={{ display: 'block', height: 'auto', maxWidth: svgW }}
       >
         {/* Month labels */}
         {monthLabels.map((ml, i) => (
@@ -151,40 +154,41 @@ export default function CompletionHeatmap({ dailyCounts = [] }) {
                   style={{ cursor: 'default' }}
                 />
                 {/* Tooltip */}
-                {isHovered && (() => {
-                  const text = `${formatDate(day.date)}: ${day.count} task${day.count !== 1 ? 's' : ''}`;
-                  const tipW = text.length * 4.5 + 14;
-                  const tipX = Math.min(Math.max(tipW / 2, x + cellSize / 2), svgW - tipW / 2);
-                  const tipY = y - 4;
+                {isHovered &&
+                  (() => {
+                    const text = `${formatDate(day.date)}: ${day.count} task${day.count !== 1 ? 's' : ''}`;
+                    const tipW = text.length * 4.5 + 14;
+                    const tipX = Math.min(Math.max(tipW / 2, x + cellSize / 2), svgW - tipW / 2);
+                    const tipY = y - 4;
 
-                  return (
-                    <g>
-                      <rect
-                        x={tipX - tipW / 2}
-                        y={tipY - 14}
-                        width={tipW}
-                        height={14}
-                        rx={3}
-                        fill={theme.textPrimary}
-                        opacity={0.9}
-                      />
-                      <text
-                        x={tipX}
-                        y={tipY - 7}
-                        textAnchor="middle"
-                        dominantBaseline="central"
-                        fill={theme.bg}
-                        fontSize={7}
-                        fontWeight={500}
-                      >
-                        {text}
-                      </text>
-                    </g>
-                  );
-                })()}
+                    return (
+                      <g>
+                        <rect
+                          x={tipX - tipW / 2}
+                          y={tipY - 14}
+                          width={tipW}
+                          height={14}
+                          rx={3}
+                          fill={theme.textPrimary}
+                          opacity={0.9}
+                        />
+                        <text
+                          x={tipX}
+                          y={tipY - 7}
+                          textAnchor="middle"
+                          dominantBaseline="central"
+                          fill={theme.bg}
+                          fontSize={7}
+                          fontWeight={500}
+                        >
+                          {text}
+                        </text>
+                      </g>
+                    );
+                  })()}
               </g>
             );
-          })
+          }),
         )}
 
         {/* Legend */}
@@ -194,7 +198,13 @@ export default function CompletionHeatmap({ dailyCounts = [] }) {
           const stops = [0, 0.08, 0.3, 0.6, 1];
           return (
             <g>
-              <text x={legendX} y={legendY + 6} fill={theme.textTertiary} fontSize={7} dominantBaseline="central">
+              <text
+                x={legendX}
+                y={legendY + 6}
+                fill={theme.textTertiary}
+                fontSize={7}
+                dominantBaseline="central"
+              >
                 Less
               </text>
               {stops.map((op, i) => (

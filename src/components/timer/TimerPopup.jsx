@@ -17,13 +17,22 @@ function ProgressRing({ progress, size, stroke, color, trackColor }) {
   return (
     <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
       <circle
-        cx={size / 2} cy={size / 2} r={radius}
-        fill="none" stroke={trackColor} strokeWidth={stroke}
+        cx={size / 2}
+        cy={size / 2}
+        r={radius}
+        fill="none"
+        stroke={trackColor}
+        strokeWidth={stroke}
       />
       <circle
-        cx={size / 2} cy={size / 2} r={radius}
-        fill="none" stroke={color} strokeWidth={stroke}
-        strokeDasharray={circumference} strokeDashoffset={offset}
+        cx={size / 2}
+        cy={size / 2}
+        r={radius}
+        fill="none"
+        stroke={color}
+        strokeWidth={stroke}
+        strokeDasharray={circumference}
+        strokeDashoffset={offset}
         strokeLinecap="round"
         style={{ transition: 'stroke-dashoffset 0.4s ease' }}
       />
@@ -32,7 +41,13 @@ function ProgressRing({ progress, size, stroke, color, trackColor }) {
 }
 
 export default function TimerPopup({
-  timerState, onStart, onPause, onResume, onCancel, onAddTime, onClose,
+  timerState,
+  onStart,
+  onPause,
+  onResume,
+  onCancel,
+  onAddTime,
+  onClose,
 }) {
   const { theme } = useTheme();
   const [minutes, setMinutes] = useState(25);
@@ -124,7 +139,14 @@ export default function TimerPopup({
   if (!isActive) {
     return (
       <div ref={popupRef} style={containerStyle}>
-        <div style={{ fontSize: theme.font.label, color: theme.textSecondary, marginBottom: 10, fontWeight: 600 }}>
+        <div
+          style={{
+            fontSize: theme.font.label,
+            color: theme.textSecondary,
+            marginBottom: 10,
+            fontWeight: 600,
+          }}
+        >
           Timer
         </div>
 
@@ -138,7 +160,15 @@ export default function TimerPopup({
         </div>
 
         {/* Adjuster */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, marginBottom: 4 }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 12,
+            marginBottom: 4,
+          }}
+        >
           <button style={adjBtn} onClick={() => setMinutes((m) => Math.max(1, m - 5))}>
             −
           </button>
@@ -192,7 +222,14 @@ export default function TimerPopup({
             +
           </button>
         </div>
-        <div style={{ textAlign: 'center', fontSize: theme.font.bodySmall, color: theme.textTertiary, marginBottom: 2 }}>
+        <div
+          style={{
+            textAlign: 'center',
+            fontSize: theme.font.bodySmall,
+            color: theme.textTertiary,
+            marginBottom: 2,
+          }}
+        >
           minutes
         </div>
 
@@ -229,7 +266,14 @@ export default function TimerPopup({
   return (
     <div ref={popupRef} style={containerStyle}>
       {/* Progress ring with time */}
-      <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 14, position: 'relative' }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'center',
+          marginBottom: 14,
+          position: 'relative',
+        }}
+      >
         <ProgressRing
           progress={progress}
           size={120}
@@ -237,36 +281,42 @@ export default function TimerPopup({
           color={ringColor}
           trackColor={theme.bgSecondary}
         />
-        <div style={{
-          position: 'absolute',
-          top: '50%',
-          left: '50%',
-          transform: 'translate(-50%, -50%)',
-          fontSize: 26,
-          fontWeight: 700,
-          fontFamily: 'ui-monospace, "SF Mono", monospace',
-          color: isPaused ? theme.warning : theme.textPrimary,
-        }}>
+        <div
+          style={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            fontSize: 26,
+            fontWeight: 700,
+            fontFamily: 'ui-monospace, "SF Mono", monospace',
+            color: isPaused ? theme.warning : theme.textPrimary,
+          }}
+        >
           {formatTime(remaining)}
         </div>
       </div>
 
       {/* Add time */}
       <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginBottom: 14 }}>
-        <button style={addTimeBtn('+1m', 60)} onClick={() => onAddTime(60)}>+1m</button>
-        <button style={addTimeBtn('+5m', 300)} onClick={() => onAddTime(300)}>+5m</button>
+        <button style={addTimeBtn('+1m', 60)} onClick={() => onAddTime(60)}>
+          +1m
+        </button>
+        <button style={addTimeBtn('+5m', 300)} onClick={() => onAddTime(300)}>
+          +5m
+        </button>
       </div>
 
       {/* Controls */}
       <div style={{ display: 'flex', gap: 8 }}>
-        <button
-          style={controlBtn(theme.bgSecondary, theme.textPrimary)}
-          onClick={onCancel}
-        >
+        <button style={controlBtn(theme.bgSecondary, theme.textPrimary)} onClick={onCancel}>
           Cancel
         </button>
         <button
-          style={controlBtn(isPaused ? theme.accent : theme.warning, isPaused ? theme.accentBtnText : '#fff')}
+          style={controlBtn(
+            isPaused ? theme.accent : theme.warning,
+            isPaused ? theme.accentBtnText : theme.onAccent,
+          )}
           onClick={isPaused ? onResume : onPause}
         >
           {isPaused ? 'Resume' : 'Pause'}

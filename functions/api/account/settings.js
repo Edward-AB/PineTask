@@ -1,8 +1,10 @@
+import { badRequest, serverError } from '../_helpers/http.js';
+
 export async function onRequestGet({ env, data }) {
   try {
-    const settings = await env.DB.prepare(
-      'SELECT * FROM user_settings WHERE user_id = ?'
-    ).bind(data.userId).first();
+    const settings = await env.DB.prepare('SELECT * FROM user_settings WHERE user_id = ?')
+      .bind(data.userId)
+      .first();
 
     if (!settings) {
       // Return defaults if no settings row exists
@@ -23,7 +25,7 @@ export async function onRequestGet({ env, data }) {
 
     return Response.json({ data: settings });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }
 
@@ -33,21 +35,26 @@ export async function onRequestPut({ request, env, data }) {
     const now = Date.now();
 
     const allowed = [
-      'work_hours_start', 'work_hours_end', 'default_task_duration',
-      'week_starts_on', 'date_format', 'enable_sounds', 'enable_celebrations',
+      'work_hours_start',
+      'work_hours_end',
+      'default_task_duration',
+      'week_starts_on',
+      'date_format',
+      'enable_sounds',
+      'enable_celebrations',
       'font_preference',
     ];
 
     // Check if settings row exists
-    const existing = await env.DB.prepare(
-      'SELECT user_id FROM user_settings WHERE user_id = ?'
-    ).bind(data.userId).first();
+    const existing = await env.DB.prepare('SELECT user_id FROM user_settings WHERE user_id = ?')
+      .bind(data.userId)
+      .first();
 
     if (!existing) {
       // Insert with defaults then update
-      await env.DB.prepare(
-        'INSERT INTO user_settings (user_id, updated_at) VALUES (?, ?)'
-      ).bind(data.userId, now).run();
+      await env.DB.prepare('INSERT INTO user_settings (user_id, updated_at) VALUES (?, ?)')
+        .bind(data.userId, now)
+        .run();
     }
 
     const sets = [];
@@ -61,23 +68,23 @@ export async function onRequestPut({ request, env, data }) {
     }
 
     if (sets.length === 0) {
-      return Response.json({ error: 'No valid fields to update' }, { status: 400 });
+      return badRequest('No valid fields to update');
     }
 
     sets.push('updated_at = ?');
     values.push(now);
     values.push(data.userId);
 
-    await env.DB.prepare(
-      `UPDATE user_settings SET ${sets.join(', ')} WHERE user_id = ?`
-    ).bind(...values).run();
+    await env.DB.prepare(`UPDATE user_settings SET ${sets.join(', ')} WHERE user_id = ?`)
+      .bind(...values)
+      .run();
 
-    const settings = await env.DB.prepare(
-      'SELECT * FROM user_settings WHERE user_id = ?'
-    ).bind(data.userId).first();
+    const settings = await env.DB.prepare('SELECT * FROM user_settings WHERE user_id = ?')
+      .bind(data.userId)
+      .first();
 
     return Response.json({ data: settings });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

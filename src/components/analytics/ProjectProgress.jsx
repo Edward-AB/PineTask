@@ -9,10 +9,16 @@ export default function ProjectProgress({ projects = [] }) {
 
   if (projects.length === 0) {
     return (
-      <div style={{
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: 32, color: theme.textTertiary, fontSize: theme.font.body,
-      }}>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: 32,
+          color: theme.textTertiary,
+          fontSize: theme.font.body,
+        }}
+      >
         No projects
       </div>
     );
@@ -38,56 +44,70 @@ export default function ProjectProgress({ projects = [] }) {
         return (
           <div key={proj.name || i}>
             {/* Header row */}
-            <div style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: 6,
-            }}>
-              <div style={{
+            <div
+              style={{
                 display: 'flex',
+                justifyContent: 'space-between',
                 alignItems: 'center',
-                gap: 8,
-              }}>
-                <span style={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: theme.radius.full,
-                  background: color,
-                  flexShrink: 0,
-                }} />
-                <span style={{
-                  fontSize: theme.font.body,
-                  color: theme.textPrimary,
-                  fontWeight: 500,
-                }}>
+                marginBottom: 6,
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                }}
+              >
+                <span
+                  style={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: theme.radius.full,
+                    background: color,
+                    flexShrink: 0,
+                  }}
+                />
+                <span
+                  style={{
+                    fontSize: theme.font.body,
+                    color: theme.textPrimary,
+                    fontWeight: 500,
+                  }}
+                >
                   {proj.name}
                 </span>
               </div>
-              <span style={{
-                fontSize: theme.font.bodySmall,
-                color: theme.textTertiary,
-              }}>
+              <span
+                style={{
+                  fontSize: theme.font.bodySmall,
+                  color: theme.textTertiary,
+                }}
+              >
                 {proj.done_count}/{proj.task_count} ({proj.pct}%)
               </span>
             </div>
 
             {/* Progress bar */}
-            <div style={{
-              width: '100%',
-              height: 8,
-              background: theme.bgTertiary,
-              borderRadius: theme.radius.full,
-              overflow: 'hidden',
-            }}>
-              <div style={{
-                width: `${proj.pct}%`,
-                height: '100%',
-                background: color,
+            <div
+              style={{
+                width: '100%',
+                height: 8,
+                background: theme.bgTertiary,
                 borderRadius: theme.radius.full,
-                transition: 'width 0.5s ease',
-                minWidth: proj.pct > 0 ? 4 : 0,
-              }} />
+                overflow: 'hidden',
+              }}
+            >
+              <div
+                style={{
+                  width: `${proj.pct}%`,
+                  height: '100%',
+                  background: color,
+                  borderRadius: theme.radius.full,
+                  transition: 'width 0.5s ease',
+                  minWidth: proj.pct > 0 ? 4 : 0,
+                }}
+              />
             </div>
           </div>
         );

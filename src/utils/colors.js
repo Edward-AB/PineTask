@@ -1,17 +1,16 @@
-/** Get the task colour object from a task and theme */
+/** The palette entry for a deadline. */
+export function getDeadlineColor(deadline, theme) {
+  return theme.deadline[(deadline?.colorIdx ?? 0) % theme.deadline.length];
+}
+
+/**
+ * The palette entry a task is drawn with, everywhere it appears.
+ * A linked deadline's colour wins over the task's own colour.
+ */
 export function getTaskColor(task, deadlines, theme) {
-  const dlId = task.deadlineId || task.deadline_id;
-  if (dlId) {
-    const dl = deadlines.find(d => d.id === dlId);
-    if (dl) {
-      const idx = dl.colorIdx ?? dl.color_idx ?? 0;
-      return theme.deadline[idx % theme.deadline.length];
-    }
+  if (task.deadlineId) {
+    const deadline = deadlines?.find((d) => d.id === task.deadlineId);
+    if (deadline) return getDeadlineColor(deadline, theme);
   }
-  const cId = task.colorId || task.color_id;
-  if (cId) {
-    const tc = theme.taskColor.find(c => c.id === cId);
-    if (tc) return tc;
-  }
-  return theme.taskColor[0]; // default white
+  return theme.taskColor.find((c) => c.id === task.colorId) || theme.taskColor[0];
 }

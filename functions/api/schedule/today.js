@@ -10,26 +10,31 @@ import {
   computeFreeBlocks,
   loadUserSettings,
 } from '../_helpers/schedule.js';
+import { serverError } from '../_helpers/http.js';
 
 export async function onRequestGet({ env, data }) {
   try {
     // Resolve user's timezone, falling back to UTC.
-    const userRow = await env.DB.prepare(
-      'SELECT timezone FROM users WHERE id = ?'
-    ).bind(data.userId).first();
+    const userRow = await env.DB.prepare('SELECT timezone FROM users WHERE id = ?')
+      .bind(data.userId)
+      .first();
     const tz = userRow?.timezone || 'UTC';
     const date = todayInTimezone(tz);
 
     const { work_hours_start, work_hours_end } = await loadUserSettings(env, data.userId);
 
-    const tasksRes = await env.DB.prepare(`
+    const tasksRes = await env.DB.prepare(
+      `
       SELECT t.id, t.text, t.priority, t.slot, t.duration, t.done, t.project_id,
              p.name AS project_name
       FROM tasks t
       LEFT JOIN projects p ON p.id = t.project_id
       WHERE t.user_id = ? AND t.date = ?
       ORDER BY t.slot IS NULL, t.slot ASC, t.sort_order ASC, t.created_at ASC
-    `).bind(data.userId, date).all();
+    `,
+    )
+      .bind(data.userId, date)
+      .all();
 
     const rows = tasksRes.results || [];
 
@@ -57,12 +62,11 @@ export async function onRequestGet({ env, data }) {
         endSlot: r.slot + (r.duration || 1),
       }));
 
-    const free = computeFreeBlocks(work_hours_start, work_hours_end, intervals)
-      .map((b) => ({
-        start: slotToTime(b.startSlot),
-        end: slotToTime(b.endSlot),
-        duration_minutes: (b.endSlot - b.startSlot) * 15,
-      }));
+    const free = computeFreeBlocks(work_hours_start, work_hours_end, intervals).map((b) => ({
+      start: slotToTime(b.startSlot),
+      end: slotToTime(b.endSlot),
+      duration_minutes: (b.endSlot - b.startSlot) * 15,
+    }));
 
     return Response.json({
       date,
@@ -74,6 +78,6 @@ export async function onRequestGet({ env, data }) {
       free_blocks: free,
     });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }

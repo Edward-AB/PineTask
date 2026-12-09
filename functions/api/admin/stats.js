@@ -1,3 +1,5 @@
+import { serverError } from '../_helpers/http.js';
+
 export async function onRequestGet({ env }) {
   try {
     const now = Date.now();
@@ -6,12 +8,12 @@ export async function onRequestGet({ env }) {
     const [totalUsers, totalTasks, activeUsers, signupsThisWeek] = await Promise.all([
       env.DB.prepare('SELECT COUNT(*) AS count FROM users').first(),
       env.DB.prepare('SELECT COUNT(*) AS count FROM tasks').first(),
-      env.DB.prepare(
-        'SELECT COUNT(*) AS count FROM users WHERE last_login_at > ?'
-      ).bind(sevenDaysAgo).first(),
-      env.DB.prepare(
-        'SELECT COUNT(*) AS count FROM users WHERE created_at > ?'
-      ).bind(sevenDaysAgo).first(),
+      env.DB.prepare('SELECT COUNT(*) AS count FROM users WHERE last_login_at > ?')
+        .bind(sevenDaysAgo)
+        .first(),
+      env.DB.prepare('SELECT COUNT(*) AS count FROM users WHERE created_at > ?')
+        .bind(sevenDaysAgo)
+        .first(),
     ]);
 
     return Response.json({
@@ -23,6 +25,6 @@ export async function onRequestGet({ env }) {
       },
     });
   } catch (e) {
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
+    return serverError();
   }
 }
