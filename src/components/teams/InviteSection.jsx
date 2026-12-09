@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
+import { useToast } from '../../hooks/useToast.js';
 import { apiGet, apiDelete } from '../../api/client.js';
 
 export default function InviteSection({ teamId, onInvite, canInvite }) {
   const { theme } = useTheme();
+  const { showToast } = useToast();
   const [email, setEmail] = useState('');
   const [sending, setSending] = useState(false);
   const [lastInvite, setLastInvite] = useState(null);
@@ -15,7 +17,9 @@ export default function InviteSection({ teamId, onInvite, canInvite }) {
     try {
       const res = await apiGet(`/api/teams/${teamId}/invite`);
       setInvites(res?.data || []);
-    } catch {}
+    } catch {
+      showToast('Could not load invitations.', 'error');
+    }
   };
 
   useEffect(() => {
@@ -52,7 +56,9 @@ export default function InviteSection({ teamId, onInvite, canInvite }) {
     try {
       await apiDelete(`/api/teams/${teamId}/invitations/${id}`);
       load();
-    } catch {}
+    } catch {
+      showToast('Could not revoke the invitation.', 'error');
+    }
   };
 
   const inputStyle = {

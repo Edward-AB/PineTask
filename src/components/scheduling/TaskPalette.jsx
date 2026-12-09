@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
+import { useToast } from '../../hooks/useToast.js';
 import { apiGet, apiPost } from '../../api/client.js';
 
 export default function TaskPalette({ teamId, currentDate, onTaskCreated }) {
   const { theme } = useTheme();
+  const { showToast } = useToast();
   const [unassigned, setUnassigned] = useState([]);
   const [text, setText] = useState('');
   const [priority, setPriority] = useState('none');
@@ -16,7 +18,9 @@ export default function TaskPalette({ teamId, currentDate, onTaskCreated }) {
       const all = res?.data || [];
       const un = all.filter((t) => t.slot == null);
       setUnassigned(un);
-    } catch {}
+    } catch {
+      showToast("Could not load the team's tasks.", 'error');
+    }
   };
   useEffect(() => {
     load();
@@ -41,7 +45,9 @@ export default function TaskPalette({ teamId, currentDate, onTaskCreated }) {
       setDuration(2);
       load();
       onTaskCreated?.(task);
-    } catch {}
+    } catch {
+      showToast('Could not assign the task.', 'error');
+    }
   };
 
   const inputStyle = {

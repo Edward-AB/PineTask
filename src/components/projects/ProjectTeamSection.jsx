@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
+import { useToast } from '../../hooks/useToast.js';
 import { apiGet, apiPost, apiDelete } from '../../api/client.js';
 import useTeams from '../../hooks/useTeams.js';
 import { CloseIcon } from '../icons/index.jsx';
 
 export default function ProjectTeamSection({ projectId }) {
   const { theme } = useTheme();
+  const { showToast } = useToast();
   const { teams } = useTeams();
   const [assignments, setAssignments] = useState([]);
   const [adding, setAdding] = useState(false);
@@ -15,7 +17,9 @@ export default function ProjectTeamSection({ projectId }) {
     try {
       const res = await apiGet(`/api/projects/${projectId}/team`);
       setAssignments(res?.data || []);
-    } catch {}
+    } catch {
+      showToast("Could not load the project's teams.", 'error');
+    }
   };
 
   useEffect(() => {
@@ -38,7 +42,9 @@ export default function ProjectTeamSection({ projectId }) {
     try {
       await apiDelete(`/api/projects/${projectId}/team/${teamId}`);
       load();
-    } catch {}
+    } catch {
+      showToast('Could not unassign the team.', 'error');
+    }
   };
 
   const assignedIds = new Set(assignments.map((a) => a.team_id));

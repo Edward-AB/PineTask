@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
+import { useToast } from '../../hooks/useToast.js';
 import { useNarrow } from '../../hooks/useNarrow.js';
 import { apiPatch, apiPost } from '../../api/client.js';
 import { dateKey, addDays, formatDate } from '../../utils/dates.js';
@@ -20,6 +21,7 @@ const HOURS_ARRAY = Array.from({ length: CALENDAR_HOURS }, (_, i) => i);
 
 export default function SchedulingAssistant({ team, deadlines = [] }) {
   const { theme } = useTheme();
+  const { showToast } = useToast();
   const narrow = useNarrow();
   const [date, setDate] = useState(() => new Date());
   const { schedules, loading, fetchSchedules } = useTeamSchedules();
@@ -75,7 +77,9 @@ export default function SchedulingAssistant({ team, deadlines = [] }) {
         assignedTo: assigneeId,
       }).catch(() => {});
       fetchSchedules(team.id, dk);
-    } catch {}
+    } catch {
+      showToast('Could not schedule the task.', 'error');
+    }
   };
 
   const btn = {
