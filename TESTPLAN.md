@@ -3,7 +3,7 @@
 **Version:** 1.0
 **Date:** 2026-04-11
 **Application:** PineTask (React SPA)
-**Total Items:** 171
+**Total Items:** 201
 
 ---
 
@@ -300,10 +300,49 @@ Run through each row in sequence. Mark PASS / FAIL in a copy of this table. For 
 
 ---
 
-## 18. Cross-Browser (3 items)
+## 18. Objective 1 regression checks (30 items)
+
+Added with the December 2026 cleanup. Seed a day with tasks of 15, 30, 45, 60 and 120 minutes, two or three overlapping, two deadlines and a note. Check both themes.
 
 | # | Category | Test | Expected Result |
 |---|----------|------|-----------------|
-| 169 | Cross-Browser | Run full test plan in latest Google Chrome | All tests pass; no layout or rendering issues |
-| 170 | Cross-Browser | Run full test plan in latest Mozilla Firefox | All tests pass; no layout or rendering issues; CSS transitions and flexbox behave identically |
-| 171 | Cross-Browser | Run full test plan in latest Apple Safari | All tests pass; no layout or rendering issues; date inputs and scroll behaviour work correctly |
+| 169 | A1 | At 100% zoom, tick a 15-minute task in the Day Schedule | Ticks on the first click; the checkbox pops and fills green |
+| 170 | A1 | Drag a 15-minute task to a new time, then back to the task list | Each drag starts on the first try; the task lands on the slot and keeps its duration |
+| 171 | A1 | Hover a 15-minute task and drag its bottom edge down | Only a thin bottom handle appears; the task resizes |
+| 172 | A1 | Resize 30, 45 and 120-minute tasks from the top and from the bottom, alone and side by side | Top resize keeps the end time; bottom resize keeps the start time; never shorter than 15 minutes |
+| 173 | A2 | Look at 15, 30, 45, 60 and 120-minute pills next to `v1-reference.html` | Contents sit on one vertically centred row: title left (ellipsised), priority, time and deadline chip right |
+| 174 | A2 | Schedule two and three overlapping tasks | Pills sit in equal columns with even gutters; narrow pills drop the tag and chip (or stack from 45 minutes) and nothing overflows |
+| 175 | Resize | Open the Network tab and resize a task by several slots in one drag | The pill previews live; exactly one `PATCH /api/tasks/:id` is sent, on mouse-up |
+| 176 | Drag | Drag a task from the list over the schedule | A dashed ghost in the task's colour and duration follows the slot under the cursor |
+| 177 | A3 | Add a task with colour, priority, duration and deadline set, then reload | Every field is kept; the list and the schedule show the same colour |
+| 178 | A3 | After adding a task with a deadline (and project) selected | Those selects stay selected, are outlined, and a hint says they stay for the next task; name, colour, priority and team reset |
+| 179 | B2 | Click Edit on a task and change name, colour, priority, duration, deadline and project; Save | The row and the schedule pill update at once; all changes are still there after a reload |
+| 180 | B2 | In the editor press Escape, or Enter in the name field | Escape cancels without saving; Enter saves |
+| 181 | B2 | Go offline (DevTools), edit a task and save | The change reverts and a toast with a red edge explains it; nothing is left half-saved |
+| 182 | B2 | Offline: tick a task, delete a task, add a task | Each one reverts with a toast |
+| 183 | Colour | Link a coloured task to a deadline | Both the list row and the schedule pill take the deadline colour; removing the deadline restores the task colour |
+| 184 | B4 | Tick an unscheduled task and a scheduled task | Each glides to the bottom of its section; scheduled tasks stay in time order within the open and done groups; unticking moves it back |
+| 185 | C1 | Tab to a task checkbox and press Space | It toggles; it is a 14px circle that fills `#2D9B6F` with a white tick |
+| 186 | C1 | Click each colour swatch in Add Task | Swatches are rounded rectangles; selecting shows a ring and nothing shifts |
+| 187 | C1 | Hover a task row | Edit, note, unschedule / next day and delete show as buttons with SVG icons (no text glyphs) |
+| 188 | C1 | Hard-reload the dashboard on a throttled connection | The skeleton is a warm shimmer in the shape of the three columns; no grey pulse |
+| 189 | Notes | Add a note to a task, save, reload, reopen | The note is kept; the note icon is filled and tinted with the task colour |
+| 190 | Day note | Type a day note, wait a second, switch day and come back | The note saved to the day it was typed on and did not follow to the next day |
+| 191 | Deadlines | Try to add a deadline with no due date, then with a start date after the due date | A message under the form explains what to fix; nothing is sent |
+| 192 | Deadlines | Add a valid deadline; edit its title, dates and colour; remove it | The list updates at once without the dashboard reloading; tasks linked to a removed deadline lose the chip |
+| 193 | Deadlines | Look at a deadline due today before noon | It reads "Due today", not "Due tomorrow" |
+| 194 | Font | Choose the Classic font in Settings, go to the dashboard, reload | The font applies on every page straight away, including after a reload |
+| 195 | Theme | Toggle dark mode on the dashboard | Colours fade over about 300ms; the Week / Month toggle and the week-strip day cells are readable in dark mode |
+| 196 | Smooth | Hover task rows and nav pills quickly | Hover states respond in about 150ms; nothing lags behind the cursor |
+| 197 | Smooth | Go to Projects and back to Dashboard | The dashboard paints at once from memory with no skeleton flash, then refreshes quietly |
+| 198 | Smooth | Enable "reduce motion" in the OS, complete the last task of the day | The sound plays but there are no fireworks, pops or slides |
+
+---
+
+## 19. Cross-Browser (3 items)
+
+| # | Category | Test | Expected Result |
+|---|----------|------|-----------------|
+| 199 | Cross-Browser | Run full test plan in latest Google Chrome | All tests pass; no layout or rendering issues |
+| 200 | Cross-Browser | Run full test plan in latest Mozilla Firefox | All tests pass; no layout or rendering issues; CSS transitions and flexbox behave identically |
+| 201 | Cross-Browser | Run full test plan in latest Apple Safari | All tests pass; no layout or rendering issues; date inputs and scroll behaviour work correctly |
