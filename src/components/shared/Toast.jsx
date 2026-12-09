@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
-import { CloseIcon } from '../icons';
+import { CloseIcon } from '../icons/index.jsx';
 
 /**
  * Toast: top-right, cream card with a hairline border and a green (success),

@@ -1,12 +1,6 @@
 import { createContext, useState, useEffect, useCallback } from 'react';
-import {
-  apiGet,
-  setToken as storeToken,
-  clearToken,
-  getUsernameFromToken,
-  getUserIdFromToken,
-} from '../api/client.js';
-import { TOKEN_KEY } from '../constants';
+import { apiGet, setToken as storeToken, clearToken } from '../api/client.js';
+import { TOKEN_KEY } from '../constants/index.js';
 import { clearFontPreference } from '../utils/fonts.js';
 
 export const AuthContext = createContext();

@@ -1,6 +1,6 @@
 import { useTheme } from '../../hooks/useTheme.js';
 import { slotToTime } from '../../utils/slots.js';
-import { SLOT_HEIGHT, CALENDAR_LABEL_WIDTH } from '../../constants';
+import { SLOT_HEIGHT, CALENDAR_LABEL_WIDTH } from '../../constants/index.js';
 
 const DEFAULT_COLOR = '#6366f1';
 

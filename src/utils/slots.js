@@ -1,4 +1,4 @@
-import { SLOTS_PER_HOUR } from '../constants';
+import { SLOTS_PER_HOUR } from '../constants/index.js';
 
 /** Convert slot index to time string "HH:MM" */
 export function slotToTime(slot) {

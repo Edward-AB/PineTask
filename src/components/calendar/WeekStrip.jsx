@@ -1,6 +1,6 @@
 import { useTheme } from '../../hooks/useTheme.js';
 import { dateKey, getMonday, addDays } from '../../utils/dates.js';
-import { ChevronLeftIcon, ChevronRightIcon } from '../icons';
+import { ChevronLeftIcon, ChevronRightIcon } from '../icons/index.jsx';
 
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
@@ -82,7 +82,7 @@ export default function WeekStrip({ date, onDateChange, tasks }) {
                 ? theme.selectedDay
                 : day.isToday
                   ? theme.todayDayBg
-                  : 'rgba(255,255,255,0.6)',
+                  : theme.dayCellBg,
               cursor: 'pointer',
               textAlign: 'center',
             }}
@@ -118,7 +118,7 @@ export default function WeekStrip({ date, onDateChange, tasks }) {
                     width: 5,
                     height: 5,
                     borderRadius: '50%',
-                    background: day.allDone ? theme.accent : '#97C459',
+                    background: day.allDone ? theme.accent : theme.dotPartial,
                   }}
                 />
               )}

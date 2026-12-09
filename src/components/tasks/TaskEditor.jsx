@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
-import { PRIORITY_ORDER } from '../../constants';
+import { PRIORITY_ORDER } from '../../constants/index.js';
 import TaskColorSwatches from '../shared/TaskColorSwatches.jsx';
 import { DURATION_OPTIONS } from '../shared/formStyles.js';
 

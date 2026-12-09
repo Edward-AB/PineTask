@@ -1,9 +1,9 @@
 import { memo } from 'react';
 import { slotToTime } from '../../utils/slots.js';
-import { SLOT_HEIGHT } from '../../constants';
+import { SLOT_HEIGHT } from '../../constants/index.js';
 import Checkbox from '../shared/Checkbox.jsx';
 import PriorityTag from '../shared/PriorityTag.jsx';
-import { UnscheduleIcon } from '../icons';
+import { UnscheduleIcon } from '../icons/index.jsx';
 
 const titleStyle = (task, color) => ({
   fontSize: 11,

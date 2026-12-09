@@ -134,7 +134,7 @@ export default function ConversationList() {
                       padding: '0 4px',
                       borderRadius: 8,
                       background: theme.danger,
-                      color: '#fff',
+                      color: theme.onAccent,
                       fontSize: 9,
                       fontWeight: 700,
                       display: 'flex',

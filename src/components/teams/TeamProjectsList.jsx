@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
 import { apiGet, apiPost, apiDelete } from '../../api/client.js';
-import { CloseIcon } from '../icons';
+import { CloseIcon } from '../icons/index.jsx';
 
 export default function TeamProjectsList({ teamId }) {
   const { theme } = useTheme();

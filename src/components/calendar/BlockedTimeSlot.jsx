@@ -1,5 +1,5 @@
 import { useTheme } from '../../hooks/useTheme.js';
-import { SLOT_HEIGHT, CALENDAR_LABEL_WIDTH } from '../../constants';
+import { SLOT_HEIGHT, CALENDAR_LABEL_WIDTH } from '../../constants/index.js';
 
 export default function BlockedTimeSlot({ block }) {
   const { theme } = useTheme();

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
-import { DEFAULT_TASK_DURATION, PRIORITY_ORDER } from '../../constants';
+import { DEFAULT_TASK_DURATION, PRIORITY_ORDER } from '../../constants/index.js';
 import Card from '../shared/Card.jsx';
 import SectionLabel from '../shared/SectionLabel.jsx';
 import TaskColorSwatches from '../shared/TaskColorSwatches.jsx';

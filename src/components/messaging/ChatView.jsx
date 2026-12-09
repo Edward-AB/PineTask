@@ -4,7 +4,6 @@ import { useAuth } from '../../hooks/useAuth.js';
 import MessageBubble from './MessageBubble.jsx';
 import DateSeparator from './DateSeparator.jsx';
 import MessageInput from './MessageInput.jsx';
-import RoleBadge from '../teams/RoleBadge.jsx';
 import { Avatar } from '../teams/MemberAvatarStack.jsx';
 
 function groupKey(ts) {

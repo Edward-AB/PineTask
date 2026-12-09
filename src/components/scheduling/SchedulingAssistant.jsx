@@ -3,13 +3,17 @@ import { useTheme } from '../../hooks/useTheme.js';
 import { useNarrow } from '../../hooks/useNarrow.js';
 import { apiPatch, apiPost } from '../../api/client.js';
 import { dateKey, addDays, formatDate } from '../../utils/dates.js';
-import { HOUR_HEIGHT, SLOT_HEIGHT, CALENDAR_HOURS, CALENDAR_LABEL_WIDTH } from '../../constants';
+import {
+  HOUR_HEIGHT,
+  SLOT_HEIGHT,
+  CALENDAR_HOURS,
+  CALENDAR_LABEL_WIDTH,
+} from '../../constants/index.js';
 import useTeamSchedules from '../../hooks/useTeamSchedules.js';
 import ScheduleColumn from './ScheduleColumn.jsx';
 import MemberFilter from './MemberFilter.jsx';
 import TaskPalette from './TaskPalette.jsx';
-import NowLine from '../calendar/NowLine.jsx';
-import { ChevronLeftIcon, ChevronRightIcon } from '../icons';
+import { ChevronLeftIcon, ChevronRightIcon } from '../icons/index.jsx';
 
 const TOTAL_HEIGHT = CALENDAR_HOURS * HOUR_HEIGHT;
 const HOURS_ARRAY = Array.from({ length: CALENDAR_HOURS }, (_, i) => i);

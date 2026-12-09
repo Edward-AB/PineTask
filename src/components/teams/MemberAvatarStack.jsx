@@ -38,6 +38,7 @@ function Avatar({ user, size = 28, ring = true }) {
 }
 
 export default function MemberAvatarStack({ members = [], max = 5, size = 28 }) {
+  const { theme } = useTheme();
   const shown = members.slice(0, max);
   const rest = members.length - shown.length;
   return (
@@ -54,14 +55,14 @@ export default function MemberAvatarStack({ members = [], max = 5, size = 28 }) 
             width: size,
             height: size,
             borderRadius: '50%',
-            background: '#E8E5DE',
-            color: '#5F5E5A',
+            background: theme.borderLight,
+            color: theme.textSecondary,
             fontSize: 10,
             fontWeight: 600,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            border: '2px solid #fff',
+            border: `2px solid ${theme.bg}`,
           }}
         >
           +{rest}

@@ -218,7 +218,7 @@ export default function InviteAcceptPage() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#fff',
+              color: theme.onAccent,
               fontWeight: 600,
               fontSize: 14,
             }}

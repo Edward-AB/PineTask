@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { SLOT_HEIGHT, TOTAL_SLOTS } from '../constants';
+import { SLOT_HEIGHT, TOTAL_SLOTS } from '../constants/index.js';
 import { getDraggedTask, endTaskDrag } from '../utils/taskDrag.js';
 
 /**

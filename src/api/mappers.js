@@ -3,7 +3,7 @@
  * shape. Every row is mapped here on the way in and every change on the way out, so
  * components never need to know about the column names.
  */
-import { DEFAULT_TASK_DURATION } from '../constants';
+import { DEFAULT_TASK_DURATION } from '../constants/index.js';
 
 /** The API wraps payloads as `{ data }`. */
 export const unwrap = (res) => (res && typeof res === 'object' && 'data' in res ? res.data : res);

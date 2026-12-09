@@ -1,5 +1,5 @@
 import { useTheme } from '../../hooks/useTheme.js';
-import { ChevronDownIcon } from '../icons';
+import { ChevronDownIcon } from '../icons/index.jsx';
 
 const NAMES = ['Amber', 'Rose', 'Teal', 'Coral', 'Stone', 'Sage'];
 

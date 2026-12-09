@@ -11,7 +11,12 @@ export default function RoleBadge({ role }) {
       border: theme.priority.high.border,
       label: 'Owner',
     },
-    admin: { bg: theme.warningBg, text: '#633806', border: '#EF9F27', label: 'Admin' },
+    admin: {
+      bg: theme.warningBg,
+      text: theme.deadline[0].text,
+      border: theme.deadline[0].border,
+      label: 'Admin',
+    },
     member: {
       bg: theme.priority.none.bg,
       text: theme.priority.none.text,

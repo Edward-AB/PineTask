@@ -50,7 +50,7 @@ export default function PieChart({ segments, size = 108, centerCount }) {
         p.circle ? (
           <circle key={i} cx={cx} cy={cy} r={R} fill={p.color} />
         ) : (
-          <path key={i} d={p.d} fill={p.color} stroke="#fff" strokeWidth={0.5} />
+          <path key={i} d={p.d} fill={p.color} stroke={theme.onAccent} strokeWidth={0.5} />
         ),
       )}
       <circle cx={cx} cy={cy} r={27} fill={theme.bg} />

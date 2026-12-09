@@ -9,7 +9,7 @@ import {
   HelpIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-} from '../icons';
+} from '../icons/index.jsx';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: <DashboardIcon /> },

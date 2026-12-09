@@ -1,5 +1,8 @@
+import { useTheme } from '../../hooks/useTheme.js';
+
 /** Tiny progress pie for deadline cards. Shows a tick when complete. */
 export default function MiniPie({ pct, color, size = 26 }) {
+  const { theme } = useTheme();
   const r = 11;
   const cx = 14;
   const cy = 14;
@@ -12,7 +15,7 @@ export default function MiniPie({ pct, color, size = 26 }) {
         <circle cx={cx} cy={cy} r={r} fill={color} />
         <path
           d="M9 14l3 3 7-7"
-          stroke="#fff"
+          stroke={theme.onAccent}
           strokeWidth={1.8}
           strokeLinecap="round"
           strokeLinejoin="round"

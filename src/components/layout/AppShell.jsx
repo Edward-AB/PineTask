@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { useTheme } from '../../hooks/useTheme.js';
 import { useNarrow } from '../../hooks/useNarrow.js';
-import { DateProvider } from '../../contexts/DateContext.jsx';
+import { DateProvider } from '../../context/DateContext.jsx';
 import Header from './Header.jsx';
-import Sidebar, { COLLAPSED_WIDTH, EXPANDED_WIDTH } from './Sidebar.jsx';
+import Sidebar, { EXPANDED_WIDTH } from './Sidebar.jsx';
 import MessagingPanel from '../messaging/MessagingPanel.jsx';
 import NewMessageToast from '../messaging/NewMessageToast.jsx';
 

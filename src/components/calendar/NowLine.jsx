@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
 import { nowY } from '../../utils/slots.js';
-import { CALENDAR_LABEL_WIDTH, CALENDAR_HEIGHT } from '../../constants';
+import { CALENDAR_LABEL_WIDTH, CALENDAR_HEIGHT } from '../../constants/index.js';
 
 export default function NowLine() {
   const { theme } = useTheme();

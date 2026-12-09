@@ -8,13 +8,15 @@ import ProjectDetail from '../components/projects/ProjectDetail.jsx';
 import ProjectAnalytics from '../components/projects/ProjectAnalytics.jsx';
 import GanttChart from '../components/projects/GanttChart.jsx';
 import ProjectTeamSection from '../components/projects/ProjectTeamSection.jsx';
-import { EditIcon, CloseIcon } from '../components/icons';
+import { EditIcon, CloseIcon } from '../components/icons/index.jsx';
+import { useConfirm } from '../context/ConfirmContext.jsx';
 
 export default function ProjectDetailPage() {
   const { theme } = useTheme();
   const { id } = useParams();
   const navigate = useNavigate();
   const { showToast } = useToast();
+  const confirm = useConfirm();
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('manage');
@@ -60,7 +62,13 @@ export default function ProjectDetailPage() {
   };
 
   const handleDeleteProject = async () => {
-    if (!confirm('Delete this project? Tasks and deadlines will be unlinked.')) return;
+    const ok = await confirm({
+      title: 'Delete this project?',
+      message: 'Its tasks and deadlines are kept and unlinked from the project.',
+      confirmText: 'Delete project',
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await apiDelete(`/api/projects/${id}`);
       navigate('/projects');

@@ -3,7 +3,7 @@ import { useTheme } from '../../hooks/useTheme.js';
 import { useMessaging } from '../../context/MessagingContext.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
 import { Avatar } from '../teams/MemberAvatarStack.jsx';
-import { CloseIcon } from '../icons';
+import { CloseIcon } from '../icons/index.jsx';
 
 export default function NewMessageToast() {
   const { theme } = useTheme();

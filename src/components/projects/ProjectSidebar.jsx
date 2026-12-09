@@ -54,7 +54,7 @@ export default function ProjectSidebar({ project, deadlines = [] }) {
           <circle cx={cx} cy={cy} r={r} fill={color} />
           <path
             d={`M${cx - 3},${cy} l2,2 4,-4`}
-            stroke="#fff"
+            stroke={theme.onAccent}
             strokeWidth={1.3}
             fill="none"
             strokeLinecap="round"

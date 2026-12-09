@@ -137,7 +137,7 @@ export default function ContactSidebar() {
                         padding: '0 3px',
                         borderRadius: 7,
                         background: theme.danger,
-                        color: '#fff',
+                        color: theme.onAccent,
                         fontSize: 8,
                         fontWeight: 700,
                         display: 'flex',

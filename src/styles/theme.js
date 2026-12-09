@@ -13,6 +13,13 @@ const SHARED = {
     hero: '48px',
   },
   transition: '200ms ease',
+  // Fixed colours that are the same in both themes (v1 values)
+  onAccent: '#FFFFFF',
+  check: '#2D9B6F',
+  urgent: '#C07010',
+  dotPartial: '#97C459',
+  dotDeadline: '#E24B4A',
+  celebration: ['#639922', '#97C459', '#EAF3DE', '#F5C87A', '#5DCAA5', '#FDEBD0'],
   shadow: {
     sm: '0 1px 3px rgba(0,0,0,0.08)',
     md: '0 4px 12px rgba(0,0,0,0.1)',
@@ -62,6 +69,7 @@ export const forest = {
   selectedDayBorder: '#639922',
   selectedDayText: '#27500A',
   todayDayBg: '#F5F3EE',
+  dayCellBg: 'rgba(255,255,255,0.6)',
   // Segmented toggle (week / month): v1 values
   toggleActiveBg: '#639922',
   toggleActiveText: '#FFFFFF',
@@ -97,9 +105,6 @@ export const forest = {
   chartLow: '#C5B8F0',
   chartNone: '#C8C4B8',
   // Misc
-  check: '#2D9B6F',
-  onAccent: '#FFFFFF',
-  urgent: '#C07010',
   danger: '#E24B4A',
   dangerBg: '#FCEBEB',
   success: '#2D9B6F',
@@ -143,6 +148,7 @@ export const dark = {
   selectedDayBorder: '#5DCAA5',
   selectedDayText: '#5DCAA5',
   todayDayBg: '#1E2428',
+  dayCellBg: 'rgba(255,255,255,0.04)', // v1 used the light value here, leaving white cells
   // v1's bright teal with white text was unreadable, so dark uses the button colours
   toggleActiveBg: '#2D6B5A',
   toggleActiveText: '#C0F0E0',
@@ -173,9 +179,6 @@ export const dark = {
   chartMedium: '#A8C8F0',
   chartLow: '#C5B8F0',
   chartNone: '#4A5558',
-  check: '#2D9B6F',
-  onAccent: '#FFFFFF',
-  urgent: '#C07010',
   danger: '#FF6B6B',
   dangerBg: '#2A0F0F',
   success: '#5DCAA5',

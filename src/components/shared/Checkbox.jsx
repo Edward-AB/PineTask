@@ -54,7 +54,7 @@ export default function Checkbox({ checked, onChange, label, ringColor, classNam
           <path
             d="M4.2 7.2l2 2 3.6-4"
             fill="none"
-            stroke="#fff"
+            stroke={theme.onAccent}
             strokeWidth={1.4}
             strokeLinecap="round"
             strokeLinejoin="round"

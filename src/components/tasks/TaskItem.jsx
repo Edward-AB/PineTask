@@ -5,7 +5,7 @@ import { getTaskColor, getDeadlineColor } from '../../utils/colors.js';
 import { beginTaskDrag, endTaskDrag } from '../../utils/taskDrag.js';
 import Checkbox from '../shared/Checkbox.jsx';
 import PriorityTag from '../shared/PriorityTag.jsx';
-import { NoteIcon, UnscheduleIcon, ArrowRightIcon, CloseIcon } from '../icons';
+import { NoteIcon, UnscheduleIcon, ArrowRightIcon, CloseIcon } from '../icons/index.jsx';
 import TaskEditor from './TaskEditor.jsx';
 
 const actionButton = (theme) => ({

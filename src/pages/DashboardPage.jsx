@@ -2,7 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme.js';
 import { useNarrow } from '../hooks/useNarrow.js';
-import { useDate } from '../contexts/DateContext.jsx';
+import { useDate } from '../context/DateContext.jsx';
 import useKeyboardShortcuts from '../hooks/useKeyboardShortcuts.js';
 import useTeams from '../hooks/useTeams.js';
 import useDayTasks from '../hooks/useDayTasks.js';
@@ -19,6 +19,9 @@ import GreetingCard from '../components/dashboard/GreetingCard.jsx';
 import DayNoteCard from '../components/dashboard/DayNoteCard.jsx';
 import CelebrationOverlay from '../components/dashboard/CelebrationOverlay.jsx';
 import DashboardSkeleton from '../components/dashboard/DashboardSkeleton.jsx';
+import DashboardColumns from '../components/dashboard/DashboardColumns.jsx';
+import Card from '../components/shared/Card.jsx';
+import Divider from '../components/shared/Divider.jsx';
 import OverviewCard from '../components/overview/OverviewCard.jsx';
 import AddTaskForm from '../components/tasks/AddTaskForm.jsx';
 import TaskList from '../components/tasks/TaskList.jsx';
@@ -27,7 +30,7 @@ import DaySchedule from '../components/calendar/DaySchedule.jsx';
 import NoteModal from '../components/notes/NoteModal.jsx';
 
 export default function DashboardPage() {
-  const { theme, toggleTheme } = useTheme();
+  const { toggleTheme } = useTheme();
   const narrow = useNarrow();
   const navigate = useNavigate();
   const taskInputRef = useRef(null);
@@ -190,64 +193,28 @@ export default function DashboardPage() {
     );
   }
 
-  // The explicit height bounds the grid row, so each column scrolls on its own.
   return (
     <>
-      <div
-        style={{
-          height: 'calc(100vh - 76px)',
-          padding: '14px 20px',
-          display: 'grid',
-          gridTemplateColumns: '25% minmax(0,1fr) minmax(0,1fr)',
-          gridTemplateRows: 'minmax(0, 1fr)',
-          gap: 14,
-          overflow: 'hidden',
-        }}
-      >
-        <div
-          className="col-scroll"
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 12,
-            overflowY: 'auto',
-            paddingRight: 2,
-            paddingBottom: 14,
-            minHeight: 0,
-          }}
-        >
-          {greetingCard}
-          <div
-            style={{
-              background: theme.bgSecondary,
-              border: `0.5px solid ${theme.border}`,
-              borderRadius: theme.radius.md,
-              padding: 16,
-              display: 'flex',
-              flexDirection: 'column',
-            }}
-          >
-            <OverviewCard tasks={dayTasks} embedded />
-            <div
-              style={{
-                height: '0.5px',
-                background: theme.hourRule,
-                margin: '16px 0 14px 0',
-                flexShrink: 0,
-              }}
-            />
-            {deadlineList(true)}
-          </div>
-        </div>
-
-        <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
-          <div style={{ flexShrink: 0, marginBottom: 10 }}>{addTaskForm}</div>
-          {taskList}
-          {dayNoteCard}
-        </div>
-
-        {daySchedule}
-      </div>
+      <DashboardColumns
+        left={
+          <>
+            {greetingCard}
+            <Card style={{ display: 'flex', flexDirection: 'column' }}>
+              <OverviewCard tasks={dayTasks} embedded />
+              <Divider margin="16px 0 14px 0" />
+              {deadlineList(true)}
+            </Card>
+          </>
+        }
+        middle={
+          <>
+            <div style={{ flexShrink: 0, marginBottom: 10 }}>{addTaskForm}</div>
+            {taskList}
+            {dayNoteCard}
+          </>
+        }
+        right={daySchedule}
+      />
       {overlays}
     </>
   );

@@ -69,7 +69,7 @@ export default function PriorityBreakdown({ high = 0, medium = 0, low = 0, none 
                 <span
                   style={{
                     fontSize: theme.font.label,
-                    color: '#fff',
+                    color: theme.onAccent,
                     fontWeight: 600,
                     textShadow: '0 1px 2px rgba(0,0,0,0.3)',
                     whiteSpace: 'nowrap',

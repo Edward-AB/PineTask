@@ -4,7 +4,12 @@ import { todayKey } from '../../utils/dates.js';
 import { computeColumns } from '../../utils/calendar.js';
 import { getTaskColor, getDeadlineColor } from '../../utils/colors.js';
 import { beginTaskDrag } from '../../utils/taskDrag.js';
-import { SLOT_HEIGHT, HOUR_HEIGHT, CALENDAR_HEIGHT, CALENDAR_LABEL_WIDTH } from '../../constants';
+import {
+  SLOT_HEIGHT,
+  HOUR_HEIGHT,
+  CALENDAR_HEIGHT,
+  CALENDAR_LABEL_WIDTH,
+} from '../../constants/index.js';
 import useScheduleDrag from '../../hooks/useScheduleDrag.js';
 import Card from '../shared/Card.jsx';
 import SectionLabel from '../shared/SectionLabel.jsx';

@@ -1,6 +1,6 @@
 import { useTheme } from '../../hooks/useTheme.js';
 import { getTaskColor } from '../../utils/colors.js';
-import { SLOT_HEIGHT, HOUR_HEIGHT, CALENDAR_HOURS, TOTAL_SLOTS } from '../../constants';
+import { SLOT_HEIGHT, HOUR_HEIGHT, CALENDAR_HOURS, TOTAL_SLOTS } from '../../constants/index.js';
 import { Avatar } from '../teams/MemberAvatarStack.jsx';
 import RoleBadge from '../teams/RoleBadge.jsx';
 import PrivateBlock from './PrivateBlock.jsx';

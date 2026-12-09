@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme.js';
-import { ArrowLeftIcon } from '../components/icons';
+import { ArrowLeftIcon } from '../components/icons/index.jsx';
 
 const tiers = [
   {

@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '../../hooks/useTheme.js';
 import { useAuth } from '../../hooks/useAuth.js';
-import { useDate } from '../../contexts/DateContext.jsx';
+import { useDate } from '../../context/DateContext.jsx';
 import useTimer from '../../hooks/useTimer.js';
 import { formatDate, addDays } from '../../utils/dates.js';
 import logoLight from '../../assets/logo-light.png';
@@ -18,7 +18,7 @@ import {
   AnalyticsIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-} from '../icons';
+} from '../icons/index.jsx';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: <DashboardIcon /> },
@@ -332,7 +332,7 @@ export default function Header({ onToggleSidebar, sidebarCollapsed }) {
               style={{
                 ...timerBtnStyle,
                 background: theme.danger,
-                color: '#fff',
+                color: theme.onAccent,
                 borderColor: theme.danger,
                 animation: 'timerPulse 1s ease-in-out infinite',
               }}

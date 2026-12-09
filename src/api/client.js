@@ -1,4 +1,4 @@
-import { TOKEN_KEY } from '../constants';
+import { TOKEN_KEY } from '../constants/index.js';
 import { clearAllCaches } from './cache.js';
 
 function getToken() {

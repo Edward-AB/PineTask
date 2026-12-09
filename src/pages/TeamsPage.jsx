@@ -12,13 +12,14 @@ import MemberList from '../components/teams/MemberList.jsx';
 import InviteSection from '../components/teams/InviteSection.jsx';
 import TeamProjectsList from '../components/teams/TeamProjectsList.jsx';
 import TeamTasksList from '../components/teams/TeamTasksList.jsx';
-
-const COLOR_CHOICES = ['#3B6D11', '#8B4513', '#C8721A', '#3A7D44', '#5A3FAF', '#111111'];
+import { useConfirm } from '../context/ConfirmContext.jsx';
+import { TEAM_COLOR_CHOICES } from '../constants/index.js';
 
 export default function TeamsPage() {
   const { theme } = useTheme();
   const { user } = useAuth();
   const { showToast } = useToast();
+  const confirm = useConfirm();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const { startAndOpen } = useMessaging();
@@ -40,7 +41,7 @@ export default function TeamsPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState('');
   const [newDesc, setNewDesc] = useState('');
-  const [newColor, setNewColor] = useState(COLOR_CHOICES[0]);
+  const [newColor, setNewColor] = useState(TEAM_COLOR_CHOICES[0]);
   const [teamDetail, setTeamDetail] = useState(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
 
@@ -91,7 +92,7 @@ export default function TeamsPage() {
       setShowCreate(false);
       setNewName('');
       setNewDesc('');
-      setNewColor(COLOR_CHOICES[0]);
+      setNewColor(TEAM_COLOR_CHOICES[0]);
       if (t?.id) setSelectedId(t.id);
     } catch (e) {
       showToast?.(e?.message || 'Failed to create team');
@@ -118,7 +119,12 @@ export default function TeamsPage() {
   };
 
   const handleLeave = async () => {
-    if (!confirm(`Leave "${selectedTeam?.name}"?`)) return;
+    const ok = await confirm({
+      title: `Leave "${selectedTeam?.name}"?`,
+      confirmText: 'Leave team',
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await leaveTeam(selectedId, user?.id);
       setSelectedId(null);
@@ -129,7 +135,12 @@ export default function TeamsPage() {
   };
 
   const handleRemove = async (userId) => {
-    if (!confirm('Remove this member?')) return;
+    const ok = await confirm({
+      title: 'Remove this member?',
+      confirmText: 'Remove',
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await removeMember(selectedId, userId);
       fetchDetail(selectedId);
@@ -272,7 +283,7 @@ export default function TeamsPage() {
             style={inputStyle(theme)}
           />
           <div style={{ display: 'flex', gap: 6 }}>
-            {COLOR_CHOICES.map((c) => (
+            {TEAM_COLOR_CHOICES.map((c) => (
               <button
                 key={c}
                 type="button"

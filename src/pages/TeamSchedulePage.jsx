@@ -4,7 +4,7 @@ import { useTheme } from '../hooks/useTheme.js';
 import { useToast } from '../hooks/useToast.js';
 import { apiGet } from '../api/client.js';
 import SchedulingAssistant from '../components/scheduling/SchedulingAssistant.jsx';
-import { ArrowLeftIcon } from '../components/icons';
+import { ArrowLeftIcon } from '../components/icons/index.jsx';
 
 export default function TeamSchedulePage() {
   const { id } = useParams();

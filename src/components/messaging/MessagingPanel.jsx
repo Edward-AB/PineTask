@@ -5,7 +5,7 @@ import { useAuth } from '../../hooks/useAuth.js';
 import ContactSidebar from './ContactSidebar.jsx';
 import ConversationList from './ConversationList.jsx';
 import ChatView from './ChatView.jsx';
-import { CloseIcon } from '../icons';
+import { CloseIcon } from '../icons/index.jsx';
 
 export default function MessagingPanel() {
   const { theme } = useTheme();

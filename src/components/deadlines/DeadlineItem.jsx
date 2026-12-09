@@ -3,7 +3,7 @@ import { useTheme } from '../../hooks/useTheme.js';
 import { daysUntil, formatShortDate } from '../../utils/dates.js';
 import { validateDeadlineDates } from '../../utils/deadlines.js';
 import MiniPie from '../shared/MiniPie.jsx';
-import { ChevronDownIcon, ChevronUpIcon } from '../icons';
+import { ChevronDownIcon, ChevronUpIcon } from '../icons/index.jsx';
 import DeadlineColorSelect from './DeadlineColorSelect.jsx';
 
 function dueLabel(days) {

@@ -1,6 +1,11 @@
 import { memo } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
-import { CALENDAR_HOURS, CALENDAR_LABEL_WIDTH, HOUR_HEIGHT, SLOT_HEIGHT } from '../../constants';
+import {
+  CALENDAR_HOURS,
+  CALENDAR_LABEL_WIDTH,
+  HOUR_HEIGHT,
+  SLOT_HEIGHT,
+} from '../../constants/index.js';
 
 const HOURS = Array.from({ length: CALENDAR_HOURS }, (_, i) => i);
 

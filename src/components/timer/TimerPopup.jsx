@@ -315,7 +315,7 @@ export default function TimerPopup({
         <button
           style={controlBtn(
             isPaused ? theme.accent : theme.warning,
-            isPaused ? theme.accentBtnText : '#fff',
+            isPaused ? theme.accentBtnText : theme.onAccent,
           )}
           onClick={isPaused ? onResume : onPause}
         >

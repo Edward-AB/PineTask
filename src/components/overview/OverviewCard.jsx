@@ -83,7 +83,7 @@ export default function OverviewCard({ tasks, embedded }) {
   const fillStyle = {
     width: `${pct}%`,
     height: '100%',
-    background: '#2D9B6F',
+    background: theme.check,
     borderRadius: 4,
     transition: 'width 0.4s ease',
   };

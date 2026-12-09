@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
 import { dateKey } from '../../utils/dates.js';
 import { slotToTime, timeToSlot } from '../../utils/slots.js';
-import { SLOTS_PER_HOUR } from '../../constants';
+import { SLOTS_PER_HOUR } from '../../constants/index.js';
 
 const TOTAL_SLOTS = 24 * SLOTS_PER_HOUR;
 const DEFAULT_COLOR = '#6366f1';

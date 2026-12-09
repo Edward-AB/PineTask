@@ -1,6 +1,6 @@
 import { createContext, useState, useEffect, useCallback } from 'react';
 import { forest, dark } from '../styles/theme.js';
-import { THEME_KEY } from '../constants';
+import { THEME_KEY } from '../constants/index.js';
 
 export const ThemeContext = createContext();
 

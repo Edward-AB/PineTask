@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme.js';
 import { useToast } from '../hooks/useToast.js';
 import { apiGet, apiPost, apiPatch, apiDelete } from '../api/client.js';
-import { EditIcon, CloseIcon } from '../components/icons';
+import { EditIcon, CloseIcon } from '../components/icons/index.jsx';
+import { useConfirm } from '../context/ConfirmContext.jsx';
 
 export default function ProjectsPage() {
   const { theme } = useTheme();
@@ -17,6 +18,7 @@ export default function ProjectsPage() {
   const [budget, setBudget] = useState('');
   const [search, setSearch] = useState('');
   const { showToast } = useToast();
+  const confirm = useConfirm();
 
   const fetchProjects = async () => {
     try {
@@ -81,7 +83,13 @@ export default function ProjectsPage() {
       e.preventDefault();
       e.stopPropagation();
     }
-    if (!confirm('Delete this project? Tasks and deadlines will be unlinked.')) return;
+    const ok = await confirm({
+      title: 'Delete this project?',
+      message: 'Its tasks and deadlines are kept and unlinked from the project.',
+      confirmText: 'Delete project',
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await apiDelete(`/api/projects/${id}`);
       fetchProjects();

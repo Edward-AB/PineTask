@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme.js';
 import { useAuth } from '../hooks/useAuth.js';
 import { apiPost, setToken } from '../api/client.js';
-import { CheckIcon, CloseIcon } from '../components/icons';
+import { CheckIcon, CloseIcon } from '../components/icons/index.jsx';
 
 export default function SignupPage() {
   const { theme } = useTheme();

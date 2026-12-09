@@ -7,6 +7,7 @@ import { useTheme } from '../../hooks/useTheme.js';
  */
 export default function ProductivityChart({ dailyCounts = [] }) {
   const { theme } = useTheme();
+  const [hovered, setHovered] = useState(null);
   const [animating, setAnimating] = useState(true);
 
   useEffect(() => {
@@ -45,8 +46,6 @@ export default function ProductivityChart({ dailyCounts = [] }) {
   const plotH = chartH - padding.top - padding.bottom;
   const barGap = 2;
   const barW = Math.max(2, (plotW - barGap * (dailyCounts.length - 1)) / dailyCounts.length);
-
-  const [hovered, setHovered] = useState(null);
 
   const formatDate = (dateStr) => {
     const d = new Date(dateStr + 'T00:00:00');

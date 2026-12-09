@@ -1,21 +1,20 @@
 import { useState, useEffect } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
-
-const COLOR_CHOICES = ['#3B6D11', '#8B4513', '#C8721A', '#3A7D44', '#5A3FAF', '#111111'];
+import { TEAM_COLOR_CHOICES } from '../../constants/index.js';
 
 export default function TeamInfoCard({ team, canEdit, onSave, onDelete }) {
   const { theme } = useTheme();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(team?.name || '');
   const [desc, setDesc] = useState(team?.description || '');
-  const [color, setColor] = useState(team?.color || COLOR_CHOICES[0]);
+  const [color, setColor] = useState(team?.color || TEAM_COLOR_CHOICES[0]);
   const [confirmName, setConfirmName] = useState('');
   const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
     setName(team?.name || '');
     setDesc(team?.description || '');
-    setColor(team?.color || COLOR_CHOICES[0]);
+    setColor(team?.color || TEAM_COLOR_CHOICES[0]);
   }, [team]);
 
   const save = async () => {
@@ -63,7 +62,7 @@ export default function TeamInfoCard({ team, canEdit, onSave, onDelete }) {
             placeholder="Description"
           />
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            {COLOR_CHOICES.map((c) => (
+            {TEAM_COLOR_CHOICES.map((c) => (
               <button
                 key={c}
                 onClick={() => setColor(c)}
@@ -173,7 +172,7 @@ export default function TeamInfoCard({ team, canEdit, onSave, onDelete }) {
                       onClick={() => onDelete?.(confirmName)}
                       style={{
                         background: theme.danger,
-                        color: '#fff',
+                        color: theme.onAccent,
                         border: 'none',
                         borderRadius: 8,
                         padding: '6px 14px',

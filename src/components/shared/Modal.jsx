@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
-import { CloseIcon } from '../icons';
+import { CloseIcon } from '../icons/index.jsx';
 
 /**
  * Centred dialog. The backdrop fades in and the panel fades and scales in over

@@ -1,9 +1,12 @@
 import { useRef, useEffect } from 'react';
 import { playCelebration } from '../../utils/sounds.js';
+import { useTheme } from '../../hooks/useTheme.js';
 
 export default function CelebrationOverlay({ active, onDone }) {
   const canvasRef = useRef(null);
   const animRef = useRef(null);
+  const { theme } = useTheme();
+  const colors = theme.celebration;
 
   useEffect(() => {
     if (!active) return;
@@ -16,7 +19,6 @@ export default function CelebrationOverlay({ active, onDone }) {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
-    const colors = ['#639922', '#97C459', '#EAF3DE', '#F5C87A', '#5DCAA5', '#FDEBD0'];
     const particles = [];
 
     for (let i = 0; i < 120; i++) {
@@ -71,7 +73,7 @@ export default function CelebrationOverlay({ active, onDone }) {
     return () => {
       if (animRef.current) cancelAnimationFrame(animRef.current);
     };
-  }, [active, onDone]);
+  }, [active, onDone, colors]);
 
   if (!active) return null;
 

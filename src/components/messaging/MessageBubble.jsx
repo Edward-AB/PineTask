@@ -106,7 +106,7 @@ export default function MessageBubble({ message, isSelf, showReadReceipt, onRetr
                 height: 16,
                 borderRadius: '50%',
                 background: theme.danger,
-                color: '#fff',
+                color: theme.onAccent,
                 fontSize: 10,
                 fontWeight: 700,
                 display: 'flex',

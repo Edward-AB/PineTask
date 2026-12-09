@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
 import Card from '../shared/Card.jsx';
-import { ChevronDownIcon, NoteIcon } from '../icons';
+import { ChevronDownIcon, NoteIcon } from '../icons/index.jsx';
 
 const AUTOSAVE_DELAY = 800;
 

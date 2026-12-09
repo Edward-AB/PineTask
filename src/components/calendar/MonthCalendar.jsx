@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTheme } from '../../hooks/useTheme.js';
 import { dateKey } from '../../utils/dates.js';
-import { ChevronLeftIcon, ChevronRightIcon } from '../icons';
+import { ChevronLeftIcon, ChevronRightIcon } from '../icons/index.jsx';
 
 const MONTH_NAMES = [
   'January',
@@ -193,7 +193,7 @@ export default function MonthCalendar({ date, onDateChange, tasks, deadlines }) 
                       width: 4,
                       height: 4,
                       borderRadius: '50%',
-                      background: '#E24B4A',
+                      background: theme.dotDeadline,
                     }}
                   />
                 )}
